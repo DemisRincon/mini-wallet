@@ -8,6 +8,9 @@ Registro de decisiones en formato ADR (*Architecture Decision Record*): contexto
 | [002](#adr-002--flujo-de-git-ramas-cortas-por-fase-con-pull-request-a-main) | Flujo de Git: ramas cortas por fase con Pull Request a `main` | Aceptada |
 | [003](#adr-003--arquitectura-en-capas-con-puertos-y-adaptadores-hexagonal-ligera) | Capas con puertos y adaptadores (hexagonal ligera) | Aceptada |
 | [004](#adr-004--organización-por-funcionalidad-feature-folders) | Organización del código por funcionalidad | Aceptada |
+| [005](#adr-005--repository-pattern-con-interfaces) | Repository pattern con interfaces | Aceptada |
+| [006](#adr-006--data-access-layer-dal-y-server-only) | Data Access Layer y `server-only` | Aceptada |
+| [007](#adr-007--backend-for-frontend-con-route-handlers) | Backend for Frontend con Route Handlers | Aceptada |
 
 ---
 
@@ -152,3 +155,77 @@ src/
 - Borrar o mover una funcionalidad es mover una carpeta.
 - Las revisiones de código quedan acotadas: un PR de transferencias toca `features/transfer/` y, si cambia una regla, `domain/`.
 - Hay que decidir conscientemente cuándo algo pasa a `shared/` (regla: cuando lo usan dos o más funcionalidades).
+
+---
+
+## ADR-005 — Repository pattern con interfaces
+
+**Fecha:** 2026-12-15
+
+### Contexto
+El reto pide datos mockeados, pero el diseño debe ser extensible hacia servicios reales. Si los servicios leen directamente un objeto en memoria, todo el código queda atado al mock.
+
+### Decisión
+- Cada agregado tiene un **puerto** (interfaz TypeScript) en `server/repositories/`: `UserRepository`, `WalletRepository`, `ContactRepository`, `TransferRepository`.
+- La implementación actual es **en memoria** (`InMemory*Repository`) sobre una base mock que vive en `globalThis` (sobrevive al hot reload en desarrollo) y se inicializa con datos semilla.
+- Los servicios reciben los repositorios como dependencia; un único módulo de composición (`server/container.ts`) los conecta.
+- Los métodos expresan intención de negocio (`debit(userId, amount, idempotencyKey)`), no operaciones genéricas (`update(obj)`).
+
+### Alternativas consideradas
+- **Acceso directo al mock** desde servicios o Route Handlers: menos archivos, pero cambiar de fuente de datos implica tocar todo.
+- **ORM o repositorio genérico** (`Repository<T>` con CRUD): abstrae lo que no se necesita y oculta reglas como la atomicidad del débito.
+
+### Consecuencias
+- Los tests de servicios usan repositorios en memoria con datos controlados, sin mocks frágiles.
+- Para producción se escribe `HttpWalletRepository` o `PostgresWalletRepository` sin tocar servicios ni dominio.
+- **Limitación documentada:** la base en memoria se reinicia al reiniciar el servidor y no se comparte entre instancias serverless.
+
+---
+
+## ADR-006 — Data Access Layer (DAL) y `server-only`
+
+**Fecha:** 2026-12-15
+
+### Contexto
+La documentación de Next.js 16 indica que `proxy.ts` (antes `middleware`) solo debe hacer **chequeos optimistas** y que la autorización real debe ocurrir cerca de los datos. Además, con `cacheComponents` la lectura de la sesión es un dato de request que debe vivir detrás de `<Suspense>`.
+
+### Decisión
+- `server/dal.ts` centraliza `verifySession()` y `getCurrentUser()`. Todo Server Component, Server Action y Route Handler que acceda a datos del usuario pasa por el DAL.
+- `getCurrentUser()` usa `'use cache: private'` (patrón recomendado por Next con Cache Components) y devuelve un objeto **mínimo** (`id`, `name`), nunca la sesión cruda.
+- Todos los módulos de `server/` importan `server-only`: si un Client Component los importa por error, el build falla.
+- `proxy.ts` solo redirige a `/login` si no hay cookie (UX rápida); no decide permisos.
+- Cada Server Action y Route Handler vuelve a verificar la sesión, sin confiar en que el cliente "ya pasó por el login".
+
+### Alternativas consideradas
+- **Autorizar solo en `proxy.ts`**: la propia documentación lo desaconseja; un Route Handler llamado directamente se lo saltaría.
+- **Verificar la sesión en cada componente a mano**: duplica lógica y es fácil olvidarlo.
+
+### Consecuencias
+- Hay un solo punto para auditar quién accede a qué.
+- Imposible filtrar código o datos del servidor al bundle del cliente por accidente.
+- La UI autenticada se transmite en streaming detrás de `<Suspense>`, mientras el resto de la página se sirve del shell estático.
+
+---
+
+## ADR-007 — Backend for Frontend con Route Handlers
+
+**Fecha:** 2026-12-15
+
+### Contexto
+El reto pide explícitamente "uso de API Router con datos mockeados". Al mismo tiempo, Next.js permite que los Server Components lean datos directamente sin pasar por HTTP. Hay que decidir qué camino usa cada caso sin duplicar lógica.
+
+### Decisión
+- **Route Handlers en `app/api/*` como BFF**: son el contrato HTTP para todo lo que el **cliente** necesita (`/api/me`, `/api/transactions`, `/api/contacts`, `/api/transfers`).
+- Los Route Handlers son **adaptadores delgados**: parsean la entrada (ADR-008), verifican la sesión (ADR-006), llaman al servicio y traducen el resultado a HTTP (ADR-013). No contienen reglas de negocio.
+- Los **Server Components no hacen `fetch` a sus propias API routes** (anti-patrón documentado por Next: un salto HTTP innecesario). Llaman al mismo servicio a través del DAL. API y RSC comparten servicios, así que no hay lógica duplicada.
+- Contratos de request/response definidos con Zod en `features/*/contracts.ts` y compartidos por el servidor y el cliente tipado.
+
+### Alternativas consideradas
+- **Todo vía Server Actions**: no se pueden controlar timeouts ni errores de red desde el cliente (necesario para la confirmación) y no cumpliría el requisito de API Routes.
+- **Que los Server Components consuman las API routes**: duplica la serialización y la latencia sin beneficio.
+- **API externa separada** (Express, NestJS): fuera de alcance; el BFF dentro de Next es suficiente y desplegable junto con la app.
+
+### Consecuencias
+- El cliente tiene un contrato estable y versionable, independiente de cómo se obtengan los datos detrás.
+- Un solo lugar para manejo de errores, idempotencia y `requestId`.
+- Los Route Handlers se prueban como funciones (`new Request()` → `Response`) sin levantar un servidor.

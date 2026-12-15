@@ -14,6 +14,18 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — docs: acceso a datos (ADR-005, ADR-006, ADR-007) · Fase 0 · rama `docs/architecture-decisions`
+
+**Qué cambió:** se documentan Repository con interfaces, Data Access Layer con `server-only`, y el BFF con Route Handlers (incluido cuándo un Server Component llama al servicio directamente en lugar de a la API).
+
+**Por qué:** responden a tres puntos del reto: "uso de API Routes con datos mockeados", "permisos" y "extensible". También siguen la guía de Next 16: `proxy.ts` solo hace chequeos optimistas y la autorización se hace junto a los datos.
+
+**Estado actual:** decisiones de acceso a datos cerradas; todavía no hay código. Faltan los ADR de tipado, manejo de errores y UI.
+
+**Cómo verificar:** leer ADR-005 a ADR-007 en `DECISIONS.md`.
+
+---
+
 ## 2026-12-15 — docs: arquitectura en capas y organización por funcionalidad (ADR-003, ADR-004) · Fase 0 · rama `docs/architecture-decisions`
 
 **Qué cambió:** se documentan los dos patrones estructurales: capas con puertos y adaptadores (con diagrama) y carpetas por funcionalidad.
