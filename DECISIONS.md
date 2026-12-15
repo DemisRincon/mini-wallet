@@ -6,6 +6,8 @@ Registro de decisiones en formato ADR (*Architecture Decision Record*): contexto
 |---|---|---|
 | [001](#adr-001--idioma-interfaz-y-documentación-en-español-código-en-inglés) | Interfaz y documentación en español (es-MX); código en inglés | Aceptada |
 | [002](#adr-002--flujo-de-git-ramas-cortas-por-fase-con-pull-request-a-main) | Flujo de Git: ramas cortas por fase con Pull Request a `main` | Aceptada |
+| [003](#adr-003--arquitectura-en-capas-con-puertos-y-adaptadores-hexagonal-ligera) | Capas con puertos y adaptadores (hexagonal ligera) | Aceptada |
+| [004](#adr-004--organización-por-funcionalidad-feature-folders) | Organización del código por funcionalidad | Aceptada |
 
 ---
 
@@ -65,3 +67,88 @@ El proyecto lo desarrolla una sola persona en 3 días, pero el reto pide código
 - Cada PR funciona como documentación de la fase y como punto de revisión.
 - Integrar seguido evita ramas largas y conflictos grandes.
 - Costo: unos minutos por fase para abrir y fusionar el PR. Es aceptable a cambio de la trazabilidad.
+
+---
+
+## ADR-003 — Arquitectura en capas con puertos y adaptadores (hexagonal ligera)
+
+**Fecha:** 2026-12-15
+
+### Contexto
+El reto evalúa que las reglas de negocio estén "en el lugar correcto, no solo en la UI" y que el diseño sea mantenible en un sistema de alto volumen. Los datos hoy son mock, pero en producción vendrían de servicios reales. Si las reglas viven dentro de componentes o de Route Handlers, quedan duplicadas, acopladas al framework y difíciles de probar.
+
+### Decisión
+Tres capas con dependencias que solo apuntan hacia adentro:
+
+```
+┌───────────────────────────────────────────────────────────────┐
+│ Adaptadores de entrada                                        │
+│   app/ (páginas RSC, Server Actions)  ·  app/api/ (Route      │
+│   Handlers)  ·  features/*/components (UI)                    │
+├───────────────────────────────────────────────────────────────┤
+│ Aplicación  ·  server/services/                               │
+│   Orquesta casos de uso: login, consultar saldo, transferir.  │
+│   Depende de puertos (interfaces), no de implementaciones.    │
+├───────────────────────────────────────────────────────────────┤
+│ Dominio  ·  domain/   (TypeScript puro)                       │
+│   Modelos, Money, reglas de transferencia, errores.           │
+│   No importa React, Next.js ni nada de infraestructura.       │
+└───────────────────────────────────────────────────────────────┘
+        ▲ puertos (interfaces de repositorio, ADR-005)
+┌───────────────────────────────────────────────────────────────┐
+│ Adaptadores de salida  ·  server/repositories/, server/db/    │
+│   Implementación en memoria (mock) de los puertos.            │
+└───────────────────────────────────────────────────────────────┘
+```
+
+- `domain/` no importa nada externo. Es la única fuente de verdad de las reglas y la usan **cliente** (feedback inmediato) y **servidor** (validación autoritativa).
+- `server/services/` recibe sus dependencias (repositorios, reloj, generador aleatorio) como parámetros: inyección de dependencias con funciones, sin contenedor.
+- Las fronteras se hacen cumplir con reglas de ESLint (`no-restricted-imports`) y con el paquete `server-only`.
+
+### Alternativas consideradas
+- **Todo en componentes y Route Handlers ("MVC implícito" de Next)**: rápido al inicio, pero mezcla reglas con HTTP y UI, duplica validaciones y obliga a probar todo con el framework montado.
+- **Clean Architecture completa** (clases de casos de uso, contenedor de DI, DTOs por capa): ofrece las mismas garantías con mucha más ceremonia. Para el tamaño del reto, contradice el criterio de pragmatismo que pide el enunciado.
+
+### Consecuencias
+- Las reglas de negocio se prueban con tests unitarios puros, rápidos y sin mocks del framework.
+- Reemplazar el mock por un backend real solo cambia los adaptadores de salida.
+- Agregar una regla nueva (por ejemplo, un límite diario) toca un solo archivo de `domain/` y aplica automáticamente en UI y API.
+- Costo: algunos archivos más y disciplina para respetar la dirección de dependencias.
+
+---
+
+## ADR-004 — Organización por funcionalidad (feature folders)
+
+**Fecha:** 2026-12-15
+
+### Contexto
+En un producto con millones de usuarios trabajan varios equipos a la vez, cada uno dueño de una parte del producto. La estructura de carpetas determina cuánto se pisan entre sí y qué tan fácil es encontrar el código de una funcionalidad.
+
+### Decisión
+El código de UI y de cliente se agrupa por funcionalidad, no por tipo de archivo:
+
+```
+src/
+  app/         rutas: solo composición, sin lógica de negocio
+  features/
+    auth/      components/ · actions/ · schemas.ts · messages.ts
+    wallet/    components/ · messages.ts
+    transfer/  components/ · hooks/ · store/ · api.ts · messages.ts
+  domain/      núcleo compartido (ADR-003)
+  server/      servicios, repositorios, sesión (solo servidor)
+  shared/      ui/ (design system) · lib/ (utilidades transversales)
+```
+
+- Una funcionalidad no importa los internos de otra; lo compartido sube a `shared/` o `domain/`.
+- Los textos de la UI viven en el `messages.ts` de cada funcionalidad (ADR-001).
+- `app/` se mantiene delgado: las páginas componen piezas de `features/`.
+
+### Alternativas consideradas
+- **Por tipo** (`components/`, `hooks/`, `utils/`, `services/`): es la estructura por defecto en muchos tutoriales, pero al crecer, una sola funcionalidad queda repartida en muchas carpetas y no hay dueño claro.
+- **Todo dentro de `app/`** (colocación en las rutas): es cómodo para páginas aisladas, pero el flujo de transferencia abarca varias rutas y mezcla routing con lógica.
+- **Monorepo con paquetes por funcionalidad**: es lo que se haría a mayor escala; aquí es sobre-ingeniería.
+
+### Consecuencias
+- Borrar o mover una funcionalidad es mover una carpeta.
+- Las revisiones de código quedan acotadas: un PR de transferencias toca `features/transfer/` y, si cambia una regla, `domain/`.
+- Hay que decidir conscientemente cuándo algo pasa a `shared/` (regla: cuando lo usan dos o más funcionalidades).

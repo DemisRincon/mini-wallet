@@ -14,6 +14,18 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — docs: arquitectura en capas y organización por funcionalidad (ADR-003, ADR-004) · Fase 0 · rama `docs/architecture-decisions`
+
+**Qué cambió:** se documentan los dos patrones estructurales: capas con puertos y adaptadores (con diagrama) y carpetas por funcionalidad.
+
+**Por qué:** son las decisiones que más condicionan el resto. Fijan dónde viven las reglas de negocio (en `domain/`, compartidas por cliente y servidor), cómo se cambia el mock por un backend real (solo adaptadores) y cómo escala el código con varios equipos.
+
+**Estado actual:** la arquitectura está definida en papel; todavía no existe la estructura `src/`, que se crea en la Fase 1. Faltan los ADR de acceso a datos, tipado, manejo de errores y UI (005–016) en esta misma rama.
+
+**Cómo verificar:** leer ADR-003 y ADR-004 en `DECISIONS.md`.
+
+---
+
 ## 2026-12-15 — docs: flujo de Git con ramas cortas y PR (ADR-002) · Fase 0 · rama `docs/architecture-decisions`
 
 **Qué cambió:** se agrega ADR-002 a `DECISIONS.md`. El plan y el README describen el flujo: una rama corta por fase, commits pequeños, integración a `main` por Pull Request con merge commit. A la Fase 1 se suman la plantilla de PR y la protección de `main`. Este es el **primer commit hecho en una rama**.
