@@ -14,6 +14,18 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — docs: UI y rendering (ADR-015, ADR-016) · Fase 0 · rama `docs/architecture-decisions`
+
+**Qué cambió:** se documentan la división Server/Client Components (con la estrategia de rendering por pantalla) y el design system basado en tokens semánticos y variantes tipadas.
+
+**Por qué:** el reto valora la composición React, la experiencia con SSR/CSR/Server Actions y el diseño responsivo, y el puesto es de un equipo mobile. Estas decisiones explican dónde corre cada parte, por qué no se duplica el estado del servidor en el cliente, y cómo la UI se mantiene consistente y accesible.
+
+**Estado actual:** los 14 patrones aprobados están documentados (ADR-003 a 016). Falta el ADR de CI/CD, pedido en este momento, antes de cerrar la sección con un PR.
+
+**Cómo verificar:** leer ADR-015 y ADR-016 en `DECISIONS.md`.
+
+---
+
 ## 2026-12-15 — docs: resiliencia y manejo de errores (ADR-011 a ADR-014) · Fase 0 · rama `docs/architecture-decisions`
 
 **Qué cambió:** se documentan la máquina de estados del envío, la idempotency key, el formato de errores Problem Details (RFC 9457) y el patrón Strategy para los escenarios aleatorios.

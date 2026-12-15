@@ -18,6 +18,8 @@ Registro de decisiones en formato ADR (*Architecture Decision Record*): contexto
 | [012](#adr-012--idempotency-key-en-las-transferencias) | Idempotency key en las transferencias | Aceptada |
 | [013](#adr-013--errores-de-api-con-problem-details-rfc-9457) | Errores de API con Problem Details (RFC 9457) | Aceptada |
 | [014](#adr-014--strategy-para-los-escenarios-simulados) | Strategy para los escenarios simulados | Aceptada |
+| [015](#adr-015--server-components-obtienen-datos-client-components-presentan-e-interactúan) | Server Components obtienen datos; Client Components presentan e interactúan | Aceptada |
+| [016](#adr-016--design-system-basado-en-tokens-y-variantes) | Design system basado en tokens y variantes | Aceptada |
 
 ---
 
@@ -412,3 +414,58 @@ El reto pide que la confirmación responda **de forma aleatoria** con cinco esce
 - La demo es aleatoria, como pide el reto; los tests son 100 % reproducibles.
 - Agregar un escenario nuevo es agregar una estrategia y su caso en la UI (TypeScript señala dónde, ADR-011).
 - El README documenta cómo forzar cada escenario para revisarlo manualmente.
+
+---
+
+## ADR-015 — Server Components obtienen datos; Client Components presentan e interactúan
+
+**Fecha:** 2026-12-15
+
+### Contexto
+El reto valora la "experiencia con renderizados: SSR, CSR, Server Actions" y la "separación UI/lógica". En el App Router, cada componente es de servidor por defecto; marcar todo como `'use client'` y traer datos con `useEffect` desperdicia el modelo, envía más JavaScript y duplica en el cliente un estado que ya existe en el servidor.
+
+### Decisión
+- **Server Components** (contenedores) obtienen datos a través del DAL (ADR-006) y los pasan como props. No tienen estado ni handlers.
+- **Client Components** (`'use client'`) solo donde hace falta interacción: formularios, selección de contacto, el envío de la transferencia. Reciben datos ya resueltos y emiten eventos.
+- La frontera `'use client'` se empuja **lo más abajo posible en el árbol** (hojas interactivas), no a nivel de página.
+- **Streaming con `<Suspense>`**: cada bloque de datos (saldo, movimientos) tiene su propio boundary y skeleton, así que uno lento no bloquea al otro. Con `cacheComponents`, todo lo que lee la sesión vive detrás de un boundary y el resto de la página se sirve desde el shell estático.
+- **Estrategia por pantalla:** Login con Server Action (funciona sin JS); Home con SSR en streaming; confirmación con CSR hacia el BFF (control de timeout, ADR-007); comprobante con SSR por id (se puede recargar y compartir).
+- **El estado del servidor no se copia a un store del cliente**: tras una mutación se usa `router.refresh()` para volver a renderizar con datos frescos. El store del cliente (Zustand) solo guarda el borrador de la transferencia.
+
+### Alternativas consideradas
+- **SPA (todo `'use client'` + `fetch` en `useEffect`)**: cascadas de requests, más JS, spinners en cascada y estados de carga manuales.
+- **TanStack Query para todo el estado del servidor**: excelente en SPAs, pero aquí los RSC ya resuelven la lectura; agregaría una segunda caché que sincronizar.
+- **Todo en el servidor (Server Actions para la confirmación)**: no permite medir ni abortar la espera desde el cliente.
+
+### Consecuencias
+- Menos JavaScript en el cliente y datos visibles en el primer render.
+- Los componentes de presentación se prueban pasándoles props, sin mockear `fetch`.
+- La decisión de rendering de cada pantalla queda justificada y es visible en el código (`'use client'` solo donde se necesita).
+
+---
+
+## ADR-016 — Design system basado en tokens y variantes
+
+**Fecha:** 2026-12-15
+
+### Contexto
+Una app financiera transmite confianza a través de la consistencia visual: el mismo botón, los mismos colores de éxito y error, los mismos montos alineados en todas las pantallas. Además, el reto pide componentes reutilizables y diseño responsivo, y el puesto es de un equipo mobile.
+
+### Decisión
+- **Tokens semánticos en CSS** con `@theme` de Tailwind v4: colores por **función** (`surface`, `text-muted`, `brand`, `success`, `danger`), no por tono (`blue-500`). El modo oscuro solo cambia los valores de las variables.
+- Escalas definidas para tipografía, espaciado (base 4 px), radios, sombras y movimiento; `tabular-nums` para montos.
+- **Primitivas en `shared/ui/`** con variantes tipadas mediante `class-variance-authority` (`cva`) y `cn()` (`clsx` + `tailwind-merge`): `Button`, `TextField`, `AmountInput`, `Card`, `ListItem`, `Avatar`, `Badge`, `Skeleton`, `EmptyState`, `ErrorState`, `Alert`, `Money`, `Stepper`.
+- **Accesibilidad como requisito**: contraste WCAG AA, foco visible, objetivos táctiles de 44 px, errores asociados a su campo (`aria-describedby`, `aria-invalid`), mensajes dinámicos en `aria-live`, respeto de `prefers-reduced-motion`.
+- **Mobile-first**: se diseña para 375 px y se adapta hacia arriba; en escritorio el contenido se centra con ancho de app.
+- Una página `/design-system` (solo en desarrollo) muestra cada primitiva con sus variantes y estados.
+- Identidad visual **propia** ("Mini Wallet"): no se usan logo ni marca de Spin.
+
+### Alternativas consideradas
+- **Librería de componentes completa** (MUI, Chakra): rápida, pero pesada, con estética genérica y difícil de adaptar a una marca propia.
+- **shadcn/ui**: buena base, pero copiar decenas de componentes que no se usan agrega ruido; se adopta su enfoque (`cva` + tokens) sin traer todo el catálogo.
+- **Storybook**: es el estándar para design systems de equipo, pero su configuración no cabe en 3 días; la página `/design-system` cubre la necesidad y se documenta como mejora futura.
+
+### Consecuencias
+- Un cambio de marca se hace en los tokens, no en cada componente.
+- Las variantes son parte del tipo: `<Button variant="danjer">` no compila.
+- Las features componen primitivas; casi no escriben clases de estilo propias.
