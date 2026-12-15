@@ -130,7 +130,9 @@ Cookie `httpOnly`, `SameSite=Lax`, `Secure` en prod, firmada (HMAC con Web Crypt
 
 ## 3. Fases (checkpoints)
 
-Convención de commits: **Conventional Commits** (`feat:`, `fix:`, `test:`, `chore:`, `docs:`, `refactor:`), uno por unidad lógica, mensajes en inglés o español (consistentes). Rama de trabajo: `main` (renombrar `master`) o ramas `feat/*` con PRs si quieres mostrar flujo de equipo.
+Convención de commits: **Conventional Commits** (`feat:`, `fix:`, `test:`, `chore:`, `docs:`, `refactor:`), uno por unidad lógica, mensajes en inglés.
+
+**Flujo de Git ([ADR-002](../DECISIONS.md)):** trunk-based con ramas cortas. Cada fase vive en su rama (`<tipo>/<descripción>`), con commits pequeños, y entra a `main` por **Pull Request** con merge commit (`--no-ff`). Nada de commits directos a `main`. Desde la Fase 1, el PR solo se integra con CI en verde.
 
 **Regla de documentación por commit (obligatoria):** ningún commit va sin su documentación. En el **mismo commit** se actualiza:
 1. `docs/PROGRESS.md` → nueva entrada: *qué cambió*, *por qué*, *estado actual del proyecto* (qué funciona y qué no todavía, y por qué está así), *cómo verificarlo*.
@@ -163,6 +165,8 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [ ] `shared/lib/env.ts` con validación Zod de variables de entorno; `.env.example`
 - [ ] Limpiar plantilla (SVGs, metadata, `lang="es-MX"`)
 - [ ] GitHub Actions: lint → typecheck → test → build
+- [ ] Plantilla de PR (`.github/pull_request_template.md`)
+- [ ] Protección de `main` en GitHub: PR obligatorio + checks de CI en verde
 
 **Verificación:** test dummy pasa; `bun run check` verde; `bun dev` arranca.
 **Commits sugeridos:**

@@ -14,6 +14,18 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — docs: flujo de Git con ramas cortas y PR (ADR-002) · Fase 0 · rama `docs/architecture-decisions`
+
+**Qué cambió:** se agrega ADR-002 a `DECISIONS.md`. El plan y el README describen el flujo: una rama corta por fase, commits pequeños, integración a `main` por Pull Request con merge commit. A la Fase 1 se suman la plantilla de PR y la protección de `main`. Este es el **primer commit hecho en una rama**.
+
+**Por qué:** el reto pide calidad de producción. Trabajar con ramas y PRs muestra cómo se integra el código en un equipo real, permite que CI bloquee cambios rotos y deja cada fase agrupada y reversible. Se descartaron GitFlow (pensado para releases programados, no para despliegue continuo) y squash merge (borraría los pasos pequeños documentados).
+
+**Estado actual:** los commits anteriores entraron directo a `main` porque eran el bootstrap del repo, antes de que existiera este flujo (queda como excepción documentada en el ADR). Esta rama seguirá recibiendo los ADR de los patrones de arquitectura aprobados (003–016) y se integrará con un PR cuando estén completos. Todavía no hay CI, así que la protección de `main` se activa en la Fase 1.
+
+**Cómo verificar:** `git branch --show-current` → `docs/architecture-decisions`; leer ADR-002 en `DECISIONS.md`.
+
+---
+
 ## 2026-12-15 — chore: normalizar saltos de línea con `.gitattributes` · Fase 1
 
 **Qué cambió:** se agrega `.gitattributes`. Todos los archivos de texto usan LF, los scripts de Windows (`.bat`, `.cmd`, `.ps1`) usan CRLF, los binarios (imágenes, fuentes) no se tocan y `bun.lock` se marca como generado para que GitHub lo colapse en los PRs.
