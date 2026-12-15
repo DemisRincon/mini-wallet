@@ -2,6 +2,8 @@
 
 > Plan incremental. **Cada fase es un checkpoint**: se implementa, se verifica (lint + typecheck + tests + revisión manual) y se cierra con **uno o más commits significativos**. No se avanza a la siguiente fase hasta que la actual esté en verde.
 > Marca cada casilla `[x]` al completarla. Este archivo es el tablero de control del challenge.
+> **Pasos pequeños:** cada casilla (o grupo mínimo de casillas) es un commit propio, verificado y documentado. Nunca se implementa una fase completa de un jalón.
+> **Idioma:** interfaz y docs en español (es-MX), código en inglés. Ver [ADR-001](../DECISIONS.md).
 
 ---
 

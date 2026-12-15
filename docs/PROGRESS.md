@@ -14,6 +14,18 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — docs: decisión de idioma (ADR-001) · Fase 0
+
+**Qué cambió:** se crea `DECISIONS.md` con su primera entrada (ADR-001): la interfaz y la documentación van en español de México; el código, en inglés. El plan ahora indica que se trabaja en pasos pequeños.
+
+**Por qué:** el reto es para Spin by OXXO, una fintech mexicana. Sus usuarios y el equipo evaluador hablan español, y en una app de dinero los montos, errores y confirmaciones tienen que entenderse sin ambigüedad. Por eso también se adoptan formatos locales: MXN, fechas `es-MX`, teléfonos de 10 dígitos. El código queda en inglés por convención del ecosistema.
+
+**Estado actual:** sigue sin código de la wallet. La decisión se toma ahora, antes de escribir UI, para que todos los textos nazcan en español y centralizados, en vez de traducirlos después.
+
+**Cómo verificar:** leer `DECISIONS.md` → ADR-001.
+
+---
+
 ## 2026-12-15 — docs: plan de trabajo y bitácora · Fase 0
 
 **Qué cambió:** se agregan `docs/PLAN.md` (plan por fases con checkpoints), `docs/PROGRESS.md` (esta bitácora) y un README inicial con la sección "Estado actual". La rama principal se renombró de `master` a `main` y el repositorio se publicó en GitHub.
