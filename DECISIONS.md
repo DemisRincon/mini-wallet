@@ -20,6 +20,7 @@ Registro de decisiones en formato ADR (*Architecture Decision Record*): contexto
 | [014](#adr-014--strategy-para-los-escenarios-simulados) | Strategy para los escenarios simulados | Aceptada |
 | [015](#adr-015--server-components-obtienen-datos-client-components-presentan-e-interactúan) | Server Components obtienen datos; Client Components presentan e interactúan | Aceptada |
 | [016](#adr-016--design-system-basado-en-tokens-y-variantes) | Design system basado en tokens y variantes | Aceptada |
+| [017](#adr-017--cicd-github-actions--vercel-con-previews-por-pr) | CI/CD: GitHub Actions + Vercel con previews por PR | Aceptada |
 
 ---
 
@@ -469,3 +470,39 @@ Una app financiera transmite confianza a través de la consistencia visual: el m
 - Un cambio de marca se hace en los tokens, no en cada componente.
 - Las variantes son parte del tipo: `<Button variant="danjer">` no compila.
 - Las features componen primitivas; casi no escriben clases de estilo propias.
+
+---
+
+## ADR-017 — CI/CD: GitHub Actions + Vercel con previews por PR
+
+**Fecha:** 2026-12-15
+
+### Contexto
+ADR-002 establece que `main` siempre está estable y que todo entra por Pull Request. Sin automatización, esa regla depende de la disciplina de quien integra. En un producto financiero con millones de usuarios, nada llega a producción sin pasar por verificaciones automáticas, y cada cambio se puede revisar funcionando antes de integrarse.
+
+### Decisión
+**Integración continua (CI) con GitHub Actions** (`.github/workflows/ci.yml`):
+- Se ejecuta en cada PR y en cada push a `main`.
+- Pasos: checkout → bun con caché → `bun install --frozen-lockfile` (falla si el lockfile no coincide) → `lint` → `typecheck` → tests unitarios con cobertura → `build`.
+- Desde la Fase 9 se agrega un job de **E2E con Playwright** contra el build de producción, con caché de navegadores y los traces subidos como artefacto si algo falla.
+- `concurrency` cancela ejecuciones anteriores del mismo PR; permisos mínimos (`contents: read`).
+
+**Despliegue continuo (CD) con la integración Git de Vercel:**
+- **Preview deploy por cada PR**, con su URL en el PR: cada fase se puede revisar funcionando antes del merge.
+- **Producción en cada merge a `main`**. Como `main` está protegida (PR obligatorio + CI en verde), solo llega a producción código que pasó todas las verificaciones.
+- Variables de entorno separadas por ambiente (Preview / Production). `MOCK_SCENARIOS_OVERRIDE` solo se activa en Preview y en CI, nunca en Production.
+
+**Calidad continua:** Dependabot (semanal) para dependencias de npm y para las versiones de las Actions, y plantilla de PR con checklist (qué, por qué, cómo probar, docs actualizadas).
+
+### Alternativas consideradas
+- **Desplegar desde GitHub Actions con la CLI de Vercel**: da control total del pipeline (por ejemplo, desplegar solo si pasan los E2E), pero exige manejar tokens como secretos y más YAML. Con `main` protegida, la integración Git ya garantiza que solo se despliega código verificado.
+- **Docker en un VPS propio**: más control y sin dependencia de un proveedor, pero implica operar servidor, TLS y despliegues; no aporta valor al reto.
+- **Netlify / Cloudflare**: viables, pero Vercel es el entorno de referencia de Next.js y soporta sin adaptadores las funciones de Next 16 que usa el proyecto (Cache Components, Partial Prefetching, `proxy.ts`).
+- **Sin CD (solo instrucciones locales)**: el evaluador tendría que clonar y ejecutar para ver la app; un link en vivo reduce esa fricción.
+
+### Consecuencias
+- La regla de ADR-002 ("`main` siempre estable") se vuelve automática.
+- Cada PR del repositorio trae una URL donde se ve funcionando lo que agrega esa fase.
+- El README tendrá el link de producción.
+- **Limitación conocida:** en serverless, la base mock en memoria (ADR-005) no se comparte entre instancias y se reinicia en cada arranque en frío. Para la demo es aceptable y queda documentado; en producción real se usaría un almacenamiento persistente.
+- Conectar el repositorio a Vercel es un paso manual del dueño de la cuenta (una sola vez).

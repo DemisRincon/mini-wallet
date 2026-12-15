@@ -14,6 +14,18 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — docs: CI/CD con GitHub Actions y Vercel (ADR-017) · Fase 0 · rama `docs/architecture-decisions`
+
+**Qué cambió:** se agrega ADR-017. CI con GitHub Actions en cada PR (lint, typecheck, tests, build y, más adelante, E2E) y CD con Vercel: un preview por PR y producción en cada merge a `main`. En el plan, el despliegue pasa de la Fase 10 a la Fase 1, junto con Dependabot y la plantilla de PR.
+
+**Por qué:** la regla "`main` siempre estable" (ADR-002) solo es confiable si está automatizada. Desplegar desde el inicio permite revisar cada fase funcionando en una URL y evita descubrir problemas de despliegue el último día.
+
+**Estado actual:** con este ADR se completa la sección de decisiones de arquitectura (ADR-001 a 017), que entra a `main` con un PR. Todavía no existen ni el workflow ni el proyecto en Vercel: se implementan en la Fase 1, que es lo siguiente.
+
+**Cómo verificar:** leer ADR-017 en `DECISIONS.md` y la Fase 1 en `docs/PLAN.md`.
+
+---
+
 ## 2026-12-15 — docs: UI y rendering (ADR-015, ADR-016) · Fase 0 · rama `docs/architecture-decisions`
 
 **Qué cambió:** se documentan la división Server/Client Components (con la estrategia de rendering por pantalla) y el design system basado en tokens semánticos y variantes tipadas.
