@@ -14,13 +14,14 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 | **Qué se puede probar hoy** | La URL de producción ya responde, pero todavía muestra la plantilla base de Next.js. |
 | **Por qué está así** | Se priorizó definir arquitectura, reglas de negocio y estrategia de testing antes de escribir código. |
 | **Decisiones** | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias) |
-| **En curso** | Rama `chore/tooling`: estructura `src/`, TypeScript estricto, ESLint, Prettier, Vitest, CI |
+| **En curso** | Rama `chore/tooling`: tablero de trabajo (ADR-018) · siguiente: estructura `src/` y TypeScript estricto |
 
 ### ¿Por qué en español?
 Este proyecto es un ejercicio técnico para **Spin by OXXO**, una fintech mexicana. La interfaz está en español de México (montos en MXN, fechas y teléfonos locales) porque así la usaría su usuario real, y la documentación está en español porque va dirigida a su equipo. El código se escribe en inglés por convención de la industria. Detalle en [`DECISIONS.md`](DECISIONS.md).
 
 - Plan completo por fases: [`docs/PLAN.md`](docs/PLAN.md)
 - Bitácora commit a commit (qué, por qué y estado): [`docs/PROGRESS.md`](docs/PROGRESS.md)
+- Tablero de trabajo: [issues](https://github.com/DemisRincon/mini-wallet/issues) y [milestones por fase](https://github.com/DemisRincon/mini-wallet/milestones) ([ADR-018](DECISIONS.md#adr-018--gestión-del-trabajo-con-github-projects-issues-y-milestones))
 - Flujo de trabajo: cada fase se desarrolla en una rama corta y entra a `main` por Pull Request ([ADR-002](DECISIONS.md#adr-002--flujo-de-git-ramas-cortas-por-fase-con-pull-request-a-main)). Los PRs del repositorio muestran el avance fase por fase.
 
 ## Requisitos

@@ -14,6 +14,18 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — docs: gestión del trabajo con GitHub Projects (ADR-018) · Fase 1 · rama `chore/tooling`
+
+**Qué cambió:** se agrega ADR-018. En GitHub se crearon 16 labels (`type:`, `area:`, `priority:`), 12 milestones (uno por fase, con fecha) y 49 issues: un paso del tamaño de un commit por issue, de la Fase 0 a la 11. Los issues de la Fase 0 están cerrados, con referencia a sus commits y al PR #1, y el milestone de la Fase 0 está cerrado. El plan agrega la regla `Refs #n` en commits y `Closes #n` en PRs.
+
+**Por qué:** el plan en Markdown explica qué y por qué, pero no muestra qué está en curso ni conecta cada tarea con su PR. Un tablero vinculado al código es cómo se trabaja en un equipo real y deja la trazabilidad visible: requisito → issue → commits → PR → deploy.
+
+**Estado actual:** issues, labels y milestones ya están en GitHub. Falta crear el **Project (tablero)**, que necesita el permiso `project` en el token de `gh`; se crea en cuanto esté disponible. El código de la app no cambia.
+
+**Cómo verificar:** https://github.com/DemisRincon/mini-wallet/issues y https://github.com/DemisRincon/mini-wallet/milestones
+
+---
+
 ## 2026-12-15 — docs: deploy de producción en Vercel · Fase 1 · rama `chore/tooling`
 
 **Qué cambió:** el repositorio quedó conectado a Vercel mediante la integración con GitHub. El README enlaza la demo en producción (https://mini-wallet-zeta.vercel.app) y el plan marca como hecho el CD a producción, separado en tres casillas: producción, previews por PR y variables por ambiente.

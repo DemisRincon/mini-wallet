@@ -134,6 +134,8 @@ Convención de commits: **Conventional Commits** (`feat:`, `fix:`, `test:`, `cho
 
 **Flujo de Git ([ADR-002](../DECISIONS.md)):** trunk-based con ramas cortas. Cada fase vive en su rama (`<tipo>/<descripción>`), con commits pequeños, y entra a `main` por **Pull Request** con merge commit (`--no-ff`). Nada de commits directos a `main`. Desde la Fase 1, el PR solo se integra con CI en verde.
 
+**Tablero y trazabilidad ([ADR-018](../DECISIONS.md)):** cada paso tiene un issue en GitHub (milestone = fase, labels `type:`/`area:`/`priority:`). Los commits referencian su issue (`Refs #n`) y el PR de la sección los cierra (`Closes #n`); al hacer merge, la tarjeta del Project pasa a *Done*. Este archivo define alcance y porqué; el Project muestra el estado.
+
 **Regla de documentación por commit (obligatoria):** ningún commit va sin su documentación. En el **mismo commit** se actualiza:
 1. `docs/PROGRESS.md` → nueva entrada: *qué cambió*, *por qué*, *estado actual del proyecto* (qué funciona y qué no todavía, y por qué está así), *cómo verificarlo*.
 2. `README.md` → sección **"Estado actual"** (fase en curso, qué se puede probar hoy).
@@ -168,6 +170,8 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [ ] Plantilla de PR (`.github/pull_request_template.md`)
 - [ ] Protección de `main` en GitHub: PR obligatorio + checks de CI en verde
 - [x] **CD — producción** (Vercel, [ADR-017](../DECISIONS.md)): repo conectado; cada merge a `main` despliega en https://mini-wallet-zeta.vercel.app
+- [x] Tablero de trabajo: labels, milestones e issues de todas las fases ([ADR-018](../DECISIONS.md))
+- [ ] GitHub Project (tablero) con columnas y automatizaciones
 - [ ] **CD — previews**: verificar que cada PR recibe su URL de preview (se comprueba con el PR de esta fase)
 - [ ] **CD — variables de entorno** por ambiente (Preview / Production) cuando existan (`MOCK_SCENARIOS_OVERRIDE` solo en Preview)
 - [ ] Dependabot para actualizaciones de dependencias y de GitHub Actions

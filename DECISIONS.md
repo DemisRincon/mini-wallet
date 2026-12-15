@@ -21,6 +21,7 @@ Registro de decisiones en formato ADR (*Architecture Decision Record*): contexto
 | [015](#adr-015--server-components-obtienen-datos-client-components-presentan-e-interactúan) | Server Components obtienen datos; Client Components presentan e interactúan | Aceptada |
 | [016](#adr-016--design-system-basado-en-tokens-y-variantes) | Design system basado en tokens y variantes | Aceptada |
 | [017](#adr-017--cicd-github-actions--vercel-con-previews-por-pr) | CI/CD: GitHub Actions + Vercel con previews por PR | Aceptada |
+| [018](#adr-018--gestión-del-trabajo-con-github-projects-issues-y-milestones) | Gestión del trabajo con GitHub Projects, issues y milestones | Aceptada |
 
 ---
 
@@ -506,3 +507,32 @@ ADR-002 establece que `main` siempre está estable y que todo entra por Pull Req
 - El README tendrá el link de producción.
 - **Limitación conocida:** en serverless, la base mock en memoria (ADR-005) no se comparte entre instancias y se reinicia en cada arranque en frío. Para la demo es aceptable y queda documentado; en producción real se usaría un almacenamiento persistente.
 - Conectar el repositorio a Vercel es un paso manual del dueño de la cuenta (una sola vez).
+
+---
+
+## ADR-018 — Gestión del trabajo con GitHub Projects, issues y milestones
+
+**Fecha:** 2026-12-15
+
+### Contexto
+El plan (`docs/PLAN.md`) describe qué se va a construir y por qué, pero un archivo de texto no muestra de un vistazo qué está en curso, qué está en revisión y qué ya se integró, ni conecta cada tarea con el commit y el PR que la resolvió. En un equipo real, el trabajo se gestiona en un tablero vinculado al código. Los evaluadores, además, pueden querer ver cómo se organizó el trabajo sin leer todo el historial.
+
+### Decisión
+- **Un issue por paso del tamaño de un commit** (o de un grupo mínimo de commits), con objetivo, tareas, criterios de aceptación y el ADR que aplica. Título con prefijo de fase (`[F4] …`).
+- **Un milestone por fase**, con fecha límite según el calendario de 3 días. El avance de cada milestone muestra el progreso de la fase.
+- **Labels** en tres dimensiones: `type:` (feat, chore, docs, test, ci, fix, alineado con Conventional Commits), `area:` (domain, ui, server, api, auth, wallet, transfer, infra, alineado con ADR-004) y `priority:` (`must` = requisito explícito del reto, `should` = valorado).
+- **GitHub Project (tablero)** con columnas **Backlog → Ready → In progress → In review → Done**, más campos de fase y área, y automatizaciones: un item nuevo entra a Backlog, y un issue cerrado o PR integrado pasa a Done.
+- **Trazabilidad de punta a punta:** los commits referencian su issue (`Refs #n`), el PR de la sección lo cierra (`Closes #n`), y al hacer merge el issue se cierra y la tarjeta pasa a Done sola.
+- **Reparto de responsabilidades:** `docs/PLAN.md` define el alcance y el porqué; el Project muestra el estado; `docs/PROGRESS.md` explica cada estado intermedio.
+
+### Alternativas consideradas
+- **Solo `docs/PLAN.md` con casillas**: no vincula tareas con PRs y no muestra trabajo en curso ni en revisión.
+- **Jira o Linear**: herramientas habituales en empresas, pero externas al repositorio: los evaluadores necesitarían acceso aparte y la trazabilidad con commits requiere integraciones.
+- **Un issue por fase**: demasiado grueso; no refleja los pasos pequeños ni permite cerrar trabajo de forma incremental.
+- **GitHub Projects clásico**: obsoleto; Projects (v2) tiene campos personalizados, vistas y automatizaciones.
+
+### Consecuencias
+- El tablero del repositorio muestra el estado real del reto en cualquier momento.
+- Cada requisito del enunciado (`priority: must`) se puede rastrear hasta su PR y sus commits.
+- Costo: mantener los issues al día, que se reduce porque los PR los cierran automáticamente.
+- Los primeros issues (Fase 0) se crearon después del trabajo para conservar la historia completa y están cerrados con referencia a los commits y al PR #1.
