@@ -1,0 +1,396 @@
+# Plan de trabajo — Mini Wallet (Spin Web Challenge)
+
+> Plan incremental. **Cada fase es un checkpoint**: se implementa, se verifica (lint + typecheck + tests + revisión manual) y se cierra con **uno o más commits significativos**. No se avanza a la siguiente fase hasta que la actual esté en verde.
+> Marca cada casilla `[x]` al completarla. Este archivo es el tablero de control del challenge.
+
+---
+
+## 0. Diagnóstico del proyecto actual
+
+| Aspecto | Estado | Implicación |
+|---|---|---|
+| Next.js | **16.5.2** (App Router) | `middleware` ahora se llama **`proxy.ts`**; `cookies()` es async; `catchError` (next/error) disponible; `LayoutProps`/`PageProps` globales tipados. |
+| `cacheComponents: true` | Activado | Leer `cookies()` fuera de `<Suspense>` es **error de build**. Toda UI autenticada debe vivir detrás de un boundary. Shell estático + streaming. |
+| `partialPrefetching: true` | Activado | Un App Shell por ruta; rutas con sesión se cachean por sesión en cliente. |
+| React | 19.3 | `useActionState`, `useFormStatus`, `use()`, Context como provider (`<Ctx value>`). |
+| Tailwind | v4 (CSS-first, `@theme`) | Design tokens se definen en CSS, no en `tailwind.config`. |
+| Gestor de paquetes | **bun** (`bun.lock`) | Usar `bun add`, `bun run`. Node 24.17 → compatible con Vitest 5 / jsdom. |
+| TS | `strict` | Endurecer más (ver Fase 1). |
+| Código | Plantilla vacía de create-next-app | Todo por construir. Rama actual `master`. |
+
+**Contexto de negocio a explotar:** Spin (by OXXO) es una fintech mexicana → **MXN, locale `es-MX`, teléfonos MX de 10 dígitos (+52)**, zona horaria `America/Mexico_City`. Usar esto muestra criterio de producto. ⚠️ No usar logo/marca de Spin: identidad propia ("Mini Wallet").
+
+**El reto dice "challenge de mobile"** → diseño **mobile-first**, objetivos táctiles de 44px, `inputMode="decimal"`, safe-areas.
+
+---
+
+## 1. Lo que el texto resalta y cómo lo cubrimos (matriz de evaluación)
+
+| Lo que valoran | Cómo lo demostramos | Fase |
+|---|---|---|
+| **TypeScript con intención** (modelos de dominio, sin `any`, contratos) | Capa `domain/` pura; tipos *branded* (`Cents`, `UserId`, `TransferId`); uniones discriminadas para estados y errores; `Result<T,E>`; Zod en fronteras con `z.infer`; contratos API compartidos; `noUncheckedIndexedAccess`, ESLint `no-explicit-any: error`. | 1, 2 |
+| **Composición React** | Primitivas del design system + componentes de feature; hooks (`useTransferSubmission`, `useAmountInput`); renderizado condicional por `switch` exhaustivo sobre uniones. | 3, 6, 7, 8 |
+| **Renderizados SSR/CSR/Server Actions** | Login = **Server Action** + `useActionState` (progressive enhancement). Home = **SSR streaming** (RSC + Suspense). Confirmación = **CSR** con `fetch` a Route Handler (control real de timeout/red). Comprobante = **SSR** por id (refresh-safe). Justificado en DECISIONS.md. | 5–8 |
+| **API Routes** | `/api/me`, `/api/transactions`, `/api/contacts`, `/api/transfers`, `/api/transfers/[key]` con errores **RFC 9457 (problem+json)**. | 4 |
+| **Reglas de negocio en el lugar correcto** | `domain/transfer/rules.ts` pura → usada en **cliente (UX)** y **servidor (autoridad)**. El servidor re-valida saldo al confirmar (condición de carrera). | 2, 4 |
+| **Manejo de errores, no solo happy path** | 5 escenarios aleatorios + forzables; reintento con **idempotency key**; timeout que **verifica estado** antes de reintentar. | 4, 8 |
+| **Escalabilidad (millones de usuarios)** | Servidor stateless, idempotencia, paginación por cursor, nada de caché para saldo, separación por features, request-id para trazabilidad. | 4, 10 |
+| **Testing unitario** | Vitest + Testing Library + MSW: reglas, dinero, schemas, hooks, componentes críticos. | 2–8 |
+| **E2E** | Playwright (justificado): desktop + mobile (WebKit), escenarios forzados deterministas, axe a11y. | 9 |
+| **Pragmatismo** | Nada de Redux; Zustand solo para el borrador de transferencia; sin caché donde no aporta. | todas |
+| **Docs** | README, DECISIONS.md (ADRs), AI_USAGE.md, tiempo invertido. | 11 |
+
+---
+
+## 2. Decisiones de arquitectura (resumen; se detallan en DECISIONS.md)
+
+### 2.1 Estructura (`src/`, organización por feature + capas)
+
+```
+src/
+  app/                          # Solo routing/composición. Nada de lógica de negocio.
+    layout.tsx                  # <html lang="es-MX">, fuentes, Toaster
+    page.tsx                    # redirect → /home
+    not-found.tsx · global-error.tsx
+    (public)/login/page.tsx
+    (wallet)/layout.tsx         # AppShell; usuario en <Suspense>
+    (wallet)/home/page.tsx
+    (wallet)/transfer/layout.tsx          # TransferDraftProvider (store por request)
+    (wallet)/transfer/page.tsx            # Paso 1: monto + destinatario
+    (wallet)/transfer/review/page.tsx     # Paso 2: resumen + confirmar + resultado
+    (wallet)/transfer/receipt/[transferId]/page.tsx  # Comprobante SSR
+    api/me/route.ts
+    api/transactions/route.ts
+    api/contacts/route.ts
+    api/transfers/route.ts
+    api/transfers/[idempotencyKey]/route.ts
+  proxy.ts                      # Redirect optimista sin cookie → /login
+  domain/                       # TS puro: sin React, sin Next. 100% testeable.
+    shared/result.ts · brand.ts
+    money/money.ts              # Cents, parseAmount, format
+    identity/identifier.ts      # email | teléfono MX, normalización
+    user.ts · contact.ts · transaction.ts
+    transfer/rules.ts · transfer/errors.ts · transfer/types.ts
+  server/                       # 'server-only'
+    session.ts · dal.ts (verifySession, getCurrentUser)
+    db/mock-db.ts · db/seed.ts  # singleton en globalThis (sobrevive HMR)
+    repositories/*.ts           # interfaces + impl. in-memory
+    services/auth.ts · wallet.ts · contacts.ts · transfers.ts
+    mock/scenarios.ts · mock/latency.ts
+    http/problem.ts · http/with-session.ts · http/request-id.ts
+  features/
+    auth/      components/ · actions/login.ts · schemas.ts
+    wallet/    components/ (BalanceCard, TransactionList, TransactionItem, *State)
+    transfer/  components/ · hooks/ · store/ · api.ts
+  shared/
+    ui/        # Design system (primitivas)
+    lib/       cn.ts · format.ts · api-client.ts · env.ts
+  test/        setup.ts · factories.ts · msw/
+e2e/           *.spec.ts · fixtures.ts
+```
+
+Reglas de dependencia (forzadas con ESLint `no-restricted-imports`):
+`domain` ← no importa nada · `server` ← domain · `features` ← domain, shared, (server solo en Server Components/Actions) · `app` ← todo · **cliente nunca importa `server/`** (garantizado por `server-only`).
+
+### 2.2 Rendering por pantalla
+
+| Pantalla | Estrategia | Por qué |
+|---|---|---|
+| Login | Shell **estático** + Server Action | No depende de datos; funciona sin JS; cookie httpOnly se setea en el servidor. |
+| Home | **SSR streaming**: header/skeleton en shell, datos en `<Suspense>` | Lee sesión (obligatorio en Suspense con cacheComponents); el usuario ve estructura al instante; saldo siempre fresco. |
+| Nueva transferencia | Client Component (formulario interactivo) con datos iniciales (saldo, favoritos) desde RSC | Interactividad alta; validación instantánea. |
+| Confirmación | **CSR** → `POST /api/transfers` con `AbortController` | Timeout y error de red son fenómenos del cliente; solo se simulan de forma honesta con un `fetch` real. |
+| Comprobante | **SSR** por `transferId` | Recargable, compartible, no depende del estado del cliente. |
+
+### 2.3 Estado
+- **Estado de servidor** (usuario, saldo, movimientos, contactos): vive en el servidor y llega por RSC. **No se duplica en un store global.** Tras transferir: `router.refresh()`.
+- **Estado del flujo** (borrador de transferencia): **Zustand** + `persist(sessionStorage)` creado **por provider** (no singleton de módulo → evita compartir estado entre requests en SSR). Justificación: sobrevive a navegación entre pasos y refresh, selectores evitan re-renders, testeable fuera de React. Context+useReducer sería suficiente pero sin persistencia; Redux es sobre-ingeniería.
+- **Estado de envío**: máquina de estados con `useReducer` dentro de `useTransferSubmission` (`idle → submitting → slow → success | failed(kind)`).
+
+### 2.4 Dinero
+Siempre **enteros en centavos** (`Cents` branded). Parseo desde string (`"1,234.50"` → `123450`) sin `parseFloat * 100`. Formato con `Intl.NumberFormat('es-MX', { currency: 'MXN' })` y `tabular-nums`.
+
+### 2.5 Escenarios de confirmación
+`server/mock/scenarios.ts`: selector con pesos (éxito 60 %, red 10 %, fondos 10 %, timeout 10 %, desconocido 10 %), **inyectable** (RNG configurable) y **forzable** con header `x-mock-scenario` solo si `MOCK_SCENARIOS_OVERRIDE=true` (dev/test). Así los tests E2E son deterministas.
+
+| Escenario | Servidor | Cliente |
+|---|---|---|
+| Éxito | 201 + transferencia + nuevo saldo | Comprobante; limpia borrador; `router.refresh()` |
+| Error de red | 503 `NETWORK_ERROR` (y `TypeError` real de fetch si offline) | "Reintentar" **con la misma idempotency key** |
+| Fondos insuficientes | 422 `INSUFFICIENT_FUNDS` (también si el saldo real cambió) | Mensaje descriptivo con saldo actual + "Editar monto" |
+| Timeout | Responde tras ~15 s | A los 3 s: "Está tardando más de lo normal"; a los 10 s aborta → **"Verificar estado"** (`GET /api/transfers/:key`) antes de permitir reintento — evita doble cargo |
+| Desconocido | 500 genérico | Fallback genérico + código de soporte (`requestId`) |
+
+### 2.6 Sesión (mock)
+Cookie `httpOnly`, `SameSite=Lax`, `Secure` en prod, firmada (HMAC con Web Crypto o `iron-session`). `proxy.ts` hace chequeo **optimista**; la autorización real vive en el **DAL** (`verifySession`) llamado en cada Route Handler/Server Action. `returnTo` validado (solo rutas relativas → sin open redirect). Route Handlers que mutan validan el header `Origin`.
+
+---
+
+## 3. Fases (checkpoints)
+
+Convención de commits: **Conventional Commits** (`feat:`, `fix:`, `test:`, `chore:`, `docs:`, `refactor:`), uno por unidad lógica, mensajes en inglés o español (consistentes). Rama de trabajo: `main` (renombrar `master`) o ramas `feat/*` con PRs si quieres mostrar flujo de equipo.
+
+**Regla de documentación por commit (obligatoria):** ningún commit va sin su documentación. En el **mismo commit** se actualiza:
+1. `docs/PROGRESS.md` → nueva entrada: *qué cambió*, *por qué*, *estado actual del proyecto* (qué funciona y qué no todavía, y por qué está así), *cómo verificarlo*.
+2. `README.md` → sección **"Estado actual"** (fase en curso, qué se puede probar hoy).
+3. `docs/PLAN.md` → casillas completadas.
+4. `DECISIONS.md` → solo si el commit introduce o cambia una decisión de diseño (formato ADR).
+
+Así el historial de git cuenta la historia completa: cualquier commit que revise el evaluador explica por sí mismo por qué el proyecto está en ese estado.
+
+**Gate de cada fase** (debe pasar antes del commit final de la fase):
+```
+bun run lint && bun run typecheck && bun run test && bun run build
+```
+(+ `bun run test:e2e` a partir de la Fase 9)
+
+---
+
+### Fase 1 — Fundaciones y tooling
+**Objetivo:** proyecto listo para trabajar con calidad profesional.
+
+- [x] Renombrar rama `master` → `main`
+- [ ] Mover `app/` a `src/app/`; actualizar `paths` (`@/*` → `./src/*`)
+- [ ] `tsconfig`: `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `forceConsistentCasingInFileNames`
+- [ ] ESLint: `@typescript-eslint/no-explicit-any: error`, `consistent-type-imports`, `switch-exhaustiveness-check`, reglas de fronteras entre capas
+- [ ] Prettier + `prettier-plugin-tailwindcss`
+- [ ] `next.config.ts`: `typedRoutes: true`, `poweredByHeader: false`, headers de seguridad básicos
+- [ ] Scripts: `typecheck`, `test`, `test:watch`, `test:coverage`, `test:e2e`, `format`, `check` (gate completo)
+- [ ] Vitest 5 + jsdom + Testing Library + user-event + `vite-tsconfig-paths`; `src/test/setup.ts`
+- [ ] `shared/lib/env.ts` con validación Zod de variables de entorno; `.env.example`
+- [ ] Limpiar plantilla (SVGs, metadata, `lang="es-MX"`)
+- [ ] GitHub Actions: lint → typecheck → test → build
+
+**Verificación:** test dummy pasa; `bun run check` verde; `bun dev` arranca.
+**Commits sugeridos:**
+1. `chore: move app to src and harden tsconfig`
+2. `chore: configure eslint, prettier and project scripts`
+3. `test: set up vitest with testing-library`
+4. `ci: add github actions pipeline`
+
+---
+
+### Fase 2 — Dominio y reglas de negocio (TS puro, TDD)
+**Objetivo:** el corazón del sistema, sin framework, 100 % cubierto.
+
+- [ ] `result.ts` (`Ok`/`Err`, helpers) y `brand.ts`
+- [ ] `money.ts`: `Cents`, `parseAmount(string): Result<Cents, AmountError>`, `formatMXN`, `add/subtract`
+- [ ] `identifier.ts`: schema Zod email | teléfono MX (10 dígitos, acepta `+52`, espacios, guiones) → `Identifier` normalizado con `kind`
+- [ ] Modelos: `User`, `Contact`, `Transaction` (unión discriminada `incoming | outgoing`, `status`), `Transfer`
+- [ ] `transfer/errors.ts`: `TransferRuleViolation` (`AMOUNT_NOT_POSITIVE`, `INSUFFICIENT_BALANCE`, `RECIPIENT_REQUIRED`, `SELF_TRANSFER`, `AMOUNT_TOO_LARGE`) y `TransferFailure` (`NETWORK_ERROR`, `INSUFFICIENT_FUNDS`, `TIMEOUT`, `UNKNOWN`)
+- [ ] `transfer/rules.ts`: `validateTransfer({ amount, recipient, balance, sender })` → `Result<ValidTransfer, Violation[]>`. Reglas como **array de funciones** → agregar una regla nueva (ej. límite diario, comisión) es una línea (útil para la entrevista en vivo)
+- [ ] Mensajes de usuario en español centralizados (`messages.ts`), mapeados por código
+
+**Tests (casos borde obligatorios):** `0`, `-5`, `"0.001"`, `"1,000.50"`, `"1.000,50"`, `"abc"`, `""`, `"  10 "`, `0.1+0.2`, monto = saldo (válido), saldo + 1 centavo (inválido), números > `MAX_SAFE_INTEGER`, destinatario vacío, auto-transferencia, teléfono con `+52`, email en mayúsculas.
+**Verificación:** cobertura 100 % en `domain/`.
+**Commits:**
+1. `feat(domain): add result type and branded primitives`
+2. `feat(domain): add money parsing and formatting in cents`
+3. `feat(domain): add login identifier validation`
+4. `feat(domain): add transfer business rules`
+
+---
+
+### Fase 3 — Design system
+**Objetivo:** UI consistente, accesible, mobile-first, basada en tokens.
+
+**Tokens (`src/app/globals.css` con `@theme`):**
+- [ ] Color semántico (no por tono): `--color-bg`, `surface`, `surface-raised`, `border`, `text`, `text-muted`, `brand`, `brand-fg`, `success`, `danger`, `warning`, `info` (+ variantes `-subtle`). Modo oscuro vía `prefers-color-scheme` cambiando solo variables. Contraste **WCAG AA** verificado.
+- [ ] Tipografía: escala (`display`, `title`, `body`, `caption`), `tabular-nums` para montos, fuente Geist ya instalada
+- [ ] Espaciado (base 4px), radios (`sm/md/lg/full`), sombras (2–3 niveles), z-index, duraciones/curvas de animación; `prefers-reduced-motion`
+- [ ] Breakpoints: mobile-first; contenedor `max-w-md` centrado en desktop (look de app)
+
+**Primitivas (`shared/ui/`)** con `cva` + `tailwind-merge` (`cn()`), `forwardRef`/ref-as-prop, props tipadas:
+- [ ] `Button` (primary/secondary/ghost/danger · sm/md/lg · `loading` con spinner y `aria-busy`)
+- [ ] `TextField` (label, hint, error con `aria-describedby`/`aria-invalid`)
+- [ ] `AmountInput` (prefijo `$`, `inputMode="decimal"`, máscara, máx. 2 decimales)
+- [ ] `Card`, `ListItem`, `Avatar` (iniciales + color determinista), `Badge`/`StatusPill`
+- [ ] `Skeleton`, `Spinner`, `EmptyState`, `ErrorState` (con `onRetry`), `Alert` (`role="alert"`)
+- [ ] `Money` (formato, signo, color por dirección), `Stepper`
+- [ ] `Toast` (sonner) e íconos (`lucide-react`)
+- [ ] Ruta `/design-system` (solo dev) que muestra todas las piezas y estados
+
+**Tests:** Button (loading deshabilita, variantes), TextField (error accesible), AmountInput (máscara, pegar texto), axe sin violaciones (`vitest-axe`).
+**Verificación:** revisión visual en 375px y 1280px, claro/oscuro, navegación con teclado.
+**Commits:**
+1. `feat(ui): add design tokens and theme`
+2. `feat(ui): add button, text field and amount input primitives`
+3. `feat(ui): add feedback components (skeleton, empty, error, alert)`
+4. `feat(ui): add design system showcase page`
+
+---
+
+### Fase 4 — Capa de servidor: mock DB, servicios y API Routes
+**Objetivo:** backend mock realista con contratos tipados.
+
+- [ ] `mock-db.ts` singleton (`globalThis`) + `seed.ts` con usuarios demo:
+  - `demo@wallet.test` / `5512345678` → saldo y movimientos normales
+  - `empty@wallet.test` → sin movimientos (estado vacío)
+  - `broke@wallet.test` → saldo bajo
+  - `error@wallet.test` → falla al cargar Home (estado de error)
+  - identificador no registrado → error de login
+- [ ] Repositorios con **interfaces** (`WalletRepository`, `ContactRepository`, `TransferRepository`) → reemplazables por backend real
+- [ ] `latency.ts`: latencia simulada configurable (`MOCK_LATENCY_MS`)
+- [ ] `http/problem.ts`: respuestas `application/problem+json` tipadas (`code`, `title`, `detail`, `retryable`, `requestId`)
+- [ ] `withSession(handler)`: verifica sesión → 401 problem
+- [ ] Contratos compartidos (schemas Zod de request/response) en `features/*/contracts.ts`
+- [ ] Endpoints:
+  - `GET /api/me` → usuario + saldo
+  - `GET /api/transactions?cursor&limit` → paginación por cursor
+  - `GET /api/contacts` · `POST /api/contacts` (valida, evita duplicados)
+  - `POST /api/transfers` (header `Idempotency-Key` requerido) → valida con **las mismas reglas de dominio**, re-chequea saldo, debita atómicamente, escenario aleatorio
+  - `GET /api/transfers/[idempotencyKey]` → estado (para timeout)
+- [ ] Validación de `Origin` en mutaciones; `x-request-id` en cada respuesta
+
+**Tests (integración, llamando a los handlers con `new Request()`):** 401 sin sesión, 400 body inválido, 422 reglas, idempotencia (2 POST misma key = 1 cargo), cada escenario forzado, paginación.
+**Commits:**
+1. `feat(server): add in-memory mock database with seed data`
+2. `feat(server): add repositories and wallet services`
+3. `feat(api): add me, transactions and contacts route handlers`
+4. `feat(api): add idempotent transfers endpoint with mock scenarios`
+5. `test(api): cover route handlers and scenarios`
+
+---
+
+### Fase 5 — Login y sesión
+- [ ] `server/session.ts` (crear/leer/borrar cookie firmada) y `dal.ts` (`verifySession`, `getCurrentUser` con `'use cache: private'`)
+- [ ] Server Action `login` (Zod → servicio → cookie → `redirect(returnTo ?? '/home')`), `logout`
+- [ ] `LoginForm` (Client): `useActionState`, validación en cliente con el mismo schema (al blur y al submit), estado de carga (`useFormStatus`), error simulado mostrado en `Alert`, foco al primer campo con error
+- [ ] `proxy.ts`: sin cookie en rutas `(wallet)` → `/login?returnTo=…`; con cookie en `/login` → `/home`
+- [ ] Persistencia: recargar mantiene sesión; logout la elimina
+
+**Tests:** schema, `LoginForm` (requerido, formato inválido, loading, error del servidor), sanitización de `returnTo`.
+**Verificación manual:** login con email y con teléfono, error, recarga, logout, acceso directo a `/home` sin sesión.
+**Commits:**
+1. `feat(auth): add mock session and data access layer`
+2. `feat(auth): add login server action and form`
+3. `feat(auth): protect wallet routes with proxy`
+
+---
+
+### Fase 6 — Home
+- [ ] `(wallet)/layout.tsx`: AppShell (header con saludo en `<Suspense>`, botón logout)
+- [ ] `home/page.tsx`: `BalanceCard` + `RecentTransactions` cada uno en su `<Suspense>` con skeleton propio (streaming independiente)
+- [ ] `TransactionList`: agrupado por día ("Hoy", "Ayer", fecha), fechas formateadas en servidor con zona horaria fija (evita hydration mismatch)
+- [ ] Estados: **carga** (skeleton), **vacío** (`EmptyState` + CTA "Enviar dinero"), **error** (boundary `catchError` con `retry()` → `ErrorState`)
+- [ ] CTA principal "Nueva transferencia" (`Link` a `/transfer`)
+- [ ] "Ver más" con cursor (opcional, vía `/api/transactions`)
+- [ ] Saldo con `aria-live="polite"`; ocultar/mostrar saldo (opcional)
+
+**Tests:** `TransactionItem` (entrada/salida, signo, color), `TransactionList` (vacío vs lista), `ErrorState` reintentar.
+**Verificación manual:** usuarios `demo`, `empty`, `error`; 375px y desktop.
+**Commits:**
+1. `feat(wallet): add app shell layout`
+2. `feat(wallet): add balance card and transaction list with streaming`
+3. `feat(wallet): handle loading, empty and error states on home`
+
+---
+
+### Fase 7 — Nueva transferencia (monto + destinatario + resumen)
+- [ ] Store Zustand del borrador (`amount`, `recipient`, `idempotencyKey`) con provider por layout + `persist(sessionStorage)`
+- [ ] Paso 1 `/transfer`: `AmountInput` con saldo disponible visible; validación en vivo con `validateTransfer`
+- [ ] `RecipientPicker`: lista de favoritos (RSC → props), búsqueda, selección accesible (radiogroup)
+- [ ] `NewContactForm`: nombre + teléfono/email, checkbox "Guardar en favoritos" → `POST /api/contacts` (mock), manejo de duplicados
+- [ ] Botón "Continuar" deshabilitado + mensajes por regla incumplida
+- [ ] Paso 2 `/transfer/review`: `TransferSummary` (monto, destinatario, saldo resultante); guard: sin borrador → redirect a `/transfer`
+- [ ] `Stepper` de progreso; botón atrás conserva datos
+
+**Tests:** store (set/reset/persist), `RecipientPicker`, `NewContactForm` (validación, guardar), cada regla de negocio visible en UI.
+**Commits:**
+1. `feat(transfer): add transfer draft store`
+2. `feat(transfer): add amount step with live validation`
+3. `feat(transfer): add recipient picker and new contact form`
+4. `feat(transfer): add review summary step`
+
+---
+
+### Fase 8 — Confirmación y comprobante (los 5 escenarios)
+- [ ] `shared/lib/api-client.ts`: `fetch` tipado que **nunca lanza** → `Result<T, ApiError>`; timeout con `AbortSignal.timeout`; mapea `TypeError` → `NETWORK_ERROR`, `AbortError` → `TIMEOUT`, problem+json → código de dominio, resto → `UNKNOWN`
+- [ ] `useTransferSubmission`: reducer `idle | submitting | slow | success | failed{kind}`; evita doble envío; reutiliza idempotency key en reintentos; acción `verifyStatus` para timeout
+- [ ] `TransferResult`: `switch` exhaustivo por estado (TS falla si falta un caso):
+  - éxito → navegar a `/transfer/receipt/[id]`
+  - red → "Reintentar"
+  - fondos → mensaje + saldo actual + "Editar monto"
+  - timeout → "Verificar estado" → éxito o permitir reintento
+  - desconocido → genérico + código de soporte
+- [ ] Comprobante SSR: folio, fecha/hora, monto, destinatario, saldo resultante, estado; "Volver al inicio", compartir (Web Share API con fallback a copiar)
+- [ ] Al éxito: limpiar borrador, `router.refresh()`; el botón atrás no permite re-enviar
+- [ ] Indicador offline (`navigator.onLine`) que deshabilita "Confirmar"
+
+**Tests:** `api-client` (fake timers: timeout, red, problem+json), `useTransferSubmission` con `renderHook` + MSW (cada escenario, reintento misma key, doble click), `TransferResult` por estado.
+**Commits:**
+1. `feat(transfer): add typed api client with timeout and error mapping`
+2. `feat(transfer): add submission hook with retry and idempotency`
+3. `feat(transfer): render result for every confirmation scenario`
+4. `feat(transfer): add server-rendered receipt page`
+
+---
+
+### Fase 9 — E2E con Playwright
+**Justificación:** recomendado por la doc oficial de Next; motores Chromium/**WebKit**/Firefox (WebKit ≈ Safari iOS, clave para un challenge mobile); emulación de dispositivos; auto-wait; trace viewer; `page.route` para interceptar. Cypress no soporta WebKit de forma estable y es más lento en paralelo.
+
+- [ ] `playwright.config.ts`: `webServer` con `bun run build && bun run start`, `MOCK_SCENARIOS_OVERRIDE=true`, proyectos `desktop-chrome` y `mobile-safari (iPhone 14)`
+- [ ] Fixtures: `loggedInPage`, `forceScenario(name)` (inyecta el header)
+- [ ] Specs:
+  - `auth.spec`: validaciones, error simulado, login OK, persiste tras recarga, ruta protegida redirige, logout
+  - `home.spec`: saldo y movimientos, estado vacío, estado de error + reintentar
+  - `transfer.spec`: happy path completo → comprobante y saldo actualizado; reglas (0, mayor al saldo, sin destinatario); nuevo contacto guardado
+  - `confirmation.spec`: red → reintentar → éxito; fondos insuficientes; timeout → verificar estado; desconocido
+  - `a11y.spec`: `@axe-core/playwright` en cada pantalla
+- [ ] Integrar a CI (con caché de navegadores, subir traces si falla)
+
+**Commits:**
+1. `test(e2e): set up playwright with mobile and desktop projects`
+2. `test(e2e): cover auth and home flows`
+3. `test(e2e): cover transfer flow and confirmation scenarios`
+4. `ci: run e2e tests in pipeline`
+
+---
+
+### Fase 10 — Hardening y pulido
+- [ ] Revisión de a11y: orden de foco, foco al cambiar de paso, mensajes anunciados, contraste
+- [ ] Metadata por página, `not-found`, `global-error`
+- [ ] Microinteracciones sobrias (transición entre pasos, check de éxito) con `prefers-reduced-motion`
+- [ ] Revisar bundle (`next build` output), eliminar dependencias no usadas
+- [ ] Logs estructurados con `requestId` en servidor (`instrumentation.ts` opcional)
+- [ ] Deploy en Vercel (link en README; aclarar que la mock DB en memoria no persiste entre instancias serverless)
+- [ ] Pasada final de `/code-review` sobre todo el diff
+
+**Commits:** `fix:`/`refactor:`/`chore:` pequeños y específicos.
+
+---
+
+### Fase 11 — Documentación (entregables obligatorios)
+- [ ] **README.md**: descripción, requisitos (Node 24, bun), instalación y scripts, **cuentas demo**, cómo forzar escenarios, diagrama de arquitectura, librerías usadas y por qué, limitaciones conocidas, **tiempo real invertido**, link de deploy
+- [ ] **DECISIONS.md** (formato ADR: contexto → decisión → alternativas → consecuencias): estructura, separación UI/lógica, rendering por pantalla, estado, dinero en centavos, idempotencia/timeout, errores problem+json, testing, edge cases considerados, **qué haría diferente con más tiempo** (backend real, BD transaccional, OTP, i18n, observabilidad, rate limiting, feature flags, Storybook, contract tests)
+- [ ] **AI_USAGE.md**: herramientas y en qué partes; qué aceptaste, qué corregiste o rechazaste (con ejemplos concretos); qué decisiones fueron tuyas. **Debe ser honesto**: en la entrevista te pedirán cambios en vivo
+- [ ] Ir anotando en una bitácora durante cada fase (correcciones a la IA, horas) para que estos documentos salgan de datos reales
+
+**Commits:** `docs: add readme`, `docs: add architecture decisions`, `docs: add ai usage note`
+
+---
+
+## 4. Calendario (3 días)
+
+| Día | Fases | Hito |
+|---|---|---|
+| 1 | 1, 2, 3, 4 | Tooling, dominio testeado, design system, API funcionando |
+| 2 | 5, 6, 7, 8 | Flujo completo Login → Home → Transferencia → Comprobante |
+| 3 | 9, 10, 11 | E2E verde, pulido, docs, deploy, entrega |
+
+Margen: si el tiempo aprieta, recortar en este orden: `/design-system` page → paginación "ver más" → compartir comprobante → modo oscuro. **Nunca recortar**: reglas en servidor, los 5 escenarios, tests de dominio, docs.
+
+## 5. Preparación para la entrevista en vivo
+Cambios probables y dónde se harían (el diseño debe hacerlos triviales):
+- Nueva regla (límite por transacción/diario, comisión) → agregar función en `domain/transfer/rules.ts` + test
+- Nuevo escenario de error → `scenarios.ts` + caso en el `switch` de `TransferResult` (TS avisa si falta)
+- Filtro/búsqueda de movimientos → query param + `/api/transactions`
+- Cambiar moneda/locale → `money.ts` / `format.ts`
+- Explicar: por qué centavos, por qué idempotency key, por qué no caché del saldo, por qué Zustand y no Context, por qué Route Handler y no Server Action en la confirmación.
+
+## 6. Definition of Done global
+- [ ] `bun run check` y `bun run test:e2e` verdes en CI
+- [ ] Cero `any`, cero `@ts-ignore`, cero warnings de ESLint
+- [ ] Los 3 flujos y los 5 escenarios probados a mano en móvil (375px) y desktop
+- [ ] README/DECISIONS/AI_USAGE completos y con tiempo invertido
+- [ ] Historial de git legible y coherente con las fases
