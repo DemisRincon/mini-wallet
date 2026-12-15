@@ -12,7 +12,7 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 | **Qué se puede probar hoy** | Nada específico de la wallet todavía: el proyecto es la plantilla base de Next.js. |
 | **Por qué está así** | Se priorizó definir arquitectura, reglas de negocio y estrategia de testing antes de escribir código. |
 | **Decisiones** | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias) |
-| **En curso** | Rama `docs/architecture-decisions`: ADR-003 a 010 ✅ · siguen ADR-011 a 016 |
+| **En curso** | Rama `docs/architecture-decisions`: ADR-003 a 014 ✅ · siguen ADR-015 a 017 |
 
 ### ¿Por qué en español?
 Este proyecto es un ejercicio técnico para **Spin by OXXO**, una fintech mexicana. La interfaz está en español de México (montos en MXN, fechas y teléfonos locales) porque así la usaría su usuario real, y la documentación está en español porque va dirigida a su equipo. El código se escribe en inglés por convención de la industria. Detalle en [`DECISIONS.md`](DECISIONS.md).

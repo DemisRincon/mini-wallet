@@ -14,6 +14,10 @@ Registro de decisiones en formato ADR (*Architecture Decision Record*): contexto
 | [008](#adr-008--validación-en-las-fronteras-con-zod) | Validación en las fronteras con Zod | Aceptada |
 | [009](#adr-009--value-objects-y-tipos-de-marca-dinero-en-centavos) | Value Objects y tipos de marca (dinero en centavos) | Aceptada |
 | [010](#adr-010--errores-esperados-como-valores-resultt-e) | Errores esperados como valores (`Result<T, E>`) | Aceptada |
+| [011](#adr-011--máquina-de-estados-con-uniones-discriminadas) | Máquina de estados con uniones discriminadas | Aceptada |
+| [012](#adr-012--idempotency-key-en-las-transferencias) | Idempotency key en las transferencias | Aceptada |
+| [013](#adr-013--errores-de-api-con-problem-details-rfc-9457) | Errores de API con Problem Details (RFC 9457) | Aceptada |
+| [014](#adr-014--strategy-para-los-escenarios-simulados) | Strategy para los escenarios simulados | Aceptada |
 
 ---
 
@@ -306,3 +310,105 @@ El reto insiste en manejar los escenarios de fallo: "no solo el happy path". Con
 ### Consecuencias
 - Al hacer `switch (result.error.code)`, TypeScript exige cubrir cada caso (con `switch-exhaustiveness-check`): agregar un escenario nuevo marca los lugares que faltan.
 - Separación clara: lo esperado se muestra al usuario; lo inesperado se reporta y muestra un fallback genérico.
+
+---
+
+## ADR-011 — Máquina de estados con uniones discriminadas
+
+**Fecha:** 2026-12-15
+
+### Contexto
+La confirmación de una transferencia tiene varios estados (enviando, tardando, éxito, cuatro tipos de error) y transiciones que dependen del estado actual (solo se reintenta desde un error que lo permite; no se envía dos veces). Modelarlo con booleanos (`isLoading`, `isError`, `isTimeout`) permite combinaciones imposibles como `isLoading && isError`.
+
+### Decisión
+- El estado del envío es una **unión discriminada**:
+  `idle | submitting | slow | success { transfer } | failed { reason, retryable }`.
+- Las transiciones viven en un **reducer puro** (`useReducer`) dentro del hook `useTransferSubmission`. El reducer ignora eventos inválidos para el estado actual (por ejemplo, `SUBMIT` mientras `submitting`), lo que evita el doble envío desde la lógica y no solo desactivando el botón.
+- La UI renderiza con un `switch` exhaustivo sobre `state.status`; si se agrega un estado, TypeScript marca la UI incompleta.
+- El mismo enfoque se aplica a los estados de carga de datos en el cliente (`loading | empty | error | ready`).
+
+### Alternativas consideradas
+- **Booleanos sueltos**: estados imposibles representables y difíciles de probar.
+- **XState**: muy expresivo, pero para una máquina de 6 estados agrega una dependencia y una sintaxis que no se justifican.
+
+### Consecuencias
+- Los estados imposibles no compilan.
+- El reducer se prueba como función pura: estado + evento → nuevo estado.
+- Cada escenario del reto (éxito, red, fondos, timeout, desconocido) tiene un estado y una pantalla explícitos.
+
+---
+
+## ADR-012 — Idempotency key en las transferencias
+
+**Fecha:** 2026-12-15
+
+### Contexto
+El reto pide reintentar tras un error de red y manejar timeouts. En pagos, esos son los momentos más peligrosos: si la primera solicitud sí llegó al servidor pero la respuesta se perdió, un reintento ingenuo **cobra dos veces**. Con millones de usuarios, eso pasa todos los días.
+
+### Decisión
+- El cliente genera una **idempotency key** (`crypto.randomUUID()`) al entrar al resumen de la transferencia y la guarda en el borrador.
+- `POST /api/transfers` exige el header `Idempotency-Key`. El servidor guarda el resultado por clave y usuario: si la misma clave llega de nuevo, **devuelve el resultado original** sin volver a debitar.
+- **Todos los reintentos reutilizan la misma clave.** Una clave nueva solo se genera si el usuario cambia el monto o el destinatario.
+- Ante un **timeout**, la UI no ofrece reintentar de inmediato: primero consulta `GET /api/transfers/{idempotencyKey}` para saber si la operación se completó, y solo si no existe permite reintentar.
+- El débito y el registro del resultado ocurren de forma atómica en el repositorio (ADR-005).
+
+### Alternativas consideradas
+- **Reintentar sin clave**: riesgo directo de doble cargo.
+- **Deshabilitar el botón como única protección**: no cubre recargas, pestañas duplicadas ni reintentos de red.
+- **Deduplicar por contenido** (mismo monto y destinatario en N segundos): bloquearía transferencias legítimas repetidas y es una heurística, no una garantía.
+
+### Consecuencias
+- Los reintentos son seguros por diseño, como en Stripe o Adyen.
+- El timeout se trata como estado **desconocido** que se verifica, no como fallo.
+- Las claves se guardan con vencimiento (en producción, un TTL en Redis o en la base de datos).
+
+---
+
+## ADR-013 — Errores de API con Problem Details (RFC 9457)
+
+**Fecha:** 2026-12-15
+
+### Contexto
+El cliente necesita distinguir entre fondos insuficientes, error de validación, sesión expirada y error interno, y saber si un error permite reintentar. Sin un formato común, cada endpoint inventa el suyo y el cliente se llena de casos especiales.
+
+### Decisión
+- Todas las respuestas de error usan `Content-Type: application/problem+json` con el formato de **RFC 9457**, extendido con campos propios:
+  `{ type, title, status, detail, code, retryable, requestId, errors? }`.
+- `code` es una unión cerrada de TypeScript compartida con el cliente (`'VALIDATION_ERROR' | 'UNAUTHORIZED' | 'INSUFFICIENT_FUNDS' | 'NETWORK_ERROR' | 'UNKNOWN' …`).
+- Mapeo HTTP: 400 validación, 401 sin sesión, 404 no encontrado, 409 conflicto de idempotencia, 422 regla de negocio, 503 servicio no disponible, 500 inesperado.
+- Cada respuesta lleva `x-request-id`; la UI muestra ese código en el error genérico para que soporte pueda rastrearlo.
+- Un único helper (`server/http/problem.ts`) construye estas respuestas; ningún Route Handler arma errores a mano.
+
+### Alternativas consideradas
+- **Formato propio `{ error: string }`**: no distingue tipos ni indica si se puede reintentar.
+- **Siempre 200 con `success: false`**: rompe la semántica HTTP, el caching y el monitoreo.
+
+### Consecuencias
+- El cliente mapea errores con un solo `switch` sobre `code`.
+- Formato reconocible para cualquier equipo de backend o herramienta de observabilidad.
+- El `requestId` conecta lo que ve el usuario con los logs del servidor.
+
+---
+
+## ADR-014 — Strategy para los escenarios simulados
+
+**Fecha:** 2026-12-15
+
+### Contexto
+El reto pide que la confirmación responda **de forma aleatoria** con cinco escenarios. Pero los tests, sobre todo los E2E, necesitan resultados **deterministas**: un test que a veces pasa y a veces no es peor que no tener test.
+
+### Decisión
+- `server/mock/scenarios.ts` define cada escenario como una **estrategia** con la misma interfaz (`success`, `networkError`, `insufficientFunds`, `timeout`, `unknownError`), cada una con su comportamiento (respuesta, código, demora).
+- Un **selector** elige la estrategia con pesos configurables (por defecto: 60 % éxito, 10 % cada error) usando un **generador aleatorio inyectado** (no `Math.random()` directo), así los tests pueden fijar la semilla.
+- **Override explícito**: el header `x-mock-scenario` fuerza un escenario, solo si la variable `MOCK_SCENARIOS_OVERRIDE=true` está activa (desarrollo y tests, nunca por defecto).
+- La regla de **fondos insuficientes también es real**: aunque el escenario elegido sea éxito, el servidor rechaza si el saldo no alcanza (ADR-003). El escenario simulado solo cubre el caso en que el saldo cambió entre el resumen y la confirmación.
+
+### Alternativas consideradas
+- **`Math.random()` dentro del Route Handler**: tests E2E inestables y escenarios imposibles de demostrar a pedido.
+- **Escenarios elegidos desde la UI** (un selector visible): contamina el producto con controles de depuración.
+- **Mockear la red en el navegador (MSW) también para la demo**: oculta el comportamiento real de la API; se reserva MSW para los tests unitarios.
+
+### Consecuencias
+- La demo es aleatoria, como pide el reto; los tests son 100 % reproducibles.
+- Agregar un escenario nuevo es agregar una estrategia y su caso en la UI (TypeScript señala dónde, ADR-011).
+- El README documenta cómo forzar cada escenario para revisarlo manualmente.

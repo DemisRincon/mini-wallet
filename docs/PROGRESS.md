@@ -14,6 +14,18 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — docs: resiliencia y manejo de errores (ADR-011 a ADR-014) · Fase 0 · rama `docs/architecture-decisions`
+
+**Qué cambió:** se documentan la máquina de estados del envío, la idempotency key, el formato de errores Problem Details (RFC 9457) y el patrón Strategy para los escenarios aleatorios.
+
+**Por qué:** es la parte que el reto más enfatiza ("no solo el happy path"). En un entorno financiero de alto volumen, reintentar sin idempotencia puede cobrar dos veces, y un timeout es un estado desconocido que hay que verificar, no un error que se reintenta a ciegas. Los escenarios son aleatorios en la demo y deterministas en los tests.
+
+**Estado actual:** decisiones de resiliencia cerradas. Faltan los ADR de UI (Server/Client Components y design system) y el de CI/CD.
+
+**Cómo verificar:** leer ADR-011 a ADR-014 en `DECISIONS.md`.
+
+---
+
 ## 2026-12-15 — docs: tipado (ADR-008, ADR-009, ADR-010) · Fase 0 · rama `docs/architecture-decisions`
 
 **Qué cambió:** se documentan la validación en las fronteras con Zod, los Value Objects y tipos de marca (dinero en centavos) y los errores esperados como valores (`Result`).
