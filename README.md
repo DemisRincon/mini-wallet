@@ -8,7 +8,7 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 | | |
 |---|---|
-| **Fase** | 0 — Planeación ✅ · siguiente: Fase 1 (fundaciones y tooling) |
+| **Fase** | 1 — Fundaciones y tooling (en curso): `.gitattributes` ✅ |
 | **Qué se puede probar hoy** | Nada específico de la wallet todavía: el proyecto es la plantilla base de Next.js. |
 | **Por qué está así** | Se priorizó definir arquitectura, reglas de negocio y estrategia de testing antes de escribir código. |
 | **Última decisión** | [ADR-001](DECISIONS.md#adr-001--idioma-interfaz-y-documentación-en-español-código-en-inglés): interfaz en español (es-MX), código en inglés |

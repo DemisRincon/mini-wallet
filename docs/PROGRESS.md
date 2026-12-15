@@ -14,6 +14,18 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — chore: normalizar saltos de línea con `.gitattributes` · Fase 1
+
+**Qué cambió:** se agrega `.gitattributes`. Todos los archivos de texto usan LF, los scripts de Windows (`.bat`, `.cmd`, `.ps1`) usan CRLF, los binarios (imágenes, fuentes) no se tocan y `bun.lock` se marca como generado para que GitHub lo colapse en los PRs.
+
+**Por qué:** el proyecto se desarrolla en Windows (`core.autocrlf=true`), y cada commit avisaba que convertiría LF a CRLF. Sin una regla en el repo, el resultado depende de la configuración de cada persona: un clon en macOS/Linux o la CI pueden ver diferencias falsas, y Prettier/ESLint (Fase 1) pueden reportar errores de fin de línea. Definirlo en el repositorio lo vuelve determinista para cualquier colaborador. Se mantiene visible el diff de `bun.lock` porque los cambios de dependencias deben revisarse.
+
+**Estado actual:** sin cambios funcionales. `git add --renormalize .` no encontró archivos por corregir: el índice ya estaba en LF, así que la regla solo previene problemas futuros. El resto de la Fase 1 (estructura `src/`, TypeScript estricto, ESLint, Prettier, Vitest, CI) sigue pendiente.
+
+**Cómo verificar:** `git ls-files --eol` → todos los archivos de texto con `i/lf`.
+
+---
+
 ## 2026-12-15 — docs: decisión de idioma (ADR-001) · Fase 0
 
 **Qué cambió:** se crea `DECISIONS.md` con su primera entrada (ADR-001): la interfaz y la documentación van en español de México; el código, en inglés. El plan ahora indica que se trabaja en pasos pequeños.

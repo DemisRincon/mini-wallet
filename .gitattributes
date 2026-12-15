@@ -1,0 +1,23 @@
+# Normaliza saltos de línea a LF en el repositorio y en el working copy,
+# sin importar el sistema operativo (Windows, macOS, Linux).
+* text=auto eol=lf
+
+# Scripts de Windows necesitan CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binarios: nunca tocar
+*.ico binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+
+# Lockfile: se marca como generado (GitHub lo colapsa en los PRs)
+bun.lock linguist-generated=true
