@@ -14,6 +14,18 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — docs: tipado (ADR-008, ADR-009, ADR-010) · Fase 0 · rama `docs/architecture-decisions`
+
+**Qué cambió:** se documentan la validación en las fronteras con Zod, los Value Objects y tipos de marca (dinero en centavos) y los errores esperados como valores (`Result`).
+
+**Por qué:** cubren lo que el reto llama "TypeScript con intención": modelos de dominio, cero `any` y contratos definidos. En una wallet, además, el dinero en centavos evita errores de redondeo (`0.1 + 0.2`), y `Result` hace que TypeScript obligue a manejar cada escenario de error.
+
+**Estado actual:** decisiones de tipado cerradas. Faltan los ADR de resiliencia (máquina de estados, idempotencia, errores de API, escenarios) y de UI.
+
+**Cómo verificar:** leer ADR-008 a ADR-010 en `DECISIONS.md`.
+
+---
+
 ## 2026-12-15 — docs: acceso a datos (ADR-005, ADR-006, ADR-007) · Fase 0 · rama `docs/architecture-decisions`
 
 **Qué cambió:** se documentan Repository con interfaces, Data Access Layer con `server-only`, y el BFF con Route Handlers (incluido cuándo un Server Component llama al servicio directamente en lugar de a la API).

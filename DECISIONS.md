@@ -11,6 +11,9 @@ Registro de decisiones en formato ADR (*Architecture Decision Record*): contexto
 | [005](#adr-005--repository-pattern-con-interfaces) | Repository pattern con interfaces | Aceptada |
 | [006](#adr-006--data-access-layer-dal-y-server-only) | Data Access Layer y `server-only` | Aceptada |
 | [007](#adr-007--backend-for-frontend-con-route-handlers) | Backend for Frontend con Route Handlers | Aceptada |
+| [008](#adr-008--validación-en-las-fronteras-con-zod) | Validación en las fronteras con Zod | Aceptada |
+| [009](#adr-009--value-objects-y-tipos-de-marca-dinero-en-centavos) | Value Objects y tipos de marca (dinero en centavos) | Aceptada |
+| [010](#adr-010--errores-esperados-como-valores-resultt-e) | Errores esperados como valores (`Result<T, E>`) | Aceptada |
 
 ---
 
@@ -229,3 +232,77 @@ El reto pide explícitamente "uso de API Router con datos mockeados". Al mismo t
 - El cliente tiene un contrato estable y versionable, independiente de cómo se obtengan los datos detrás.
 - Un solo lugar para manejo de errores, idempotencia y `requestId`.
 - Los Route Handlers se prueban como funciones (`new Request()` → `Response`) sin levantar un servidor.
+
+---
+
+## ADR-008 — Validación en las fronteras con Zod
+
+**Fecha:** 2026-12-15
+
+### Contexto
+TypeScript solo protege en tiempo de compilación. Todo lo que entra desde afuera (formularios, cuerpos de request, query params, cookies, variables de entorno) llega como `unknown` y puede ser cualquier cosa. El reto valora "evitar `any`" y "contratos bien definidos".
+
+### Decisión
+- Principio **"parse, don't validate"**: en cada frontera, el dato `unknown` se convierte con un schema de **Zod** en un tipo confiable, o se rechaza con un error estructurado. Adentro de la frontera no se vuelve a validar el formato.
+- **Los tipos se infieren de los schemas** (`z.infer<typeof schema>`): una sola fuente de verdad, sin tipos escritos a mano que se desincronicen.
+- Fronteras cubiertas: formularios (cliente y Server Action), Route Handlers (body, query, headers), respuestas de la API en el cliente, y `env.ts` (la app no arranca con configuración inválida).
+- Zod valida **forma y formato** (email válido, monto numérico). Las **reglas de negocio** (saldo suficiente, sin auto-transferencia) viven en `domain/` (ADR-003), porque dependen del estado y no de la forma del dato.
+
+### Alternativas consideradas
+- **Validación manual con `if`**: verbosa, inconsistente y sin tipos inferidos.
+- **Valibot**: más liviano en el bundle, pero Zod es el estándar de facto, con mejor ecosistema y documentación; la diferencia de tamaño no es relevante aquí.
+- **Confiar en los tipos de TypeScript del cliente**: el servidor nunca debe confiar en lo que envía el cliente.
+
+### Consecuencias
+- Cero `any`: lo externo es `unknown` hasta que un schema lo convierte.
+- El mismo schema da validación en el cliente (UX) y en el servidor (seguridad).
+- Los errores de validación tienen una forma uniforme que la UI muestra campo por campo.
+
+---
+
+## ADR-009 — Value Objects y tipos de marca (dinero en centavos)
+
+**Fecha:** 2026-12-15
+
+### Contexto
+En una wallet, un error de redondeo es un error de dinero. En JavaScript, `0.1 + 0.2 !== 0.3` y `parseFloat("19.99") * 100 === 1998.9999999999998`. Además, con `string` y `number` sueltos, el compilador no impide pasar un `contactId` donde se espera un `userId`, o un monto en pesos donde se espera uno en centavos.
+
+### Decisión
+- **El dinero siempre es un entero en centavos**, con el tipo de marca `Cents` (`number & { readonly __brand: 'Cents' }`). Solo se crea con funciones del módulo `money` que validan que sea entero, finito y seguro (`Number.isSafeInteger`).
+- **Parseo desde texto sin flotantes**: `"1,234.50"` se separa en parte entera y decimal como strings y se convierte a `123450`. Se rechazan más de dos decimales.
+- **Formato solo en la presentación**: `Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' })`.
+- **Identificadores con marca**: `UserId`, `ContactId`, `TransferId`, `IdempotencyKey`. El compilador rechaza mezclarlos.
+- Las operaciones (`add`, `subtract`, `isGreaterThan`) viven en el módulo y devuelven `Cents`.
+
+### Alternativas consideradas
+- **`number` en pesos con decimales**: es la fuente clásica de bugs de redondeo en fintech.
+- **Librerías de decimales** (`dinero.js`, `big.js`): correctas, pero para operaciones de suma y resta en una sola moneda, los enteros en centavos son suficientes, sin dependencia extra.
+- **`bigint`**: no se serializa en JSON de forma nativa; complica la API sin necesidad a esta escala de montos.
+
+### Consecuencias
+- Imposible por construcción mezclar unidades o identificadores.
+- Las APIs intercambian centavos enteros (`amountCents`), sin ambigüedad.
+- Si en el futuro se agregan varias monedas, `Money` pasa a ser `{ cents, currency }` sin tocar los consumidores de las operaciones.
+
+---
+
+## ADR-010 — Errores esperados como valores (`Result<T, E>`)
+
+**Fecha:** 2026-12-15
+
+### Contexto
+El reto insiste en manejar los escenarios de fallo: "no solo el happy path". Con `throw`, los errores no aparecen en la firma de las funciones; TypeScript no obliga a manejarlos y es fácil olvidar un caso.
+
+### Decisión
+- **Los errores esperados** (regla de negocio incumplida, fondos insuficientes, timeout, error de red) se devuelven como valores: `Result<T, E> = { ok: true; value: T } | { ok: false; error: E }`, donde `E` es una **unión discriminada de códigos** (`'INSUFFICIENT_FUNDS' | 'TIMEOUT' | …`).
+- **Los errores inesperados** (bugs, invariantes rotas) sí se lanzan como excepciones y los atrapan los error boundaries de Next (`error.tsx`, `catchError`) y el logging del servidor.
+- El cliente HTTP (`api-client`) **nunca lanza**: convierte excepciones de `fetch` (`TypeError`, `AbortError`) en `Result` con el código correspondiente.
+- Se implementa con un tipo propio de pocas líneas, sin dependencia.
+
+### Alternativas consideradas
+- **Excepciones para todo**: los errores quedan invisibles en los tipos.
+- **Librerías funcionales** (`neverthrow`, `Effect`): potentes, pero agregan una curva de aprendizaje y un estilo que el equipo tendría que adoptar; un tipo propio cubre la necesidad.
+
+### Consecuencias
+- Al hacer `switch (result.error.code)`, TypeScript exige cubrir cada caso (con `switch-exhaustiveness-check`): agregar un escenario nuevo marca los lugares que faltan.
+- Separación clara: lo esperado se muestra al usuario; lo inesperado se reporta y muestra un fallback genérico.
