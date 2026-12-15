@@ -4,15 +4,17 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 > 🚧 En construcción. El desarrollo avanza por fases documentadas; ver **Estado actual**.
 
+**Demo en producción:** https://mini-wallet-zeta.vercel.app (se despliega automáticamente en cada merge a `main`)
+
 ## Estado actual
 
 | | |
 |---|---|
-| **Fase** | 1 — Fundaciones y tooling (en curso): `.gitattributes` ✅ |
-| **Qué se puede probar hoy** | Nada específico de la wallet todavía: el proyecto es la plantilla base de Next.js. |
+| **Fase** | 1 — Fundaciones y tooling (en curso): `.gitattributes` ✅ · deploy a producción en Vercel ✅ |
+| **Qué se puede probar hoy** | La URL de producción ya responde, pero todavía muestra la plantilla base de Next.js. |
 | **Por qué está así** | Se priorizó definir arquitectura, reglas de negocio y estrategia de testing antes de escribir código. |
 | **Decisiones** | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias) |
-| **En curso** | Decisiones de arquitectura completas (ADR-001 a 017) · siguiente: resto de la Fase 1 (estructura `src/`, tooling, CI/CD) |
+| **En curso** | Rama `chore/tooling`: estructura `src/`, TypeScript estricto, ESLint, Prettier, Vitest, CI |
 
 ### ¿Por qué en español?
 Este proyecto es un ejercicio técnico para **Spin by OXXO**, una fintech mexicana. La interfaz está en español de México (montos en MXN, fechas y teléfonos locales) porque así la usaría su usuario real, y la documentación está en español porque va dirigida a su equipo. El código se escribe en inglés por convención de la industria. Detalle en [`DECISIONS.md`](DECISIONS.md).

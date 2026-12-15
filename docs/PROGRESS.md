@@ -14,6 +14,18 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — docs: deploy de producción en Vercel · Fase 1 · rama `chore/tooling`
+
+**Qué cambió:** el repositorio quedó conectado a Vercel mediante la integración con GitHub. El README enlaza la demo en producción (https://mini-wallet-zeta.vercel.app) y el plan marca como hecho el CD a producción, separado en tres casillas: producción, previews por PR y variables por ambiente.
+
+**Por qué:** según ADR-017, el despliegue va al inicio y no al final: así cada fase se puede revisar funcionando en una URL real, y los problemas de despliegue aparecen pronto y en cambios pequeños.
+
+**Estado actual:** el commit de merge del PR #1 (`9f5f84c`) tiene el estado de GitHub "Vercel: success" y la URL responde 200. Todavía muestra la plantilla de Next.js porque no hay código de la wallet. Falta comprobar los previews por PR, que se verán en el PR de esta fase. Aún no hay CI que bloquee merges.
+
+**Cómo verificar:** abrir https://mini-wallet-zeta.vercel.app · `gh api repos/DemisRincon/mini-wallet/commits/main/status` → contexto `Vercel` en `success`.
+
+---
+
 ## 2026-12-15 — docs: CI/CD con GitHub Actions y Vercel (ADR-017) · Fase 0 · rama `docs/architecture-decisions`
 
 **Qué cambió:** se agrega ADR-017. CI con GitHub Actions en cada PR (lint, typecheck, tests, build y, más adelante, E2E) y CD con Vercel: un preview por PR y producción en cada merge a `main`. En el plan, el despliegue pasa de la Fase 10 a la Fase 1, junto con Dependabot y la plantilla de PR.
