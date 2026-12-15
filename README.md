@@ -11,13 +11,15 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 | **Fase** | 1 — Fundaciones y tooling (en curso): `.gitattributes` ✅ |
 | **Qué se puede probar hoy** | Nada específico de la wallet todavía: el proyecto es la plantilla base de Next.js. |
 | **Por qué está así** | Se priorizó definir arquitectura, reglas de negocio y estrategia de testing antes de escribir código. |
-| **Última decisión** | [ADR-001](DECISIONS.md#adr-001--idioma-interfaz-y-documentación-en-español-código-en-inglés): interfaz en español (es-MX), código en inglés |
+| **Decisiones** | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias) |
+| **En curso** | Decisiones de arquitectura completas (ADR-001 a 017) · siguiente: resto de la Fase 1 (estructura `src/`, tooling, CI/CD) |
 
 ### ¿Por qué en español?
 Este proyecto es un ejercicio técnico para **Spin by OXXO**, una fintech mexicana. La interfaz está en español de México (montos en MXN, fechas y teléfonos locales) porque así la usaría su usuario real, y la documentación está en español porque va dirigida a su equipo. El código se escribe en inglés por convención de la industria. Detalle en [`DECISIONS.md`](DECISIONS.md).
 
 - Plan completo por fases: [`docs/PLAN.md`](docs/PLAN.md)
 - Bitácora commit a commit (qué, por qué y estado): [`docs/PROGRESS.md`](docs/PROGRESS.md)
+- Flujo de trabajo: cada fase se desarrolla en una rama corta y entra a `main` por Pull Request ([ADR-002](DECISIONS.md#adr-002--flujo-de-git-ramas-cortas-por-fase-con-pull-request-a-main)). Los PRs del repositorio muestran el avance fase por fase.
 
 ## Requisitos
 

@@ -14,6 +14,90 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — docs: CI/CD con GitHub Actions y Vercel (ADR-017) · Fase 0 · rama `docs/architecture-decisions`
+
+**Qué cambió:** se agrega ADR-017. CI con GitHub Actions en cada PR (lint, typecheck, tests, build y, más adelante, E2E) y CD con Vercel: un preview por PR y producción en cada merge a `main`. En el plan, el despliegue pasa de la Fase 10 a la Fase 1, junto con Dependabot y la plantilla de PR.
+
+**Por qué:** la regla "`main` siempre estable" (ADR-002) solo es confiable si está automatizada. Desplegar desde el inicio permite revisar cada fase funcionando en una URL y evita descubrir problemas de despliegue el último día.
+
+**Estado actual:** con este ADR se completa la sección de decisiones de arquitectura (ADR-001 a 017), que entra a `main` con un PR. Todavía no existen ni el workflow ni el proyecto en Vercel: se implementan en la Fase 1, que es lo siguiente.
+
+**Cómo verificar:** leer ADR-017 en `DECISIONS.md` y la Fase 1 en `docs/PLAN.md`.
+
+---
+
+## 2026-12-15 — docs: UI y rendering (ADR-015, ADR-016) · Fase 0 · rama `docs/architecture-decisions`
+
+**Qué cambió:** se documentan la división Server/Client Components (con la estrategia de rendering por pantalla) y el design system basado en tokens semánticos y variantes tipadas.
+
+**Por qué:** el reto valora la composición React, la experiencia con SSR/CSR/Server Actions y el diseño responsivo, y el puesto es de un equipo mobile. Estas decisiones explican dónde corre cada parte, por qué no se duplica el estado del servidor en el cliente, y cómo la UI se mantiene consistente y accesible.
+
+**Estado actual:** los 14 patrones aprobados están documentados (ADR-003 a 016). Falta el ADR de CI/CD, pedido en este momento, antes de cerrar la sección con un PR.
+
+**Cómo verificar:** leer ADR-015 y ADR-016 en `DECISIONS.md`.
+
+---
+
+## 2026-12-15 — docs: resiliencia y manejo de errores (ADR-011 a ADR-014) · Fase 0 · rama `docs/architecture-decisions`
+
+**Qué cambió:** se documentan la máquina de estados del envío, la idempotency key, el formato de errores Problem Details (RFC 9457) y el patrón Strategy para los escenarios aleatorios.
+
+**Por qué:** es la parte que el reto más enfatiza ("no solo el happy path"). En un entorno financiero de alto volumen, reintentar sin idempotencia puede cobrar dos veces, y un timeout es un estado desconocido que hay que verificar, no un error que se reintenta a ciegas. Los escenarios son aleatorios en la demo y deterministas en los tests.
+
+**Estado actual:** decisiones de resiliencia cerradas. Faltan los ADR de UI (Server/Client Components y design system) y el de CI/CD.
+
+**Cómo verificar:** leer ADR-011 a ADR-014 en `DECISIONS.md`.
+
+---
+
+## 2026-12-15 — docs: tipado (ADR-008, ADR-009, ADR-010) · Fase 0 · rama `docs/architecture-decisions`
+
+**Qué cambió:** se documentan la validación en las fronteras con Zod, los Value Objects y tipos de marca (dinero en centavos) y los errores esperados como valores (`Result`).
+
+**Por qué:** cubren lo que el reto llama "TypeScript con intención": modelos de dominio, cero `any` y contratos definidos. En una wallet, además, el dinero en centavos evita errores de redondeo (`0.1 + 0.2`), y `Result` hace que TypeScript obligue a manejar cada escenario de error.
+
+**Estado actual:** decisiones de tipado cerradas. Faltan los ADR de resiliencia (máquina de estados, idempotencia, errores de API, escenarios) y de UI.
+
+**Cómo verificar:** leer ADR-008 a ADR-010 en `DECISIONS.md`.
+
+---
+
+## 2026-12-15 — docs: acceso a datos (ADR-005, ADR-006, ADR-007) · Fase 0 · rama `docs/architecture-decisions`
+
+**Qué cambió:** se documentan Repository con interfaces, Data Access Layer con `server-only`, y el BFF con Route Handlers (incluido cuándo un Server Component llama al servicio directamente en lugar de a la API).
+
+**Por qué:** responden a tres puntos del reto: "uso de API Routes con datos mockeados", "permisos" y "extensible". También siguen la guía de Next 16: `proxy.ts` solo hace chequeos optimistas y la autorización se hace junto a los datos.
+
+**Estado actual:** decisiones de acceso a datos cerradas; todavía no hay código. Faltan los ADR de tipado, manejo de errores y UI.
+
+**Cómo verificar:** leer ADR-005 a ADR-007 en `DECISIONS.md`.
+
+---
+
+## 2026-12-15 — docs: arquitectura en capas y organización por funcionalidad (ADR-003, ADR-004) · Fase 0 · rama `docs/architecture-decisions`
+
+**Qué cambió:** se documentan los dos patrones estructurales: capas con puertos y adaptadores (con diagrama) y carpetas por funcionalidad.
+
+**Por qué:** son las decisiones que más condicionan el resto. Fijan dónde viven las reglas de negocio (en `domain/`, compartidas por cliente y servidor), cómo se cambia el mock por un backend real (solo adaptadores) y cómo escala el código con varios equipos.
+
+**Estado actual:** la arquitectura está definida en papel; todavía no existe la estructura `src/`, que se crea en la Fase 1. Faltan los ADR de acceso a datos, tipado, manejo de errores y UI (005–016) en esta misma rama.
+
+**Cómo verificar:** leer ADR-003 y ADR-004 en `DECISIONS.md`.
+
+---
+
+## 2026-12-15 — docs: flujo de Git con ramas cortas y PR (ADR-002) · Fase 0 · rama `docs/architecture-decisions`
+
+**Qué cambió:** se agrega ADR-002 a `DECISIONS.md`. El plan y el README describen el flujo: una rama corta por fase, commits pequeños, integración a `main` por Pull Request con merge commit. A la Fase 1 se suman la plantilla de PR y la protección de `main`. Este es el **primer commit hecho en una rama**.
+
+**Por qué:** el reto pide calidad de producción. Trabajar con ramas y PRs muestra cómo se integra el código en un equipo real, permite que CI bloquee cambios rotos y deja cada fase agrupada y reversible. Se descartaron GitFlow (pensado para releases programados, no para despliegue continuo) y squash merge (borraría los pasos pequeños documentados).
+
+**Estado actual:** los commits anteriores entraron directo a `main` porque eran el bootstrap del repo, antes de que existiera este flujo (queda como excepción documentada en el ADR). Esta rama seguirá recibiendo los ADR de los patrones de arquitectura aprobados (003–016) y se integrará con un PR cuando estén completos. Todavía no hay CI, así que la protección de `main` se activa en la Fase 1.
+
+**Cómo verificar:** `git branch --show-current` → `docs/architecture-decisions`; leer ADR-002 en `DECISIONS.md`.
+
+---
+
 ## 2026-12-15 — chore: normalizar saltos de línea con `.gitattributes` · Fase 1
 
 **Qué cambió:** se agrega `.gitattributes`. Todos los archivos de texto usan LF, los scripts de Windows (`.bat`, `.cmd`, `.ps1`) usan CRLF, los binarios (imágenes, fuentes) no se tocan y `bun.lock` se marca como generado para que GitHub lo colapse en los PRs.

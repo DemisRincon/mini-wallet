@@ -130,7 +130,9 @@ Cookie `httpOnly`, `SameSite=Lax`, `Secure` en prod, firmada (HMAC con Web Crypt
 
 ## 3. Fases (checkpoints)
 
-Convención de commits: **Conventional Commits** (`feat:`, `fix:`, `test:`, `chore:`, `docs:`, `refactor:`), uno por unidad lógica, mensajes en inglés o español (consistentes). Rama de trabajo: `main` (renombrar `master`) o ramas `feat/*` con PRs si quieres mostrar flujo de equipo.
+Convención de commits: **Conventional Commits** (`feat:`, `fix:`, `test:`, `chore:`, `docs:`, `refactor:`), uno por unidad lógica, mensajes en inglés.
+
+**Flujo de Git ([ADR-002](../DECISIONS.md)):** trunk-based con ramas cortas. Cada fase vive en su rama (`<tipo>/<descripción>`), con commits pequeños, y entra a `main` por **Pull Request** con merge commit (`--no-ff`). Nada de commits directos a `main`. Desde la Fase 1, el PR solo se integra con CI en verde.
 
 **Regla de documentación por commit (obligatoria):** ningún commit va sin su documentación. En el **mismo commit** se actualiza:
 1. `docs/PROGRESS.md` → nueva entrada: *qué cambió*, *por qué*, *estado actual del proyecto* (qué funciona y qué no todavía, y por qué está así), *cómo verificarlo*.
@@ -162,7 +164,11 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [ ] Vitest 5 + jsdom + Testing Library + user-event + `vite-tsconfig-paths`; `src/test/setup.ts`
 - [ ] `shared/lib/env.ts` con validación Zod de variables de entorno; `.env.example`
 - [ ] Limpiar plantilla (SVGs, metadata, `lang="es-MX"`)
-- [ ] GitHub Actions: lint → typecheck → test → build
+- [ ] **CI** (GitHub Actions, [ADR-017](../DECISIONS.md)): en cada PR y push a `main` → instalar con lockfile congelado → lint → typecheck → tests unitarios con cobertura → build. Caché de dependencias y cancelación de ejecuciones obsoletas
+- [ ] Plantilla de PR (`.github/pull_request_template.md`)
+- [ ] Protección de `main` en GitHub: PR obligatorio + checks de CI en verde
+- [ ] **CD** (Vercel, [ADR-017](../DECISIONS.md)): conectar el repo → deploy de **preview por cada PR** (URL en el PR) y deploy a **producción al hacer merge a `main`**. Variables de entorno por ambiente
+- [ ] Dependabot para actualizaciones de dependencias y de GitHub Actions
 
 **Verificación:** test dummy pasa; `bun run check` verde; `bun dev` arranca.
 **Commits sugeridos:**
@@ -170,6 +176,8 @@ bun run lint && bun run typecheck && bun run test && bun run build
 2. `chore: configure eslint, prettier and project scripts`
 3. `test: set up vitest with testing-library`
 4. `ci: add github actions pipeline`
+5. `ci: add pull request template and dependabot`
+6. `docs: document preview and production deployments`
 
 ---
 
@@ -356,7 +364,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [ ] Microinteracciones sobrias (transición entre pasos, check de éxito) con `prefers-reduced-motion`
 - [ ] Revisar bundle (`next build` output), eliminar dependencias no usadas
 - [ ] Logs estructurados con `requestId` en servidor (`instrumentation.ts` opcional)
-- [ ] Deploy en Vercel (link en README; aclarar que la mock DB en memoria no persiste entre instancias serverless)
+- [ ] Verificar el deploy de producción (ya automático desde la Fase 1) y documentar en README la limitación de la mock DB en memoria entre instancias serverless
 - [ ] Pasada final de `/code-review` sobre todo el diff
 
 **Commits:** `fix:`/`refactor:`/`chore:` pequeños y específicos.
