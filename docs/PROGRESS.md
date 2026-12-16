@@ -15,6 +15,31 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — test(e2e): login e inicio · Fase 9 · rama `feat/e2e-playwright` · #41
+
+**Qué cubren (`e2e/auth.spec.ts`, `e2e/home.spec.ts`), en escritorio y móvil:**
+
+- **Login:**
+  - validaciones antes de enviar;
+  - una cuenta inexistente recibe un mensaje que no revela si existe (G3);
+  - la falla simulada de `down@`;
+  - entrar por celular, y la sesión sigue tras recargar.
+- **Rutas protegidas:**
+  - una visita sin sesión va al login y, al entrar, vuelve a donde iba (`returnTo`);
+  - el logout termina la sesión: Atrás y una visita directa llevan al login (G7).
+- **Inicio:**
+  - el saldo es el mismo que reporta `/api/me`;
+  - los movimientos, el estado vacío y su invitación a transferir;
+  - el error por sección con "Reintentar", y el resto de la página sigue funcionando.
+
+**Hallazgo de la prueba del logout:** después de salir, la página de login se recarga sola como documento nuevo (G7). Si Atrás llegaba antes de que terminara esa recarga, la recarga lo cancelaba, y la prueba fallaba a veces. Ahora la prueba marca el documento y espera a que el nuevo lo reemplace. No es un error de la app, pero era una prueba inestable.
+
+**Verificado:** 18 de 18 en dos corridas completas. La prueba del logout pasó 6 de 6 corridas seguidas.
+
+**Cómo verificar:** `bun run test:e2e`.
+
+---
+
 ## 2026-12-16 — test(e2e): Playwright con proyectos de escritorio y móvil · Fase 9 · rama `feat/e2e-playwright` · ADR-030
 
 **Qué:**
