@@ -18,6 +18,15 @@ updates:
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
+    ignore:
+      # typescript-eslint and eslint-config-next declare the peer "typescript <6.1.0";
+      # TS 7 breaks lint (see #54). Lift this when their peer range includes 7.
+      - dependency-name: "typescript"
+        versions: [">=7.0.0"]
+      # Types must match the runtime (Node 24 locally, in CI and on Vercel); bump the
+      # major together with the runtime, never alone (see #53).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
