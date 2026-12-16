@@ -5,12 +5,285 @@ Cada commit agrega una entrada aquí (la más reciente arriba). Explica qué cam
 Plantilla:
 
 ```md
-## <fecha> — <tipo(scope)>: <resumen>  ·  Fase N
+## <fecha> — <tipo(scope)>: <resumen> · Fase N
+
 **Qué cambió:** …
 **Por qué:** …
 **Estado actual:** qué funciona / qué aún no y por qué.
 **Cómo verificar:** comandos o pasos manuales.
 ```
+
+---
+
+## 2026-12-15 — docs: ambientes de despliegue · Fase 1 · rama `chore/tooling` · #12
+
+**Qué cambió:** el README tiene una sección _Ambientes y despliegue_: Production (pública, en cada merge a `main`), Preview (por PR, URL comentada por el bot de Vercel) y CI. El plan marca los previews como verificados y mueve la configuración de variables por ambiente a la Fase 4 (#24).
+
+**Por qué:** quien evalúe o colabore necesita saber dónde ver cada versión de la app y quién tiene acceso. Los previews quedan **protegidos con Vercel Authentication**, la _Deployment Protection_ que Vercel activa por defecto: la app pública es producción, y no hace falta exponer versiones intermedias sin terminar. El README explica cómo abrirlos si se necesita. `MOCK_SCENARIOS_OVERRIDE=true` en Preview recién tiene efecto cuando exista la API de transferencias, así que configurarlo hoy en Vercel no aportaría nada; queda en el issue de esa API.
+
+**Estado actual:** con este commit se completan todos los issues de la Fase 1 (#4–#12). El PR #51 queda listo para pasar de borrador a revisión e integrarse cuando la CI esté en verde.
+
+**Cómo verificar:** sección _Ambientes y despliegue_ del README · checks y comentario de Vercel en el PR #51.
+
+---
+
+## 2026-12-15 — ci: protección de `main` y solo merge commits · Fase 1 · rama `chore/tooling` · #11 (2/2)
+
+**Qué cambió:** configuración del repositorio en GitHub. No son archivos, así que se documenta aquí:
+
+| Configuración                          | Valor                                               | Motivo                                                                                                                     |
+| -------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| PR obligatorio para `main`             | sí (0 aprobaciones requeridas)                      | Nada entra sin PR (ADR-002). Se exigen 0 aprobaciones porque hay una sola persona y GitHub no permite aprobar tu propio PR |
+| Check requerido                        | `Lint, types, tests and build` (CI)                 | Solo se integra código verificado (ADR-017)                                                                                |
+| Rama al día antes del merge (`strict`) | sí                                                  | La CI valida exactamente lo que va a quedar en `main`                                                                      |
+| Aplicar también a administradores      | sí                                                  | Ni el dueño del repo puede saltarse la regla                                                                               |
+| Conversaciones resueltas               | sí                                                  | Ningún comentario de revisión queda sin respuesta                                                                          |
+| Force-push y borrar `main`             | prohibidos                                          | El historial de `main` es inmutable                                                                                        |
+| Métodos de merge                       | solo **merge commit**; squash y rebase desactivados | Conserva los commits pequeños y agrupa cada fase (ADR-002)                                                                 |
+| Borrar la rama al integrar             | sí                                                  | Sin ramas viejas acumuladas                                                                                                |
+| Título y mensaje del merge commit      | título y descripción del PR                         | El merge en `main` se explica solo                                                                                         |
+
+**Por qué:** hasta ahora las reglas de ADR-002 ("nada directo a `main`", "solo merge commit") y de ADR-017 ("solo se integra con CI en verde") dependían de la disciplina. Ahora GitHub las hace cumplir. `required_linear_history` queda desactivado a propósito: es incompatible con los merge commits.
+
+**Estado actual:** consultando el PR #51 por GraphQL, la regla aparece aplicada (patrón `main`, check requerido, administradores incluidos, sin force-push) y el PR figura como **BLOCKED** mientras es borrador y la CI del último commit corre. No se probó un push directo a `main`, porque si la protección hubiera fallado ese push habría cambiado `main`. Con esto #11 queda completo.
+
+**Cómo verificar:** _Settings → Branches_ en GitHub · `gh api repos/DemisRincon/mini-wallet/branches/main/protection`.
+
+---
+
+## 2026-12-15 — ci: plantilla de PR y Dependabot · Fase 1 · rama `chore/tooling` · #11 (1/2)
+
+**Qué cambió:**
+
+- `.github/pull_request_template.md`: todo PR nuevo arranca con las secciones _Qué_, _Por qué_ y _Cómo probar_, y un checklist: gate en verde, tests, documentación por commit (PROGRESS, README, PLAN, DECISIONS), textos en español y revisión en móvil y escritorio.
+- `.github/dependabot.yml`: actualizaciones semanales (lunes, hora de Ciudad de México) para dos ecosistemas:
+  - **bun**: las versiones _minor_ y _patch_ llegan agrupadas en un solo PR; las _major_ llegan una por una.
+  - **github-actions**: un PR agrupado que actualiza los SHA fijados en la CI.
+  - Los PRs llevan prefijo de Conventional Commits (`chore(deps)`, `ci(deps)`) y las labels del tablero.
+
+**Por qué:** la plantilla convierte la regla de documentar cada commit (ADR-002, ADR-018) en un checklist visible en cada PR, también para los de Dependabot o de otras personas. Dependabot cierra el ciclo de ADR-017: fijar las Actions a SHA es seguro, pero sin actualizaciones automáticas se quedarían obsoletas. Agrupar _minor/patch_ evita una avalancha de PRs, y las _major_ van solas porque pueden romper cosas y merecen su propia revisión. Cada PR de Dependabot pasa por la misma CI.
+
+**Estado actual:** los dos archivos se validaron contra los JSON Schemas oficiales de SchemaStore (`VALID`), igual que el workflow de CI. Se confirmó en el schema que `bun` es un ecosistema válido y que `groups.update-types` acepta `major`/`minor`/`patch`. GitHub solo los aplica cuando están en la rama por defecto: empiezan a funcionar al integrar este PR. Falta la protección de `main` (siguiente commit).
+
+**Cómo verificar:** después del merge, _Insights → Dependency graph → Dependabot_ en GitHub.
+
+---
+
+## 2026-12-15 — docs: CI verificada en GitHub · Fase 1 · rama `chore/tooling` · #10
+
+**Qué cambió:** se registra el resultado de la primera ejecución real de la CI y se marca como hecha en el plan.
+
+**Por qué:** el commit anterior dejó el pipeline probado solo en local. Al abrir el PR de la Fase 1 como borrador ([#51](https://github.com/DemisRincon/mini-wallet/pull/51)), la CI corrió en GitHub y se puede confirmar con evidencia.
+
+**Estado actual:**
+
+- **CI** ([ejecución 49711366248](https://github.com/DemisRincon/mini-wallet/actions/runs/49711366248)): todos los pasos en verde (instalación congelada, lint, type check, formato, tests con cobertura, build), en unos 30 segundos, sin avisos ni anotaciones.
+- **Vercel en el PR:** el check "Vercel" pasó y el bot comentó la URL del preview, así que los previews por PR funcionan (#12).
+- **Hallazgo:** el preview responde **302 hacia el login de Vercel**. La _Deployment Protection_ de Vercel viene activada por defecto en los previews: solo la cuenta del proyecto puede verlos. Producción sigue siendo pública. Si los previews deben poder verlos los evaluadores, hay que cambiarlo en el panel de Vercel; queda como decisión en #12.
+- Pendiente de la Fase 1: plantilla de PR, Dependabot y protección de `main` (#11).
+
+**Cómo verificar:** checks del PR #51.
+
+---
+
+## 2026-12-15 — ci: pipeline de integración continua con GitHub Actions · Fase 1 · rama `chore/tooling` · #10
+
+**Qué cambió:** se agrega `.github/workflows/ci.yml`, que corre en cada pull request y en cada push a `main`:
+
+1. Checkout, Node 24 y bun (versión leída de `packageManager` en `package.json`).
+2. `bun install --frozen-lockfile`: falla si el lockfile no coincide con `package.json`.
+3. Lint → type check (`next typegen && tsc`) → formato → tests con cobertura (`--ci`) → build de producción.
+4. El reporte de cobertura se sube como artefacto (7 días).
+
+Detalles de diseño:
+
+- **Actions fijadas a SHA de commit**, con la versión en un comentario. Una etiqueta como `v7` se puede mover para apuntar a otro código; un SHA no. Dependabot (#11) los mantiene actualizados.
+- **Permisos mínimos** (`contents: read`) y `timeout-minutes: 15`.
+- **`concurrency`**: un push nuevo al mismo PR cancela la ejecución anterior.
+- **Caché** del store de bun (por hash del lockfile) y de `.next/cache` (acelera el build).
+- `MOCK_SCENARIOS_OVERRIDE=true`, igual que en Preview, para los tests de escenarios futuros (ADR-014).
+
+**Por qué:** ADR-002 dice que `main` siempre está estable y ADR-017 lo automatiza. El orden de los pasos va del más rápido y barato al más lento, para fallar pronto. Se usa el mismo script que en local (`bun run …`), así que lo que pasa en tu máquina pasa en CI y al revés.
+
+**Estado actual:** el paso de tests se probó localmente con los mismos flags (`jest --coverage --ci`): 10 tests y 100 % de cobertura sobre el poco código que existe hoy. La ejecución real en GitHub se verifica al abrir el PR de la Fase 1 como borrador; el resultado queda registrado en el siguiente commit. Todavía no hay protección de `main` que exija este check (#11).
+
+**Cómo verificar:** pestaña _Actions_ del repositorio o los checks del PR de la Fase 1.
+
+---
+
+## 2026-12-15 — feat: validación de variables de entorno con Zod · Fase 1 · rama `chore/tooling` · #9 (3/3)
+
+**Qué cambió:**
+
+- `src/server/env.ts`: schema de Zod 4 para el entorno del servidor (`NODE_ENV`, `MOCK_LATENCY_MS`, `MOCK_SCENARIOS_OVERRIDE`). `parseServerEnv()` convierte los strings de `process.env` en tipos (número entero acotado, booleano) y, si algo es inválido, lanza un error que lista **todas** las variables mal configuradas y el motivo. El resto del código usará el objeto tipado `env`, nunca `process.env`.
+- `import "server-only"`: si un Client Component importa este módulo, el build falla. En Jest se mapea a un módulo vacío (`src/test/empty-module.ts`), porque `server-only` lanza fuera del runtime de React Server.
+- **Tests escritos antes de la implementación (TDD):** defaults, conversión de tipos, latencias inválidas (`-1`, `10001`, `1.5`, `abc`), booleano inválido y `NODE_ENV` desconocido.
+- `.env.example` documentado. El `.gitignore` excluía todos los `.env*` y ahora permite `.env.example`. El README tiene una sección de variables de entorno.
+- Dependencias: `zod` y `server-only`.
+
+**Por qué:** ADR-008 define que todo dato externo se valida en la frontera, y `process.env` también es entrada externa (`string | undefined`). Fallar al arrancar, con un mensaje claro, es mucho mejor que un `NaN` o un `undefined` que aparece después en medio de una transferencia. El archivo quedó en `server/env.ts` y no en `shared/lib/env.ts` como decía el plan: estas variables son solo del servidor, y `server-only` (ADR-006) garantiza que nunca lleguen al bundle del cliente. El plan se actualizó.
+
+**Estado actual:** #9 completo (plantilla en español, `next.config` y entorno). Todavía nada importa `env`; los servicios mock de la Fase 4 serán los primeros en usarlo. `SESSION_SECRET` se agregará en la Fase 5, cuando exista la sesión, para no exigir hoy una variable que nada usa. `bun run check` pasa con 10 tests.
+
+**Cómo verificar:** `bun run test` · `cp .env.example .env.local`.
+
+---
+
+## 2026-12-15 — chore: reforzar `next.config` (rutas tipadas y headers de seguridad) · Fase 1 · rama `chore/tooling` · #9 (2/3)
+
+**Qué cambió:**
+
+- `typedRoutes: true`: los `href` de `<Link>` y `router.push()` se verifican en compilación contra las rutas reales.
+- `poweredByHeader: false`: se elimina `X-Powered-By: Next.js`.
+- **Headers de seguridad** en todas las respuestas:
+
+| Header                      | Valor                                                  | Motivo                                                                                 |
+| --------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `X-Frame-Options`           | `DENY`                                                 | La app no se puede mostrar dentro de un iframe (clickjacking sobre acciones de dinero) |
+| `X-Content-Type-Options`    | `nosniff`                                              | El navegador no adivina tipos de contenido                                             |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`                      | No se filtran URLs completas a otros sitios                                            |
+| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=(), payment=()` | La wallet no usa esas capacidades del dispositivo                                      |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload`         | Solo HTTPS                                                                             |
+
+**Por qué:** es una app financiera, aunque los datos sean mock: estos headers son la base mínima de cualquier producto en producción y no cuestan nada. Las rutas tipadas evitan enlaces rotos entre las pantallas del flujo (login → home → transferencia → comprobante). **CSP queda pendiente a propósito:** según la documentación de Next 16, una CSP estricta necesita un _nonce_ por request, lo que obliga a renderizar todo dinámicamente y anula el shell estático de Cache Components. Se reevalúa en la Fase 10 (issue #47).
+
+**Estado actual:** se verificó con `next start` que las respuestas incluyen los 5 headers y ya no incluyen `X-Powered-By`. Con un archivo temporal, ya eliminado, se comprobó que `<Link href="/ruta-inexistente">` da un error de TypeScript y `<Link href="/">` compila. `bun run check` pasa.
+
+**Cómo verificar:** `bun run build && bun start` · `curl -I http://localhost:3000`.
+
+---
+
+## 2026-12-15 — chore: reemplazar la plantilla por una página en español · Fase 1 · rama `chore/tooling` · #9 (1/3)
+
+**Qué cambió:**
+
+- Se eliminaron los SVG de la plantilla de create-next-app y la página de bienvenida de Next.
+- `src/app/page.tsx` es ahora una portada temporal en español: "Mini Wallet" y qué se está construyendo.
+- `layout.tsx`: `<html lang="es-MX">`, metadata en español con plantilla de título (`%s · Mini Wallet`), para que cada pantalla futura solo declare su propio título.
+- `globals.css`: el `body` usaba Arial y pisaba la fuente Geist que carga el layout; ahora usa `var(--font-sans)`.
+- Primer test de una página real (`page.test.tsx`): verifica el encabezado y el texto en español.
+
+**Por qué:** ADR-001 define la interfaz en español de México. `lang="es-MX"` hace que los lectores de pantalla pronuncien en español y que el navegador no ofrezca traducir. La portada temporal evita mostrar en producción la plantilla de Next mientras se construye la wallet. Los tokens de diseño reales llegan en la Fase 3; aquí solo se corrigió la fuente.
+
+**Estado actual:** producción mostrará esta portada al integrar el PR de la Fase 1. Se verificó con `next start` que el HTML sirve `lang="es-MX"`, el título y el texto. El header `X-Powered-By: Next.js` sigue apareciendo: se quita en el siguiente commit (`next.config`). `public/` queda vacío.
+
+**Cómo verificar:** `bun run check` · `bun run build && bun start` → http://localhost:3000.
+
+---
+
+## 2026-12-15 — fix: `typecheck` genera los tipos de Next antes de `tsc` · Fase 1 · rama `chore/tooling` · #7
+
+**Qué cambió:** el script `typecheck` pasa de `tsc --noEmit` a `next typegen && tsc --noEmit`.
+
+**Por qué:** durante una verificación completa desde un estado limpio (sin `.next/`), `typecheck` falló con `Cannot find name 'LayoutProps'`. Next 16 genera tipos globales (`LayoutProps`, `PageProps`, rutas tipadas) dentro de `.next/types` al correr `next dev` o `next build`. Hasta ahora `.next/` ya existía en local y el problema no se veía, pero en un clon nuevo o en CI el typecheck habría fallado. `next typegen` genera esos tipos sin compilar, como recomienda la documentación de Next para CI.
+
+**Estado actual — verificación completa de la Fase 1 hasta aquí:**
+
+- **Gate desde cero:** `bun run check` pasa sin `.next/` ni `coverage/`.
+- **Instalación reproducible:** `bun install --frozen-lockfile` instala sin cambios.
+- **Servidor de desarrollo:** `bun dev` arranca y responde 200, sin warnings, y no modifica archivos versionados.
+- **Documentación:** los 19 ADR del índice coinciden con sus títulos, y los 21 enlaces internos a ADRs resuelven según las reglas de anclas de GitHub. Cada commit tiene su entrada en esta bitácora.
+- **GitHub y Vercel:** el tablero refleja el estado real (#4–#8 en _In review_, #9–#12 en _Ready_). Producción y el preview de esta rama están en "Vercel: success".
+- **Detalle conocido:** el lockfile incluye `vitest` y `rolldown` aunque ya no se usan. `@testing-library/jest-dom` los declara como _peer_ opcional y bun instala esos peers por defecto. No se cargan nunca y no afectan tests ni build. Se dejan así para no desactivar la instalación de peers en todo el proyecto.
+
+**Cómo verificar:** `rm -rf .next && bun run typecheck`.
+
+---
+
+## 2026-12-15 — test: Jest con `next/jest` y Testing Library (ADR-019) · Fase 1 · rama `chore/tooling` · #8
+
+**Qué cambió:**
+
+- **Jest 30 con `next/jest`** (SWC), `jest-environment-jsdom`, Testing Library (`react`, `dom`, `user-event`) y `jest-dom`.
+- **Configuración y setup:** `jest.config.ts` con alias `@/` → `src/`, imports explícitos desde `@jest/globals`, mocks limpios entre tests y cobertura con `v8`. `src/test/setup.ts` registra los matchers de jest-dom.
+- **Test de humo** (`src/test/smoke.test.tsx`): renderiza un componente, hace clic con `user-event` y verifica el DOM. Prueba toda la cadena de herramientas.
+- **Scripts:** `test`, `test:watch` y `test:coverage`; `test` se suma a `bun run check`. El README tiene los scripts nuevos.
+- **ADR-019:** documenta por qué Jest y no Vitest.
+
+**Por qué:** el plan decía Vitest 5, pero en esta máquina no arranca. Smart App Control de Windows 11 está activado y bloquea el binario nativo de `rolldown` (lo usa Vite). Se probó el binario WebAssembly oficial como alternativa, pero bun no lo instala en esta plataforma, así que el intento se revirtió. Entre las opciones (Vitest solo en CI, WSL, desactivar Smart App Control o Jest), se eligió **Jest con `next/jest`**: usa el mismo compilador SWC que `next build`, que Windows sí permite, y es la integración oficial de Next. Los tests corren en local para trabajar con TDD, y también en CI.
+
+**Estado actual:** `bun run check` pasa completo: lint, typecheck, formato, tests y build. Se comprobó que un test con una expectativa incorrecta falla. Todavía no hay tests de negocio; empiezan con el dominio en la Fase 2. `@types/node` sube a `^24` para coincidir con el runtime (Node 24.17).
+
+**Cómo verificar:** `bun run test` · `bun run check`.
+
+---
+
+## 2026-12-15 — chore: ESLint estricto, Prettier y scripts · Fase 1 · rama `chore/tooling` · #7
+
+**Qué cambió:**
+
+- **ESLint** con información de tipos (`projectService`):
+  - sin `any` ni `!` (non-null assertion);
+  - `@ts-expect-error` solo con descripción;
+  - `import type` obligatorio y tipos con `type`, no con `interface`;
+  - `switch` exhaustivo sobre uniones;
+  - promesas siempre manejadas;
+  - `===`.
+- **Fronteras entre capas** con `no-restricted-imports`: `domain/` no puede importar React, Next ni capas externas; `server/` no importa UI; `shared/` no conoce features ni server.
+- **Prettier** con `prettier-plugin-tailwindcss` (ordena las clases de Tailwind, también dentro de `cn()` y `cva()`), y `eslint-config-prettier` para que ESLint no choque con el formato. Se formateó todo el repositorio, incluida la documentación.
+- **Scripts:** `lint` (con `--max-warnings=0`), `lint:fix`, `typecheck`, `format`, `format:check` y `check` (gate completo). El README tiene una tabla de scripts.
+- `typescript-eslint` se instala como dependencia directa, en lugar de usarlo de forma transitiva a través de `eslint-config-next`.
+
+**Por qué:** el reto valora "TypeScript con intención" y "evitar `any`". Las reglas convierten esas intenciones en errores de compilación, no en buenas prácticas opcionales. `switch-exhaustiveness-check` es la pieza que hace funcionar ADR-010 y ADR-011: si se agrega un escenario de error y la UI no lo maneja, el lint falla. Las reglas de fronteras hacen cumplir ADR-003 automáticamente, en lugar de depender de la revisión manual.
+
+**Estado actual:** se comprobó con un archivo de prueba temporal (ya eliminado) que las reglas detectan los 7 tipos de error: import de React y de `server/` en `domain/`, `any`, `switch` incompleto, `!`, `==` y promesa sin manejar. `bun run check` pasa completo. Los scripts de tests se agregan con Vitest (#8). El diff es grande porque Prettier reformateó los Markdown (énfasis `*` → `_`, tablas alineadas); el contenido no cambió.
+
+**Cómo verificar:** `bun run check`.
+
+---
+
+## 2026-12-15 — chore: mover `app/` a `src/` y endurecer TypeScript · Fase 1 · rama `chore/tooling` · #6
+
+**Qué cambió:**
+
+- `app/` → `src/app/` (con `git mv`, para conservar el historial) y alias `@/*` → `./src/*`.
+- `tsconfig.json`: se agregan `noUncheckedIndexedAccess`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch` y `forceConsistentCasingInFileNames`; `allowJs` pasa a `false`.
+
+**Por qué:**
+
+- `src/` separa el código de la aplicación de la configuración de la raíz y es la base de la estructura por capas y funcionalidades (ADR-003, ADR-004). Siguiendo la documentación de Next 16: `public/`, los archivos de configuración y `.env*` quedan en la raíz, y `proxy.ts` irá dentro de `src/`.
+- `noUncheckedIndexedAccess` hace que `array[i]` y `record[key]` sean `T | undefined`: obliga a manejar el caso "no existe", clave al buscar un contacto o una transferencia por id. `noImplicitReturns` y `noFallthroughCasesInSwitch` evitan ramas olvidadas en los `switch` de estados y errores (ADR-010, ADR-011). `allowJs: false`: todo el código del proyecto es TypeScript.
+- Se descartó `exactOptionalPropertyTypes`: aporta poco frente a la fricción que causa con los tipos de props de React y de librerías de terceros.
+
+**Estado actual:** la app sigue siendo la plantilla de Next, ahora en `src/app/`. `next build`, `tsc --noEmit` y `eslint` pasan. Detalle encontrado: con bun, `npx tsc` no encuentra el binario; se usa `bunx tsc` (los scripts de #7 lo resuelven con `bun run typecheck`). Los tipos generados en `.next/` quedaron obsoletos tras el movimiento y se regeneran con un build limpio.
+
+**Cómo verificar:** `bun run build && bunx tsc --noEmit && bun run lint`.
+
+---
+
+## 2026-12-15 — docs: tablero en GitHub Projects · Fase 1 · rama `chore/tooling`
+
+**Qué cambió:** se creó el tablero público [Mini Wallet — Plan de trabajo](https://github.com/users/DemisRincon/projects/3), vinculado al repositorio, con los 49 issues. Columnas: **Backlog → Ready → In progress → In review → Done**. Vistas: _Tablero_ (kanban), _Por fase_ (tabla con milestone) y _Requisitos del reto_ (filtro `priority: must`). El README y el plan enlazan el tablero.
+
+**Por qué:** completa ADR-018. El tablero muestra el estado real del trabajo de un vistazo, y la vista _Requisitos del reto_ permite comprobar que cada requisito obligatorio del enunciado tiene su issue y, al final, su PR. Al redefinir las columnas se conservaron los identificadores de "In progress" y "Done", para que las automatizaciones de GitHub sigan funcionando: un issue cerrado o un PR integrado pasa solo a _Done_.
+
+**Estado actual:** 2 issues en _Done_ (Fase 0), 1 en _In review_ (#4, deploy, espera el PR de esta fase), 1 en _In progress_ (#5, este tablero), 7 en _Ready_ (resto de la Fase 1) y 38 en _Backlog_. El código de la app no cambia.
+
+**Cómo verificar:** abrir https://github.com/users/DemisRincon/projects/3 · `gh project item-list 3 --owner DemisRincon`.
+
+---
+
+## 2026-12-15 — docs: gestión del trabajo con GitHub Projects (ADR-018) · Fase 1 · rama `chore/tooling`
+
+**Qué cambió:** se agrega ADR-018. En GitHub se crearon 16 labels (`type:`, `area:`, `priority:`), 12 milestones (uno por fase, con fecha) y 49 issues: un paso del tamaño de un commit por issue, de la Fase 0 a la 11. Los issues de la Fase 0 están cerrados, con referencia a sus commits y al PR #1, y el milestone de la Fase 0 está cerrado. El plan agrega la regla `Refs #n` en commits y `Closes #n` en PRs.
+
+**Por qué:** el plan en Markdown explica qué y por qué, pero no muestra qué está en curso ni conecta cada tarea con su PR. Un tablero vinculado al código es cómo se trabaja en un equipo real y deja la trazabilidad visible: requisito → issue → commits → PR → deploy.
+
+**Estado actual:** issues, labels y milestones ya están en GitHub. Falta crear el **Project (tablero)**, que necesita el permiso `project` en el token de `gh`; se crea en cuanto esté disponible. El código de la app no cambia.
+
+**Cómo verificar:** https://github.com/DemisRincon/mini-wallet/issues y https://github.com/DemisRincon/mini-wallet/milestones
+
+---
+
+## 2026-12-15 — docs: deploy de producción en Vercel · Fase 1 · rama `chore/tooling`
+
+**Qué cambió:** el repositorio quedó conectado a Vercel mediante la integración con GitHub. El README enlaza la demo en producción (https://mini-wallet-zeta.vercel.app) y el plan marca como hecho el CD a producción, separado en tres casillas: producción, previews por PR y variables por ambiente.
+
+**Por qué:** según ADR-017, el despliegue va al inicio y no al final: así cada fase se puede revisar funcionando en una URL real, y los problemas de despliegue aparecen pronto y en cambios pequeños.
+
+**Estado actual:** el commit de merge del PR #1 (`9f5f84c`) tiene el estado de GitHub "Vercel: success" y la URL responde 200. Todavía muestra la plantilla de Next.js porque no hay código de la wallet. Falta comprobar los previews por PR, que se verán en el PR de esta fase. Aún no hay CI que bloquee merges.
+
+**Cómo verificar:** abrir https://mini-wallet-zeta.vercel.app · `gh api repos/DemisRincon/mini-wallet/commits/main/status` → contexto `Vercel` en `success`.
 
 ---
 
