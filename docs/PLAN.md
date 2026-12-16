@@ -428,7 +428,7 @@ Va después de la Fase 8, para que existan todos los endpoints, y antes de la Fa
 - [x] G6 · Enmascarar teléfonos y correos en las listas y el comprobante: selector de destinatario, comprobante y texto compartido (los movimientos del Home solo muestran el nombre)
 - [x] G7 · `Cache-Control: no-store` en el HTML con sesión, verificado en el build; el botón "atrás" tras el logout no muestra datos. Además, al llegar al login se descarta el documento que mostró datos privados (`FreshDocument`, ADR-022)
 - [ ] G8 · Logs de auditoría estructurados con `requestId`, sin datos personales
-- [ ] G9 · `bun audit` en CI
+- [x] G9 · `bun audit` en CI: `--prod` sin ninguna vulnerabilidad y todo el árbol sin altas ni críticas (`bun run audit:deps`)
 - [x] G10 · Atributos `autocomplete` correctos: `username` en el login; `off` y sin corrector ortográfico en el monto, el contacto nuevo y la búsqueda (pruebas por campo)
 - [ ] G11 · `/security-review` sobre todo el código
 

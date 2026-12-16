@@ -15,6 +15,25 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — ci(security): auditoría de dependencias en la CI (G9) · Fase 8.5 · rama `feat/security-csp` · #69
+
+**Qué:**
+
+- **Dos pasos nuevos en `ci.yml`,** después de instalar:
+  - `bun audit --prod`: el código que se despliega, sin ninguna vulnerabilidad conocida;
+  - `bun audit --audit-level=high`: todo el árbol, sin vulnerabilidades altas ni críticas.
+- **`bun run audit:deps`** corre lo mismo en local.
+
+**Estado hoy:**
+
+- **Producción:** ninguna vulnerabilidad.
+- **Desarrollo:** 5 moderadas, en `minimatch` y `glob`, que llegan por ESLint y Jest. Son de denegación de servicio con patrones de archivos y nunca llegan a quien usa la app. Se documentan en ADR-022 y se resuelven cuando esas herramientas actualicen.
+- **Hallazgo:** `--prod` no aparece en `bun audit --help`, pero se respeta. Lo comprobé por el código de salida: 0 con `--prod`, 1 sin él, y 1 con una opción inventada.
+
+**Cómo verificar:** `bun run audit:deps`.
+
+---
+
 ## 2026-12-16 — feat(security): CSP estricta con nonce en todas las páginas (G1) · Fase 8.5 · rama `feat/security-csp` · #65 · ADR-029
 
 **Qué:**

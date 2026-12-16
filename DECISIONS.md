@@ -993,6 +993,10 @@ Se usa el **App Router**.
 >   - El proxy solo revisa la firma y la expiración: es optimista, y en serverless puede correr donde el registro no está compartido.
 >   - El módulo `session-cookie.ts` no carga los servicios, para que el proxy no dependa de la DB.
 > - **Bug corregido.** Antes, una sesión con firma válida pero inútil (cuenta borrada y, con G5, sesión revocada) rebotaba entre el DAL (`/login`) y el proxy (`/home`) en un bucle de redirecciones. Ahora el DAL envía a `/login?reason=expired`; el proxy deja pasar esa URL, borra la cookie y el login muestra el aviso.
+> - **G9 (2026-12-16, Fase 8.5):** dos pasos de `bun audit` en la CI, también disponibles en local con `bun run audit:deps`.
+>   - **`bun audit --prod`:** el código que se despliega no puede tener ninguna vulnerabilidad conocida, de ningún nivel. Hoy: ninguna. La opción no aparece en `--help` (bun 1.3), pero se respeta: el resultado cambia con ella, y una opción inventada no lo cambia.
+>   - **`bun audit --audit-level=high`:** las herramientas de desarrollo fallan solo con vulnerabilidades altas o críticas.
+>   - **Hoy hay 5 moderadas, todas de desarrollo:** `minimatch` y `glob`, que llegan por ESLint y Jest. Son de denegación de servicio con patrones de archivos que solo se usan sobre nuestro propio código, nunca en la app. Forzar versiones nuevas de `minimatch` rompería la API que esperan ESLint y Jest. Se resuelven cuando esas herramientas actualicen, y Dependabot avisará.
 > - **G10 (2026-12-16, Fase 8.5), con pruebas que fijan la política:**
 >
 >   | Campo                                  | Atributos                                                                              | Por qué                                                                                                                                                        |
