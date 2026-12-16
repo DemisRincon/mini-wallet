@@ -979,7 +979,10 @@ Se usa el **App Router**.
 >   - `expiresAt` es el menor entre ahora + 15 minutos y `issuedAt` + 2 horas.
 >   - `proxy.ts` lo renueva en cada página y `withSession` en cada llamada autorizada a la API.
 >   - La cookie vive hasta el tope absoluto. Así, una sesión vencida se sigue reconociendo, y el login explica "Tu sesión terminó" en lugar de comportarse como si la persona nunca hubiera entrado.
-> - **G5 hecho.** Hay un registro de sesiones en el servidor (puerto `SessionRepository`). El login registra el `sid` y el logout lo revoca. El DAL y la API rechazan un `sid` revocado o desconocido aunque la firma sea válida.
+> - **G5 hecho, como lista de revocados.** Hay un registro de sesiones en el servidor (puerto `SessionRepository`). El login registra el `sid` y el logout lo revoca. El DAL y la API rechazan un `sid` revocado aunque la firma sea válida.
+>   - **Por qué lista de revocados y no de permitidos:** la primera versión rechazaba los `sid` desconocidos. En el preview de Vercel, los Route Handlers corren en otra instancia, que no vio el login, y respondían 401 a sesiones legítimas.
+>   - La autenticidad la prueba la firma HMAC; el registro solo responde "¿fue revocada?".
+>   - **Limitación:** con la DB mock en memoria, una revocación solo la conoce la instancia que la registró. La cookie sí se borra siempre. En producción, el registro iría en un almacén compartido como Redis, y entonces la revocación valdría en todas las instancias.
 >   - El proxy solo revisa la firma y la expiración: es optimista, y en serverless puede correr donde el registro no está compartido.
 >   - El módulo `session-cookie.ts` no carga los servicios, para que el proxy no dependa de la DB.
 > - **Bug corregido.** Antes, una sesión con firma válida pero inútil (cuenta borrada y, con G5, sesión revocada) rebotaba entre el DAL (`/login`) y el proxy (`/home`) en un bucle de redirecciones. Ahora el DAL envía a `/login?reason=expired`; el proxy deja pasar esa URL, borra la cookie y el login muestra el aviso.

@@ -50,18 +50,15 @@ describe("every endpoint", () => {
     expect(setCookie).toContain("SameSite=Lax");
   });
 
-  it("answers 401 to a revoked session and to one the server never started (G5)", async () => {
+  it("answers 401 to a revoked session, and serves one this instance never saw (G5)", async () => {
     const cookie = await sessionFor("usr_demo");
     const claims = await verifySessionToken(cookie.split("=")[1], sessionSecret());
     await getServices().auth.endSession(claims?.sid ?? "", new Date());
     await expectProblem(await call(meRoute.GET, "/api/me", { cookie }), 401, "UNAUTHORIZED");
 
-    const unregistered = await sessionFor("usr_demo", { register: false });
-    await expectProblem(
-      await call(meRoute.GET, "/api/me", { cookie: unregistered }),
-      401,
-      "UNAUTHORIZED",
-    );
+    // Another serverless instance signed this person in: the signature is the proof.
+    const elsewhere = await sessionFor("usr_demo", { register: false });
+    expect((await call(meRoute.GET, "/api/me", { cookie: elsewhere })).status).toBe(200);
   });
 
   it("sends a request id and forbids caching", async () => {

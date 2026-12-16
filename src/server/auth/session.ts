@@ -25,7 +25,7 @@ export async function deleteSession(now: Date = new Date()): Promise<void> {
 /** Authentic, live and not revoked: the full check (DAL and Route Handlers). */
 async function active(claims: SessionClaims | null, now: Date): Promise<SessionClaims | null> {
   if (!claims || !isLive(claims, now)) return null;
-  return (await getServices().auth.isSessionActive(claims.sid, claims.userId)) ? claims : null;
+  return (await getServices().auth.isSessionActive(claims.sid)) ? claims : null;
 }
 
 /**

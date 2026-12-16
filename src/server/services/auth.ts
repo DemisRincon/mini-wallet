@@ -34,9 +34,9 @@ export function createAuthService(deps: {
       return deps.sessions.revoke(sid, at);
     },
 
-    /** No delay: it runs on every authenticated request. */
-    isSessionActive(sid: string, userId: UserId): Promise<boolean> {
-      return deps.sessions.isActive(sid, userId);
+    /** Not revoked. No delay: it runs on every authenticated request. */
+    async isSessionActive(sid: string): Promise<boolean> {
+      return !(await deps.sessions.isRevoked(sid));
     },
 
     /** The account behind a verified session, or `null` if it no longer exists. */

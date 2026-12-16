@@ -85,8 +85,8 @@ describe("data access layer", () => {
     expect(await redirectOf(dal.verifySession())).toBe(dal.SESSION_ENDED_URL);
   });
 
-  it("rejects an authentic token for a session the server never started", async () => {
+  it("accepts an authentic session this instance never saw (serverless), unless revoked", async () => {
     await signIn("usr_demo", { register: false });
-    expect(await redirectOf(dal.verifySession())).toBe(dal.SESSION_ENDED_URL);
+    expect(await dal.verifySession()).toEqual({ userId: "usr_demo" });
   });
 });

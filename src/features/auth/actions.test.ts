@@ -211,14 +211,10 @@ describe("logout action", () => {
     await run(actions.login(initialLoginState, form({ identifier: "demo@wallet.test" })));
     const token = cookieCalls[0]?.value ?? "";
     const claims = await verifySessionToken(token, sessionSecret());
-    expect(claims && (await getServices().auth.isSessionActive(claims.sid, claims.userId))).toBe(
-      true,
-    );
+    expect(claims && (await getServices().auth.isSessionActive(claims.sid))).toBe(true);
 
     await run(actions.logout());
 
-    expect(claims && (await getServices().auth.isSessionActive(claims.sid, claims.userId))).toBe(
-      false,
-    );
+    expect(claims && (await getServices().auth.isSessionActive(claims.sid))).toBe(false);
   });
 });

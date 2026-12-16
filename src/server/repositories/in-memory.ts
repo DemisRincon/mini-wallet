@@ -140,9 +140,8 @@ export function inMemoryRepositories(db: MockDb) {
     async create(sid, { userId, issuedAt }) {
       db.sessions.set(sid, { userId, issuedAt: issuedAt.toISOString(), revokedAt: null });
     },
-    async isActive(sid, userId) {
-      const session = db.sessions.get(sid);
-      return session !== undefined && session.userId === userId && session.revokedAt === null;
+    async isRevoked(sid) {
+      return (db.sessions.get(sid)?.revokedAt ?? null) !== null;
     },
     async revoke(sid, at) {
       const session = db.sessions.get(sid);

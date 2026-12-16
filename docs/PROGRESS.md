@@ -15,6 +15,24 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — fix(security): el registro de sesiones pasa a ser una lista de revocados · rama `feat/session-security` · #67
+
+**Qué pasó:** al probar el PR en el preview de Vercel, el Home funcionaba, pero `/api/me` y `/api/transactions` respondían 401. En Vercel, los Route Handlers corren en otra instancia, cuya memoria no tiene el `sid` que registró el login. La versión anterior rechazaba los `sid` desconocidos.
+
+**Corrección:**
+
+- El registro pasa a ser una **lista de revocados**: la firma HMAC prueba que el token es auténtico, y el registro solo responde si la sesión fue revocada.
+- El puerto `SessionRepository.isActive` pasa a `isRevoked`.
+- Las pruebas cubren las dos caras: una sesión que otra instancia abrió se acepta, y una revocada se rechaza.
+
+**Limitación documentada (ADR-022):** con la DB mock en memoria, la revocación solo vale en la instancia que la registró. La cookie sí se borra siempre. En producción, el registro iría en un almacén compartido como Redis.
+
+**Por qué importa:** las pruebas unitarias y `next dev` usan un solo proceso y no podían ver este fallo; solo un deploy real lo mostró. Por eso cada PR se verifica en el preview antes del merge.
+
+**Estado actual:** 560 tests en verde.
+
+---
+
 ## 2026-12-16 — feat(security): expiración por inactividad y revocación de sesiones · rama `feat/session-security` · #67
 
 **Qué cambió (ADR-022, G4 y G5):**
