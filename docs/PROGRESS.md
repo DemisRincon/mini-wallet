@@ -15,6 +15,30 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — ci: protección de `main` y solo merge commits · Fase 1 · rama `chore/tooling` · #11 (2/2)
+
+**Qué cambió:** configuración del repositorio en GitHub. No son archivos, así que se documenta aquí:
+
+| Configuración                          | Valor                                               | Motivo                                                                                                                     |
+| -------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| PR obligatorio para `main`             | sí (0 aprobaciones requeridas)                      | Nada entra sin PR (ADR-002). Se exigen 0 aprobaciones porque hay una sola persona y GitHub no permite aprobar tu propio PR |
+| Check requerido                        | `Lint, types, tests and build` (CI)                 | Solo se integra código verificado (ADR-017)                                                                                |
+| Rama al día antes del merge (`strict`) | sí                                                  | La CI valida exactamente lo que va a quedar en `main`                                                                      |
+| Aplicar también a administradores      | sí                                                  | Ni el dueño del repo puede saltarse la regla                                                                               |
+| Conversaciones resueltas               | sí                                                  | Ningún comentario de revisión queda sin respuesta                                                                          |
+| Force-push y borrar `main`             | prohibidos                                          | El historial de `main` es inmutable                                                                                        |
+| Métodos de merge                       | solo **merge commit**; squash y rebase desactivados | Conserva los commits pequeños y agrupa cada fase (ADR-002)                                                                 |
+| Borrar la rama al integrar             | sí                                                  | Sin ramas viejas acumuladas                                                                                                |
+| Título y mensaje del merge commit      | título y descripción del PR                         | El merge en `main` se explica solo                                                                                         |
+
+**Por qué:** hasta ahora las reglas de ADR-002 ("nada directo a `main`", "solo merge commit") y de ADR-017 ("solo se integra con CI en verde") dependían de la disciplina. Ahora GitHub las hace cumplir. `required_linear_history` queda desactivado a propósito: es incompatible con los merge commits.
+
+**Estado actual:** consultando el PR #51 por GraphQL, la regla aparece aplicada (patrón `main`, check requerido, administradores incluidos, sin force-push) y el PR figura como **BLOCKED** mientras es borrador y la CI del último commit corre. No se probó un push directo a `main`, porque si la protección hubiera fallado ese push habría cambiado `main`. Con esto #11 queda completo.
+
+**Cómo verificar:** _Settings → Branches_ en GitHub · `gh api repos/DemisRincon/mini-wallet/branches/main/protection`.
+
+---
+
 ## 2026-12-15 — ci: plantilla de PR y Dependabot · Fase 1 · rama `chore/tooling` · #11 (1/2)
 
 **Qué cambió:**

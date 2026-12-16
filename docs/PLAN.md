@@ -179,7 +179,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [x] Limpiar plantilla (SVGs, metadata, `lang="es-MX"`)
 - [x] **CI** (GitHub Actions, [ADR-017](../DECISIONS.md)): en cada PR y push a `main` → instalar con lockfile congelado → lint → typecheck → tests unitarios con cobertura → build. Caché de dependencias y cancelación de ejecuciones obsoletas
 - [x] Plantilla de PR (`.github/pull_request_template.md`)
-- [ ] Protección de `main` en GitHub: PR obligatorio + checks de CI en verde
+- [x] Protección de `main` en GitHub: PR obligatorio + checks de CI en verde; solo merge commits
 - [x] **CD — producción** (Vercel, [ADR-017](../DECISIONS.md)): repo conectado; cada merge a `main` despliega en https://mini-wallet-zeta.vercel.app
 - [x] Tablero de trabajo: labels, milestones e issues de todas las fases ([ADR-018](../DECISIONS.md))
 - [x] GitHub Project (tablero) con columnas y automatizaciones: https://github.com/users/DemisRincon/projects/3
