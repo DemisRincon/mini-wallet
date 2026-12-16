@@ -1,2 +1,25 @@
-// Adds DOM matchers (toBeInTheDocument, toHaveTextContent…) typed for @jest/globals.
 import "@testing-library/jest-dom/jest-globals";
+import { afterEach } from "@jest/globals";
+import { cleanup } from "@testing-library/react";
+
+// Testing Library only auto-cleans when Jest injects globals; this project imports
+// them explicitly (injectGlobals: false), so the DOM is unmounted here after each test.
+afterEach(cleanup);
+
+// jsdom has no matchMedia; sonner (theme="system") and prefers-* checks need it.
+// Every query reports "no match", i.e. light scheme and motion allowed.
+if (typeof window !== "undefined" && !("matchMedia" in window)) {
+  Object.defineProperty(window, "matchMedia", {
+    writable: true,
+    value: (query: string): MediaQueryList => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }),
+  });
+}

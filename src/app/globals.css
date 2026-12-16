@@ -1,26 +1,177 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens (ADR-016). Colours are named by role, not by hue: components use
+ * `bg-surface` or `text-danger`, never `bg-white` or `text-red-600`. Dark mode only
+ * swaps the values below. Every text/background pair is checked against WCAG 2.2 AA
+ * by src/app/theme.test.ts, so a token change that breaks contrast fails CI.
+ * Brand: an own indigo for "Mini Wallet"; it imitates neither Spin nor OXXO.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  color-scheme: light dark;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --border: #e2e5ea;
+  --border-strong: #858c99;
+  --text: #151821;
+  --text-muted: #596273;
+
+  --brand: #4338ca;
+  --brand-hover: #3730a3;
+  --brand-fg: #ffffff;
+  --brand-text: #4338ca;
+  --brand-subtle: #eef0ff;
+  --focus: #4f46e5;
+
+  --success: #157a3e;
+  --success-subtle: #e6f6ec;
+  --danger: #c0262d;
+  --danger-subtle: #fdecec;
+  --danger-solid: #c0262d;
+  --danger-fg: #ffffff;
+  --warning: #8a5300;
+  --warning-subtle: #fff3d6;
+  --info: #0a65a3;
+  --info-subtle: #e5f2fb;
+
+  --shadow-color: 220 25% 10%;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #0d0f14;
+    --surface: #151922;
+    --surface-raised: #1d222d;
+    --border: #2a303c;
+    --border-strong: #6b7383;
+    --text: #eceef3;
+    --text-muted: #a1a9b8;
+
+    --brand: #8c8ffa;
+    --brand-hover: #a5a8fb;
+    --brand-fg: #0d0f14;
+    --brand-text: #a9acfc;
+    --brand-subtle: #23264a;
+    --focus: #8c8ffa;
+
+    --success: #4cc27c;
+    --success-subtle: #12301f;
+    --danger: #ff7b7b;
+    --danger-subtle: #3a1618;
+    --danger-solid: #c0262d;
+    --danger-fg: #ffffff;
+    --warning: #f2b445;
+    --warning-subtle: #33260b;
+    --info: #5db4ef;
+    --info-subtle: #0f2a3d;
+
+    --shadow-color: 220 40% 2%;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+@theme inline {
+  /* Only semantic colours exist: Tailwind's hue palette is removed on purpose. */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-fg: var(--brand-fg);
+  --color-brand-text: var(--brand-text);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-focus: var(--focus);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-danger: var(--danger);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-danger-solid: var(--danger-solid);
+  --color-danger-fg: var(--danger-fg);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Type scale: four roles instead of Tailwind's ten sizes. */
+  --text-*: initial;
+  --text-display: 2.25rem;
+  --text-display--line-height: 2.75rem;
+  --text-display--font-weight: 700;
+  --text-display--letter-spacing: -0.02em;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.75rem;
+  --text-title--font-weight: 600;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.125rem;
+
+  /* Spacing: 4 px base (p-4 = 16 px). */
+  --spacing: 0.25rem;
+
+  --radius-*: initial;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+
+  /* Three elevation levels; the colour follows the theme. */
+  --shadow-*: initial;
+  --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.08);
+  --shadow-md: 0 4px 12px -2px hsl(var(--shadow-color) / 0.12);
+  --shadow-lg: 0 16px 32px -8px hsl(var(--shadow-color) / 0.2);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --transition-duration-fast: 150ms;
+  --transition-duration-normal: 250ms;
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Named layers instead of magic numbers: z-header, z-overlay, z-toast. */
+  --z-index-header: 10;
+  --z-index-overlay: 40;
+  --z-index-toast: 50;
+}
+
+/* Mobile-first; on wider screens the app keeps a phone-like column, centred. */
+@utility app-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 28rem;
+  padding-inline: calc(var(--spacing) * 4);
+}
+
+@layer base {
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

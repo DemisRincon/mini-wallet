@@ -8,13 +8,13 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 ## Estado actual
 
-|                             |                                                                                                                                                        |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Fase**                    | 2 — Dominio y reglas de negocio ✅ (integrada en el PR #58) · siguiente: Fase 3 — Design system                                                        |
-| **Qué se puede probar hoy** | La portada temporal en español, en producción (https://mini-wallet-zeta.vercel.app) y con `bun dev`. El dominio se prueba con `bun run test:coverage`. |
-| **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.           |
-| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                    |
-| **En curso**                | Supuestos de alcance justificados en ADR-020 (#59)                                                                                                     |
+|                             |                                                                                                                                                                                                                  |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fase**                    | 3 — Design system ✅ (en revisión en su PR) · siguiente: Fase 4 — Capa de servidor                                                                                                                               |
+| **Qué se puede probar hoy** | La portada en producción (https://mini-wallet-zeta.vercel.app) y, en local con `bun dev`, la vitrina del design system en `/design-system`. El dominio y los componentes se prueban con `bun run test:coverage`. |
+| **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                                                                     |
+| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                                                              |
+| **En curso**                | PR de la Fase 3 (rama `feat/design-system`): tokens, primitivas, feedback, datos, toasts y vitrina                                                                                                               |
 
 ### ¿Por qué en español?
 

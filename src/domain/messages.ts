@@ -2,6 +2,7 @@ import type { IdentifierError } from "./identity/identifier";
 import { formatMXN, type AmountError } from "./money/money";
 import type { TransferFailure, TransferRuleViolation } from "./transfer/errors";
 import { TRANSFER_LIMIT } from "./transfer/rules";
+import type { TransactionStatus } from "./transaction.types";
 
 /**
  * User-facing copy, in Spanish (es-MX, ADR-001), keyed by error code. The domain
@@ -35,4 +36,10 @@ export const transferFailureMessages: Record<TransferFailure, string> = {
   TIMEOUT: "La operación está tardando más de lo normal. Verifica su estado antes de reintentar.",
   UNKNOWN:
     "Algo salió mal de nuestro lado. Si el problema continúa, contáctanos con tu código de soporte.",
+};
+
+export const transactionStatusLabels: Record<TransactionStatus, string> = {
+  completed: "Completada",
+  pending: "Pendiente",
+  failed: "Fallida",
 };

@@ -15,6 +15,179 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — feat(ui): página `/design-system` · Fase 3 · rama `feat/design-system` · #20
+
+**Qué cambió:**
+
+- `src/app/design-system/page.tsx`: vitrina de los tokens (color y tipografía) y de todos los componentes con sus variantes y estados: botones, campos, feedback, datos y notificaciones.
+- **Demos interactivas** (`_components/interactive-demos.tsx`):
+  - el monto recorre el camino real: máscara → `parseAmount` → tope por envío → mensaje en español;
+  - un botón que pasa por su estado de carga;
+  - "Reintentar" con su estado de carga;
+  - toasts.
+- **Solo en desarrollo:** en producción llama a `notFound()`, así que responde 404 con `noindex`, según la guía de Next. Usa `generateMetadata` en lugar de una `metadata` estática: con la estática, el 404 de producción conservaba el título "Design system", y eso se detectó en el HTML generado.
+- **Correcciones encontradas en la revisión visual:**
+  - el círculo del paso futuro del `Stepper` y el `Badge` neutral usaban `bg-bg` sobre la página `bg-bg` y eran casi invisibles;
+  - ahora usan `bg-surface` con borde.
+- Tests de la página:
+  - 404 en producción, verificando el error real de `notFound()`;
+  - `noindex` siempre;
+  - todas las secciones presentes;
+  - la demo de monto aplica el tope;
+  - **axe sobre la vitrina completa** sin violaciones.
+
+**Por qué:** ADR-016 eligió esta página en lugar de Storybook, porque Storybook no cabe en 3 días. Es donde se revisa el design system completo de un vistazo, en claro y oscuro, y donde se ven los estados difíciles de provocar en la app.
+
+**Estado actual:** 317 tests en verde. **Revisión en el navegador:**
+
+| Qué se revisó | Cómo                                                                                                                  | Resultado                                         |
+| ------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Escritorio    | ventana de 1920 px                                                                                                    | columna centrada                                  |
+| Móvil, 375 px | `body` limitado a 375 px; la página aún no usa breakpoints, así que equivale a un viewport de ese ancho               | 0 elementos desbordados                           |
+| Modo oscuro   | variables del bloque oscuro aplicadas sobre `:root`, porque `prefers-color-scheme` no se puede emular desde la página | se ve bien                                        |
+| Teclado       | foco visible en campos y botones; `Tab` salta los avisos                                                              | correcto                                          |
+| Interacción   | monto agrupado (`1,234,567.89`), tercer decimal rechazado, error del tope, ayuda "Son $250.50.", toast de éxito       | correcto                                          |
+| Producción    | —                                                                                                                     | 404 con `noindex` y sin mencionar "Design system" |
+
+- El intento de mostrar la página en iframes de 375 px falló por `X-Frame-Options: DENY`, lo que confirma que ese header de la Fase 1 funciona.
+- **No verificado:** la consola del navegador, porque solo registra desde que se consulta. Los tests no reportan errores de React.
+
+**Cómo verificar:** `bun dev` y abrir http://localhost:3000/design-system.
+
+---
+
+## 2026-12-15 — feat(ui): toasts con sonner · Fase 3 · rama `feat/design-system` · #19 (3/3)
+
+**Qué cambió:**
+
+- `shared/ui/toaster.tsx`: un único `<Toaster />` de sonner 2.0.8, montado en el layout raíz.
+  - **Colores:** las variables de sonner (`--normal-bg`, `--success-text`…) apuntan a los tokens del sistema, así que los toasts siguen el tema, incluido el modo oscuro, sin `!important`.
+  - **Comportamiento:** `theme="system"` (por defecto sonner usa `light` y no sigue al sistema), `richColors` y `position="top-center"`, para que el teclado del celular no los tape.
+  - **Accesibilidad en español:** botón para cerrar con la etiqueta "Cerrar notificación" y región "Notificaciones".
+- ADR-016: **los toasts solo confirman**. Un toast desaparece solo, así que los errores que exigen una decisión (fondos insuficientes, timeout, error de red) se muestran en la página con `Alert` o `ErrorState` y su acción de recuperación.
+- `src/test/setup.ts`: un stub de `window.matchMedia`, que jsdom no implementa y que sonner necesita con `theme="system"`. Siempre responde "no coincide".
+- Antes de configurar se revisó la guía de sonner, y se verificaron en `node_modules/sonner` los nombres de sus variables y de sus props de accesibilidad.
+
+**Por qué:** las confirmaciones breves ("Enviaste $250.00 a Luis") no deben interrumpir el flujo. Un error que requiere actuar no debe desaparecer solo.
+
+**Estado actual:** 312 tests en verde; con esto #19 está completo.
+
+- **Dos problemas de prueba resueltos:**
+  - sonner guarda los toasts en un estado global, así que cada test ahora los descarta;
+  - la lista de toasts se crea de forma asíncrona, así que los tests esperan a que aparezca el primer toast.
+
+**Cómo verificar:** `bun run test -- toaster`.
+
+---
+
+## 2026-12-15 — feat(ui): componentes de datos · Fase 3 · rama `feat/design-system` · #19 (2/3)
+
+**Qué cambió:**
+
+- **`Money`:**
+  - formatea con `formatMXN` del dominio y usa `tabular-nums`, para que las cifras queden alineadas;
+  - las entradas van con `+` en verde;
+  - las salidas van con un **signo menos tipográfico** (`−`, del mismo ancho que `+`) en el color de texto normal: enviar dinero no es un error, así que no se pinta de rojo.
+- **`Avatar`:**
+  - iniciales que funcionan con acentos (`Ángel` → `Á`);
+  - **color determinista**: un hash estable del nombre elige uno de 4 tonos `-subtle` cuyo contraste ya está probado. Se excluye el rojo para que ningún contacto parezca un error;
+  - `role="img"` con el nombre completo como etiqueta accesible.
+- **`Badge`** con 6 tonos, y **`StatusPill`** para el estado de una transacción. Los textos (`Completada`, `Pendiente`, `Fallida`) están en `domain/messages.ts`, junto con el resto.
+- **`Card`** y **`ListItem`**: una fila con elemento a la izquierda, título, descripción y elemento a la derecha. Es solo diseño; para hacerla interactiva se envuelve en un botón o enlace.
+- **`Stepper`:** lista ordenada con `aria-current="step"` en el paso actual. Los pasos completados se anuncian como "(completado)" a los lectores de pantalla.
+
+**Por qué:** son las piezas con las que se arman el inicio (saldo y movimientos), la lista de contactos y el flujo de envío. Que el color siga al significado (entrada en verde, salida neutra, fallo en rojo) evita alarmar a la persona sin motivo.
+
+**Estado actual:** 18 tests nuevos (309 en total), axe sin violaciones. Las únicas ramas sin cubrir son respaldos de `Avatar` que exige `noUncheckedIndexedAccess` y que no se pueden alcanzar.
+
+**Cómo verificar:** `bun run test -- data-display`.
+
+---
+
+## 2026-12-15 — feat(ui): componentes de feedback · Fase 3 · rama `feat/design-system` · #19 (1/3)
+
+**Qué cambió:**
+
+- `Skeleton`: decorativo (`aria-hidden`); su tamaño se da con `className`. La región que lo contiene se marca con `aria-busy`.
+- `EmptyState`: ícono, título, descripción y acción, por ejemplo "Enviar dinero" cuando no hay movimientos.
+- `ErrorState`: `role="alert"` con un título en español por defecto. `onRetry` muestra el botón "Reintentar", que queda en estado de carga mientras `retrying` es verdadero.
+- `Alert` con 4 tonos:
+  - `danger` y `warning` usan `role="alert"`, que interrumpe al lector de pantalla;
+  - `info` y `success` usan `role="status"`, que espera su turno.
+- Íconos de `lucide-react` 1.92 (se verificó que los nombres existan en esa versión), siempre con `aria-hidden`.
+- El test de contraste ahora también cubre **texto normal sobre los fondos `-subtle`** de cada tono, que es el cuerpo de los `Alert`.
+- #19 se divide en tres commits (feedback, datos y toasts) para mantener los pasos pequeños.
+
+**Por qué:** el reto valora manejar los errores y no solo el camino feliz, así que cada pantalla necesita estados de carga, vacío y error consistentes. Elegir el rol ARIA según la urgencia evita que un aviso informativo interrumpa a quien usa un lector de pantalla.
+
+**Estado actual:** 12 tests nuevos y axe sin violaciones; el test de contraste pasó de 76 a 84 comprobaciones.
+
+**Cómo verificar:** `bun run test -- feedback theme`.
+
+---
+
+## 2026-12-15 — feat(ui): primitivas `Button`, `TextField` y `AmountInput` · Fase 3 · rama `feat/design-system` · #18
+
+**Qué cambió:**
+
+- `shared/lib/cn.ts`: `cn()` (`clsx` + `tailwind-merge`) **configurado con la escala tipográfica propia**. Sin esa configuración, `tailwind-merge` interpreta `text-display` como un color y lo borra cuando va junto a `text-text-muted`; se comprobó antes de escribir el código y quedó cubierto por un test.
+- `shared/ui/button.tsx` (`cva`):
+  - variantes `primary`, `secondary`, `ghost` y `danger`, y tamaños `sm` (36 px), `md` (44 px) y `lg` (48 px);
+  - `fullWidth`, y `type="button"` por defecto, para no enviar formularios por accidente;
+  - `loading` lo deshabilita, muestra un spinner y pone `aria-busy`, lo que evita el doble envío;
+  - una variante desconocida no compila.
+- `shared/ui/text-field.tsx`:
+  - etiqueta asociada, `hint` y `error` conectados con `aria-describedby` (primero el error) y `aria-invalid`;
+  - adorno inicial decorativo (`aria-hidden`);
+  - foco visible en el contenedor.
+- `shared/ui/amount-input.tsx` y `amount-mask.ts`:
+  - prefijo `$` e `inputMode="decimal"`, que abre el teclado numérico en el celular;
+  - agrupa los miles mientras se escribe y **conserva la posición del cursor**;
+  - acepta montos pegados como `$1,500.75`;
+  - **rechaza** una edición en vez de corregirla si corregir cambiaría el monto: pegar `1.234,56` no se convierte en `$1.23`. El criterio quedó agregado a ADR-020, S3.
+- `shared/ui/spinner.tsx`: decorativo dentro de botones; con `label` funciona solo como `role="status"`.
+- Tests de accesibilidad con **axe** (`jest-axe`) mediante el helper `src/test/axe.ts`.
+- `src/test/setup.ts` ahora **limpia el DOM después de cada test**. Testing Library solo lo hace sola cuando Jest inyecta globales, y este proyecto los importa explícitamente (`injectGlobals: false`). El problema apareció al renderizar varios componentes en un mismo archivo.
+
+**Por qué:** son las piezas que usan todas las pantallas: login (campo y botón), nueva transferencia (monto y botón con `loading`) y confirmación. La accesibilidad se prueba desde el primer componente y no al final. El monto es el campo más delicado de una wallet: la máscara nunca cambia en silencio lo que la persona quiso escribir.
+
+**Estado actual:** 271 tests en verde. Cobertura de `shared/ui`: 100 % de líneas; solo falta la rama de respaldo para cuando el navegador no informa la posición del cursor. Axe no reporta violaciones en ningún componente.
+
+- Al principio falló el test de `cn`. La causa no era `tailwind-merge`: `prettier-plugin-tailwindcss` reordena las clases dentro de `cn()`, también en los tests, así que la aserción ahora compara conjuntos de clases.
+
+**Cómo verificar:** `bun run test -- shared`.
+
+---
+
+## 2026-12-15 — feat(ui): tokens de diseño y tema · Fase 3 · rama `feat/design-system` · #17
+
+**Qué cambió:**
+
+- `src/app/globals.css`: tokens semánticos (ADR-016).
+  - **Colores por función** (`bg`, `surface`, `surface-raised`, `border`, `border-strong`, `text`, `text-muted`, `brand*`, `focus`, `success`, `danger`, `warning`, `info` y sus variantes `-subtle`), con modo oscuro por `prefers-color-scheme` que solo cambia las variables.
+  - **Marca: índigo propio**, que no imita a Spin ni a OXXO.
+  - **Escala tipográfica de 4 roles** (`display`, `title`, `body`, `caption`), espaciado base de 4 px, 3 radios, 3 sombras que siguen el tema, curvas de animación, duraciones (`duration-fast`) y capas con nombre (`z-toast`).
+  - `prefers-reduced-motion` desactiva las animaciones, y hay un foco visible global.
+  - La utilidad `app-container` da una columna de ancho de app (28 rem), centrada.
+- **Se eliminó la paleta por tonos de Tailwind** y su escala de texto, radios y sombras (`--color-*: initial`): solo existen los tokens del sistema.
+- `src/app/theme.test.ts`: lee `globals.css` y verifica el **contraste WCAG 2.2 AA en claro y oscuro**: 4.5:1 para texto y 3:1 para bordes de controles y foco. También verifica que el `theme-color` del navegador coincida con `--bg`.
+- `layout.tsx`: `viewport` con `colorScheme: "light dark"` y `themeColor` por esquema de color, siguiendo la guía de `generateViewport` incluida en Next.
+- La portada usa tokens semánticos en lugar de `text-neutral-*`.
+- **Integrado antes de esta rama:** el PR #57 de Dependabot (TypeScript 5.9 → 6.0.3). Está dentro del rango de peers de `typescript-eslint` y `eslint-config-next` (`<6.1.0`); se actualizó contra el `main` con el dominio antes de integrarlo y la CI pasó completa (ADR-017).
+
+**Por qué:** con un design system basado en tokens, un cambio de marca o de tema se hace en un solo archivo. Eliminar la paleta por defecto evita que alguien se salte el sistema sin darse cuenta. El contraste depende de los datos (los colores), y por eso se prueba con datos: un cambio de color que lo rompa no llega a `main`.
+
+**Estado actual:** 209 tests en verde.
+
+- **Contraste más bajo:** 3.34:1 para el borde de controles en oscuro, donde el mínimo es 3. El texto secundario queda en 5.68:1 en claro.
+- **Mutación:** al aclarar `text-muted`, fallaron 3 tests; el archivo se restauró.
+- **Build de producción:** las meta etiquetas `theme-color` y `color-scheme` están presentes, `--color-red-500` y `text-neutral` no aparecen en el CSS (12.5 KB), y un build de prueba confirmó que se generan `z-toast` y `duration-fast`.
+- **Corrección:** al documentar se afirmó primero que Tailwind v4 no tiene namespaces de `z-index` ni de duración. El código fuente lo desmintió, y se cambió a esos namespaces.
+
+**Cómo verificar:** `bun run test -- theme` · `bun dev` y cambiar el tema del sistema operativo.
+
+---
+
 ## 2026-12-15 — docs: supuestos de alcance justificados (ADR-020) · Fase 2 · rama `docs/scope-assumptions` · #59
 
 **Qué cambió:**
