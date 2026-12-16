@@ -15,6 +15,24 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — test: Jest con `next/jest` y Testing Library (ADR-019) · Fase 1 · rama `chore/tooling` · #8
+
+**Qué cambió:**
+
+- **Jest 30 con `next/jest`** (SWC), `jest-environment-jsdom`, Testing Library (`react`, `dom`, `user-event`) y `jest-dom`.
+- **Configuración y setup:** `jest.config.ts` con alias `@/` → `src/`, imports explícitos desde `@jest/globals`, mocks limpios entre tests y cobertura con `v8`. `src/test/setup.ts` registra los matchers de jest-dom.
+- **Test de humo** (`src/test/smoke.test.tsx`): renderiza un componente, hace clic con `user-event` y verifica el DOM. Prueba toda la cadena de herramientas.
+- **Scripts:** `test`, `test:watch` y `test:coverage`; `test` se suma a `bun run check`. El README tiene los scripts nuevos.
+- **ADR-019:** documenta por qué Jest y no Vitest.
+
+**Por qué:** el plan decía Vitest 5, pero en esta máquina no arranca. Smart App Control de Windows 11 está activado y bloquea el binario nativo de `rolldown` (lo usa Vite). Se probó el binario WebAssembly oficial como alternativa, pero bun no lo instala en esta plataforma, así que el intento se revirtió. Entre las opciones (Vitest solo en CI, WSL, desactivar Smart App Control o Jest), se eligió **Jest con `next/jest`**: usa el mismo compilador SWC que `next build`, que Windows sí permite, y es la integración oficial de Next. Los tests corren en local para trabajar con TDD, y también en CI.
+
+**Estado actual:** `bun run check` pasa completo: lint, typecheck, formato, tests y build. Se comprobó que un test con una expectativa incorrecta falla. Todavía no hay tests de negocio; empiezan con el dominio en la Fase 2. `@types/node` sube a `^24` para coincidir con el runtime (Node 24.17).
+
+**Cómo verificar:** `bun run test` · `bun run check`.
+
+---
+
 ## 2026-12-15 — chore: ESLint estricto, Prettier y scripts · Fase 1 · rama `chore/tooling` · #7
 
 **Qué cambió:**

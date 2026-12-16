@@ -8,13 +8,13 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 ## Estado actual
 
-|                             |                                                                                                                                                   |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Fase**                    | 1 — Fundaciones y tooling (en curso): `.gitattributes` ✅ · deploy ✅ · tablero ✅ · `src/` + TypeScript estricto ✅ · ESLint/Prettier/scripts ✅ |
-| **Qué se puede probar hoy** | La URL de producción ya responde, pero todavía muestra la plantilla base de Next.js.                                                              |
-| **Por qué está así**        | Se priorizó definir arquitectura, reglas de negocio y estrategia de testing antes de escribir código.                                             |
-| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                               |
-| **En curso**                | Rama `chore/tooling` · siguiente: Vitest con Testing Library (#8)                                                                                 |
+|                             |                                                                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fase**                    | 1 — Fundaciones y tooling (en curso): `.gitattributes` ✅ · deploy ✅ · tablero ✅ · `src/` + TS estricto ✅ · ESLint/Prettier ✅ · Jest ✅ |
+| **Qué se puede probar hoy** | La URL de producción ya responde, pero todavía muestra la plantilla base de Next.js.                                                        |
+| **Por qué está así**        | Se priorizó definir arquitectura, reglas de negocio y estrategia de testing antes de escribir código.                                       |
+| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                         |
+| **En curso**                | Rama `chore/tooling` · siguiente: limpiar plantilla, `next.config` y validación de env (#9)                                                 |
 
 ### ¿Por qué en español?
 
@@ -41,15 +41,17 @@ Abrir http://localhost:3000.
 
 ## Scripts
 
-| Script                            | Qué hace                                                         |
-| --------------------------------- | ---------------------------------------------------------------- |
-| `bun dev`                         | Servidor de desarrollo                                           |
-| `bun run build` / `bun start`     | Build de producción y servidor                                   |
-| `bun run lint`                    | ESLint estricto, sin warnings permitidos                         |
-| `bun run lint:fix`                | Corrige lo que ESLint puede arreglar solo                        |
-| `bun run typecheck`               | Verificación de tipos (`tsc --noEmit`)                           |
-| `bun run format` / `format:check` | Formatea con Prettier / verifica el formato                      |
-| `bun run check`                   | Gate completo antes de un PR: lint → typecheck → formato → build |
+| Script                            | Qué hace                                                                 |
+| --------------------------------- | ------------------------------------------------------------------------ |
+| `bun dev`                         | Servidor de desarrollo                                                   |
+| `bun run build` / `bun start`     | Build de producción y servidor                                           |
+| `bun run lint`                    | ESLint estricto, sin warnings permitidos                                 |
+| `bun run lint:fix`                | Corrige lo que ESLint puede arreglar solo                                |
+| `bun run typecheck`               | Verificación de tipos (`tsc --noEmit`)                                   |
+| `bun run format` / `format:check` | Formatea con Prettier / verifica el formato                              |
+| `bun run test` / `test:watch`     | Tests unitarios y de componentes (Jest + Testing Library)                |
+| `bun run test:coverage`           | Tests con reporte de cobertura                                           |
+| `bun run check`                   | Gate completo antes de un PR: lint → typecheck → formato → tests → build |
 
 ## Documentación
 

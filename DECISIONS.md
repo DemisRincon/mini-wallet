@@ -22,6 +22,7 @@ Registro de decisiones en formato ADR (_Architecture Decision Record_): contexto
 | [016](#adr-016--design-system-basado-en-tokens-y-variantes)                                 | Design system basado en tokens y variantes                                  | Aceptada |
 | [017](#adr-017--cicd-github-actions--vercel-con-previews-por-pr)                            | CI/CD: GitHub Actions + Vercel con previews por PR                          | Aceptada |
 | [018](#adr-018--gestión-del-trabajo-con-github-projects-issues-y-milestones)                | Gestión del trabajo con GitHub Projects, issues y milestones                | Aceptada |
+| [019](#adr-019--tests-unitarios-con-jest-y-nextjest-en-lugar-de-vitest)                     | Tests unitarios con Jest y `next/jest` (en lugar de Vitest)                 | Aceptada |
 
 ---
 
@@ -610,3 +611,39 @@ El plan (`docs/PLAN.md`) describe qué se va a construir y por qué, pero un arc
 - Cada requisito del enunciado (`priority: must`) se puede rastrear hasta su PR y sus commits.
 - Costo: mantener los issues al día, que se reduce porque los PR los cierran automáticamente.
 - Los primeros issues (Fase 0) se crearon después del trabajo para conservar la historia completa y están cerrados con referencia a los commits y al PR #1.
+
+---
+
+## ADR-019 — Tests unitarios con Jest y `next/jest` (en lugar de Vitest)
+
+**Fecha:** 2026-12-15
+
+### Contexto
+
+El plan original usaba **Vitest 5**: rápido, con buena experiencia de desarrollo y documentado por Next.js. Al configurarlo, Vitest no arrancó en la máquina de desarrollo: Windows 11 tiene **Smart App Control** activado, y esa política bloquea el binario nativo sin firma reconocida de `rolldown` (el bundler que usa Vite), con el error _"An Application Control policy has blocked this file"_. Se intentó el binario WebAssembly oficial de rolldown como alternativa, pero el gestor de paquetes no lo instala en esta plataforma. En cambio, el compilador **SWC de Next.js sí está permitido**: `next build` funciona.
+
+Para trabajar con TDD, los tests tienen que correr en local, no solo en CI.
+
+### Decisión
+
+- **Jest 30 con `next/jest`** como runner de tests unitarios y de componentes. Compila con **SWC, el mismo compilador que `next build`**, y además carga `next.config.ts` y `.env`, simula estilos, imágenes y `next/font`, e ignora `.next/`.
+- Entorno `jsdom`, **Testing Library** (`react`, `dom`, `user-event`) y **jest-dom** para los matchers del DOM.
+- **Imports explícitos** desde `@jest/globals` (`injectGlobals: false`), sin variables globales inyectadas: los tests son TypeScript explícito, igual que el resto del código.
+- `clearMocks` y `restoreMocks` activados para que ningún test herede estado de otro.
+- Cobertura con el proveedor `v8`. Los umbrales se agregan al escribir el dominio (Fase 2: 100 % en `domain/`).
+- `test` forma parte de `bun run check`.
+
+### Alternativas consideradas
+
+- **Vitest solo en CI**: se conserva la herramienta preferida, pero no se pueden correr tests en local, lo que hace imposible el TDD.
+- **Instalar WSL y desarrollar ahí**: funciona, pero cambia todo el entorno de trabajo a mitad del reto.
+- **Desactivar Smart App Control**: en Windows 11 no se puede volver a activar sin reinstalar el sistema, y reduce la protección del equipo. No es aceptable por una herramienta de tests.
+- **Runner de tests de bun (`bun test`)**: integrado y rápido, pero su compatibilidad con jsdom y Testing Library es menos madura, y Next.js no lo documenta.
+
+### Consecuencias
+
+- Los tests corren igual en Windows (con Smart App Control) y en Linux (CI).
+- `next/jest` es la integración oficial de Next.js: menos configuración propia que mantener.
+- Jest es algo más lento que Vitest; con el tamaño de este proyecto la diferencia no es relevante.
+- La API es prácticamente igual (`describe`, `it`, `expect`, mocks), así que volver a Vitest en otro entorno sería un cambio mecánico.
+- Para el futuro: **MSW** en Jest con jsdom puede necesitar polyfills de `fetch`/`Response`; se resuelve al introducirlo en la Fase 8.

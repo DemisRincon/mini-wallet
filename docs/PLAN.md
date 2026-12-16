@@ -16,7 +16,7 @@
 | `partialPrefetching: true` | Activado                           | Un App Shell por ruta; rutas con sesión se cachean por sesión en cliente.                                                                           |
 | React                      | 19.3                               | `useActionState`, `useFormStatus`, `use()`, Context como provider (`<Ctx value>`).                                                                  |
 | Tailwind                   | v4 (CSS-first, `@theme`)           | Design tokens se definen en CSS, no en `tailwind.config`.                                                                                           |
-| Gestor de paquetes         | **bun** (`bun.lock`)               | Usar `bun add`, `bun run`. Node 24.17 → compatible con Vitest 5 / jsdom.                                                                            |
+| Gestor de paquetes         | **bun** (`bun.lock`)               | Usar `bun add`, `bun run`. Node 24.17. Tests unitarios con Jest + `next/jest` (ADR-019).                                                            |
 | TS                         | `strict`                           | Endurecer más (ver Fase 1).                                                                                                                         |
 | Código                     | Plantilla vacía de create-next-app | Todo por construir. Rama actual `master`.                                                                                                           |
 
@@ -37,7 +37,7 @@
 | **Reglas de negocio en el lugar correcto**                              | `domain/transfer/rules.ts` pura → usada en **cliente (UX)** y **servidor (autoridad)**. El servidor re-valida saldo al confirmar (condición de carrera).                                                                                                                       | 2, 4       |
 | **Manejo de errores, no solo happy path**                               | 5 escenarios aleatorios + forzables; reintento con **idempotency key**; timeout que **verifica estado** antes de reintentar.                                                                                                                                                   | 4, 8       |
 | **Escalabilidad (millones de usuarios)**                                | Servidor stateless, idempotencia, paginación por cursor, nada de caché para saldo, separación por features, request-id para trazabilidad.                                                                                                                                      | 4, 10      |
-| **Testing unitario**                                                    | Vitest + Testing Library + MSW: reglas, dinero, schemas, hooks, componentes críticos.                                                                                                                                                                                          | 2–8        |
+| **Testing unitario**                                                    | Jest (`next/jest`) + Testing Library + MSW: reglas, dinero, schemas, hooks, componentes críticos.                                                                                                                                                                              | 2–8        |
 | **E2E**                                                                 | Playwright (justificado): desktop + mobile (WebKit), escenarios forzados deterministas, axe a11y.                                                                                                                                                                              | 9          |
 | **Pragmatismo**                                                         | Nada de Redux; Zustand solo para el borrador de transferencia; sin caché donde no aporta.                                                                                                                                                                                      | todas      |
 | **Docs**                                                                | README, DECISIONS.md (ADRs), AI_USAGE.md, tiempo invertido.                                                                                                                                                                                                                    | 11         |
@@ -171,8 +171,9 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [x] Prettier + `prettier-plugin-tailwindcss`
 - [ ] `next.config.ts`: `typedRoutes: true`, `poweredByHeader: false`, headers de seguridad básicos
 - [x] Scripts: `lint`, `lint:fix`, `typecheck`, `format`, `format:check`, `check` (gate completo)
-- [ ] Scripts de tests: `test`, `test:watch`, `test:coverage` (#8) y `test:e2e` (Fase 9); sumar `test` al `check`
-- [ ] Vitest 5 + jsdom + Testing Library + user-event + `vite-tsconfig-paths`; `src/test/setup.ts`
+- [x] Scripts de tests: `test`, `test:watch`, `test:coverage`; `test` incluido en `check`
+- [ ] Script `test:e2e` (Fase 9)
+- [x] Jest 30 + `next/jest` (SWC) + jsdom + Testing Library + user-event + jest-dom; `src/test/setup.ts` ([ADR-019](../DECISIONS.md)). Vitest se descartó: Smart App Control de Windows bloquea su binario nativo
 - [ ] `shared/lib/env.ts` con validación Zod de variables de entorno; `.env.example`
 - [ ] Limpiar plantilla (SVGs, metadata, `lang="es-MX"`)
 - [ ] **CI** (GitHub Actions, [ADR-017](../DECISIONS.md)): en cada PR y push a `main` → instalar con lockfile congelado → lint → typecheck → tests unitarios con cobertura → build. Caché de dependencias y cancelación de ejecuciones obsoletas
@@ -190,7 +191,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 
 1. `chore: move app to src and harden tsconfig`
 2. `chore: configure eslint, prettier and project scripts`
-3. `test: set up vitest with testing-library`
+3. `test: set up jest with testing-library`
 4. `ci: add github actions pipeline`
 5. `ci: add pull request template and dependabot`
 6. `docs: document preview and production deployments`
@@ -242,7 +243,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [ ] `Toast` (sonner) e íconos (`lucide-react`)
 - [ ] Ruta `/design-system` (solo dev) que muestra todas las piezas y estados
 
-**Tests:** Button (loading deshabilita, variantes), TextField (error accesible), AmountInput (máscara, pegar texto), axe sin violaciones (`vitest-axe`).
+**Tests:** Button (loading deshabilita, variantes), TextField (error accesible), AmountInput (máscara, pegar texto), axe sin violaciones (`jest-axe`).
 **Verificación:** revisión visual en 375px y 1280px, claro/oscuro, navegación con teclado.
 **Commits:**
 
