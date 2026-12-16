@@ -1097,3 +1097,83 @@ Se usa el **App Router**.
 
 - `checkTransferForm` devuelve el código de cada problema, no solo el texto, para que la UI pueda decidir el momento.
 - Los tests cubren los tres momentos y el foco al primer error.
+
+---
+
+## ADR-027 — Envío de la transferencia: máquina de estados con `useReducer`, y pruebas sin MSW
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** la Fase 8 envía la transferencia y debe mostrar los cinco resultados del reto (éxito, red con reintento, fondos insuficientes, timeout, desconocido). El PLAN pedía probar el hook con MSW.
+
+### Decisión
+
+1. **El estado del envío es una máquina de estados pura** (`submissionReducer` en `features/transfers/submission.ts`):
+   - estados: `idle`, `submitting` (con `slow` a los 3 s), `verifying`, `succeeded` y `failed`;
+   - una transición que no tiene sentido se ignora en vez de lanzar un error. Por ejemplo, un segundo clic mientras se envía, o un aviso de "tarda más" que llega después de la respuesta.
+2. **El fallo se clasifica por lo que la persona puede hacer después**, no por el código HTTP:
+
+   | Clase                | Qué puede hacer la persona |
+   | -------------------- | -------------------------- |
+   | `network`            | Reintentar                 |
+   | `timeout`            | Verificar el estado        |
+   | `not_completed`      | Reintentar                 |
+   | `insufficient_funds` | Editar el monto            |
+   | `rejected`           | Editar los datos           |
+   | `session_expired`    | Volver a entrar            |
+   | `unknown`            | Ver un código de soporte   |
+
+   `classifySubmissionFailure` es un `switch` exhaustivo sobre todos los códigos del servidor (ADR-013): un código nuevo rompe la compilación hasta que se le asigne una clase.
+
+3. **Reintentar siempre usa la misma clave de idempotencia** (ADR-012), la del borrador. Esa clave solo cambia si cambian el monto o el destinatario.
+4. **Después de un timeout no se ofrece reenviar.** Primero se pregunta `GET /api/transfers/:key`:
+   - si el servidor responde 200, el dinero sí se movió y se muestra el éxito;
+   - si responde 404, no se movió y ya se puede reintentar.
+5. **El hook se prueba contra la frontera del módulo `features/transfers/api.ts`, no con MSW.** El cliente HTTP ya tiene sus propias pruebas contra `fetch` (`client.test.ts`, `api.test.ts`).
+
+### Por qué
+
+- **Doble envío:** en una app de dinero, cobrar dos veces es el peor error posible. Lo detienen tres capas:
+  - el reducer ignora un segundo `submit`;
+  - un `ref` cubre el caso de dos clics en el mismo tick, cuando los dos todavía leen el estado anterior;
+  - la clave de idempotencia lo detiene en el servidor aunque las dos primeras capas fallen.
+- **Un timeout no significa que falló.** En el escenario `timeout` del mock, el dinero sí se mueve y la respuesta solo llega tarde. Reintentar a ciegas sería seguro gracias a la clave, pero confunde a la persona. Verificar primero le dice la verdad.
+- **Un reducer puro se prueba sin React:** cada transición está cubierta en `submission.test.ts`. El hook solo agrega el temporizador, el `ref` y las llamadas a la API.
+- **MSW en este entorno:** Jest corre en jsdom (ADR de la Fase 1, por Smart App Control), y ahí MSW 2 necesita polyfills de `fetch`, `TextEncoder`, streams y `BroadcastChannel`. Sería una capa de configuración frágil para probar algo que `client.test.ts` ya prueba. Las pruebas de punta a punta con red real se hacen en la Fase 9, con Playwright contra el servidor de verdad.
+
+### Consecuencias
+
+- La pantalla de resultado (Fase 8, commit siguiente) hace un `switch` exhaustivo sobre la clase del fallo: si se agrega una clase nueva, la compilación falla hasta que tenga su pantalla.
+- `RATE_LIMITED` y `SERVICE_UNAVAILABLE` se tratan como `network`: son temporales y reintentar con la misma clave es seguro.
+- **Sin conexión, "Enviar" sigue activo (ADR-026).** El PLAN pedía deshabilitarlo, pero eso no explica nada. En su lugar aparece el aviso "Estás sin conexión"; si la persona envía de todos modos, `fetch` falla al instante y la pantalla es la de red, con "Reintentar". Además, `navigator.onLine` puede decir "en línea" en una red que no llega a ningún lado, así que no sirve como única defensa.
+- **Sesión vencida durante el envío:** la pantalla dice "No se hizo ningún envío" y ofrece "Entrar de nuevo", en lugar de redirigir sola como el formulario de contacto. Con dinero de por medio, la persona necesita saber que el cobro no ocurrió antes de que la página cambie.
+- **Al terminar con éxito:** se olvida el borrador (con una clave nueva) y el comprobante **reemplaza** al resumen en el historial. "Atrás" lleva a un paso 1 vacío; nunca a un segundo "Enviar" con la misma transferencia.
+
+---
+
+## ADR-028 — Páginas que Next conserva en `<Activity>`: qué se reinicia y qué se vuelve a pedir
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** con `cacheComponents` (ADR-015), Next 16 no desmonta la página que se deja: la oculta con `<Activity>` de React y, al volver, la muestra tal como estaba, con su estado local y con los datos del servidor de esa visita (guía _Preserving UI state_). Al verificar la Fase 8 en el navegador aparecieron tres fallas:
+
+1. **Saldo viejo:** después de un envío, "Atrás" mostraba el paso 1 y el Home con el saldo anterior.
+2. **Errores viejos:** el paso 1 volvía con los errores del intento anterior ("Ingresa el monto…") en un formulario vacío.
+3. **Envío bloqueado:** la segunda transferencia abría el resumen en "Envío realizado. Abriendo tu comprobante…", o regresaba al paso 1. El resumen actuaba sobre su copia vieja del borrador antes de volver a leerlo.
+
+### Decisión
+
+| Qué                                            | Cómo                                                                                                                                                                             | Dónde                                                          |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| **Datos del servidor con dinero**              | Se vuelven a pedir cada vez que la página reaparece: `router.refresh()` en un efecto que salta la primera visita. Los efectos se vuelven a ejecutar al pasar de oculto a visible | `RefreshOnReturn` en `/home`, `/transfer` y `/transfer/review` |
+| **Errores mostrados**                          | Se olvidan al ocultar la página, con la limpieza de un `useLayoutEffect` (el patrón de la guía)                                                                                  | `TransferForm`                                                 |
+| **El borrador**                                | Al ocultarse, el provider vuelve a "no hidratado": al volver, el paso espera el borrador actual en lugar de actuar sobre su copia                                                | `TransferDraftProvider`                                        |
+| **Cada visita al resumen es un intento nuevo** | Al ocultarse, se olvida `sent` y la confirmación se monta de nuevo con la `key` `clave:visita`                                                                                   | `TransferReview`                                               |
+| **Lo que sí se conserva**                      | Lo escrito en el borrador, por diseño (ADR-025)                                                                                                                                  | —                                                              |
+
+### Por qué
+
+- En una app de dinero, un saldo viejo en pantalla no es un detalle visual: la persona decide con él. El servidor sigue siendo la autoridad (ADR-003), pero la pantalla no debe contradecirlo.
+- **Por qué no `bfcacheId` como `key` de todo:** la guía lo presenta como herramienta de migración y recomienda reinicios puntuales. Además, reiniciaría también lo que sí conviene conservar.
+- **Por qué no un efecto con `[]`:** los efectos de los hijos corren antes que los del padre. Al reaparecer, el resumen redirigía antes de que el provider volviera a leer el borrador. Marcar "no hidratado" al ocultarse cierra esa carrera.
+
+### Consecuencias
+
+- Cuatro pruebas montan los componentes dentro de `<Activity>` y lo ocultan y lo muestran (`refresh-on-return`, `transfer-form`, `transfer-review`). Las del formulario y el resumen fallan si se quita la corrección.
+- **Pendiente para G7 (#67):** al cerrar sesión, el HTML de la sesión anterior queda oculto en el documento. Se corrige con un logout que recarga el documento completo, en la Fase 8.5.

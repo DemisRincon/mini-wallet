@@ -15,6 +15,121 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — fix(transfer): datos frescos y estado limpio al volver a una página · Fase 8 · rama `feat/transfer-submit` · ADR-028
+
+**Qué encontró la verificación en Chrome (localhost):** con Cache Components, Next 16 conserva las páginas que se dejan dentro de `<Activity>`. Por eso:
+
+- después de un envío, "Atrás" mostraba el paso 1 con los errores del intento anterior y el saldo viejo ($12,480.50 en lugar de $12,230.50);
+- la segunda transferencia abría el resumen en "Envío realizado…" o regresaba al paso 1.
+
+**Qué cambió:**
+
+- `RefreshOnReturn` (`shared/ui`) pide datos frescos al servidor cuando `/home`, `/transfer` o `/transfer/review` reaparecen; en la primera visita no hace nada.
+- `TransferForm` olvida los errores al ocultarse.
+- `TransferDraftProvider` vuelve a "no hidratado" al ocultarse. Así el resumen espera el borrador actual antes de decidir si redirige: los efectos de los hijos corren antes que los del padre.
+- `TransferReview` olvida `sent` y monta la confirmación de nuevo en cada visita (`key` = `clave:visita`).
+- **ADR-028** explica cada reinicio y por qué no se usó `bfcacheId`.
+- **Hallazgo para #67 (G7):** al cerrar sesión, el HTML de la sesión anterior queda oculto en el documento. Se corrige con un logout que recarga el documento, en la Fase 8.5. Quedó registrado en el issue.
+
+**Verificado en Chrome (localhost, escenario forzado con el header `x-mock-scenario`):**
+
+| Escenario            | Resultado                                                                        |
+| -------------------- | -------------------------------------------------------------------------------- |
+| Red                  | Alerta, el foco va a la alerta y "Reintentar" funciona                           |
+| Timeout              | "Verificar estado" encuentra el envío y abre el comprobante                      |
+| Comprobante          | "Atrás" lleva a un paso 1 limpio; el Home muestra el saldo nuevo y el movimiento |
+| Segundo envío        | Funciona                                                                         |
+| Fondos insuficientes | Saldo actual y "Editar monto", que conserva los datos                            |
+| Desconocido          | Código de soporte                                                                |
+| Consola              | Sin errores                                                                      |
+
+**Cómo verificar:** `bun run test -- refresh-on-return transfer-form transfer-review`. Las pruebas montan los componentes dentro de `<Activity>`; las del formulario y el resumen fallan sin la corrección.
+
+---
+
+## 2026-12-16 — feat(transfer): "Enviar" y la pantalla de cada escenario · Fase 8 · rama `feat/transfer-submit` · #38
+
+**Qué:**
+
+- **"Enviar $X" en el resumen** (`TransferConfirmation`):
+  - mientras envía, muestra un spinner y no acepta un segundo clic;
+  - a los 3 s dice "Está tardando más de lo normal. No cierres esta pantalla.";
+  - si falla, la pantalla del fallo reemplaza los botones y el foco va ahí.
+- **`TransferResult`**, con un `switch` exhaustivo, cubre los cinco escenarios del reto y dos casos más:
+
+  | Escenario            | Qué dice                                                      | Acción                                                                            |
+  | -------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+  | Error de red         | "nunca te cobraremos dos veces"                               | Reintentar, con la misma clave                                                    |
+  | Timeout              | "Es posible que el envío sí se haya hecho"                    | Verificar estado: si se hizo, éxito; si no, "El envío no se realizó" y Reintentar |
+  | Fondos insuficientes | Saldo actual                                                  | Editar monto                                                                      |
+  | Desconocido          | Código de soporte (los primeros 8 caracteres del `requestId`) | Volver al inicio                                                                  |
+  | Reglas del servidor  | Sus mensajes                                                  | Editar datos                                                                      |
+  | Sesión vencida       | "No se hizo ningún envío"                                     | Entrar de nuevo                                                                   |
+
+- **Éxito:** se olvida el borrador y el comprobante reemplaza al resumen en el historial. "Atrás" lleva a un paso 1 vacío, nunca a un segundo "Enviar".
+- **`OfflineNotice` + `useOnlineStatus`:** avisa sin deshabilitar "Enviar" (ADR-026). Un envío sin red cae en el escenario de red.
+- **ADR-027** suma estas decisiones en "Consecuencias".
+
+**Por qué:** cada fallo se describe por lo que la persona puede hacer, no por el código HTTP. En particular, un timeout no se reintenta a ciegas: el dinero pudo haberse movido.
+
+**Estado actual:** el flujo completo funciona: login → Home → monto y destinatario → resumen → enviar → comprobante. Los cinco escenarios del reto tienen pantalla. Falta verificarlo en el navegador y abrir el PR.
+
+**Cómo verificar:** `bun run dev` con `MOCK_SCENARIOS_OVERRIDE=true` y el header `x-mock-scenario`, o enviando varias veces: el sorteo es 60 % éxito y 10 % para cada fallo.
+
+---
+
+## 2026-12-16 — feat(transfer): comprobante renderizado en el servidor · Fase 8 · rama `feat/transfer-submit` · #39
+
+**Qué:**
+
+- **`/transfer/receipt/[transferId]`** (paso 3):
+  - el encabezado y el `Stepper` son parte del shell estático;
+  - los `params` se esperan dentro del `Suspense`, como recomienda la guía de Cache Components.
+- **`getTransferReceipt` (server/queries):**
+  - busca el comprobante solo entre las transferencias propias, con el nuevo `findByTransactionId` del repositorio y `transfers.receipt` del servicio;
+  - un folio mal formado, desconocido o de otra persona da el mismo `null`, que termina en `notFound()`. Así la página no sirve para averiguar qué folios existen.
+- **`TransferReceipt`:**
+  - muestra el monto, el destinatario con el identificador enmascarado, la fecha y la hora de la Ciudad de México (`formatDateTime`, S16), el folio, el estado y el saldo después del envío;
+  - tiene "Compartir comprobante" y "Volver al inicio".
+- **`ShareReceiptButton`:**
+  - usa la hoja de compartir del sistema (Web Share API);
+  - si no existe o la niega, copia el texto con un toast;
+  - si la persona cierra la hoja, no muestra ningún error.
+- **`receiptShareText`:** el texto compartido lleva el identificador enmascarado y **no** lleva el saldo, que es información privada de quien envía. Con esto G6 queda completo.
+
+**Por qué:** el comprobante se renderiza desde el registro guardado en el servidor. Recargarlo o abrirlo más tarde muestra siempre lo mismo, y no depende de lo que el navegador recuerde.
+
+**Estado actual:** el comprobante funciona para cualquier transferencia propia. Falta el botón "Enviar", que lleva aquí al terminar con éxito (siguiente commit). El orden cambió respecto al PLAN: el comprobante va antes de la pantalla de resultado para que la navegación tipada (`typedRoutes`) ya tenga su ruta.
+
+**Cómo verificar:** `bun run test -- receipt dates services`.
+
+---
+
+## 2026-12-16 — feat(transfer): hook de envío con reintento e idempotencia · Fase 8 · rama `feat/transfer-submit` · #37
+
+**Qué:**
+
+- **`features/transfers/api.ts`:**
+  - `sendTransfer` manda el monto y el contacto en el cuerpo y la clave del borrador en `Idempotency-Key`;
+  - `getTransferStatus` pregunta cómo terminó un envío por su clave.
+- **`submission.ts` (ADR-027):**
+  - `submissionReducer`, una máquina de estados pura: `idle`, `submitting` (con `slow` a los 3 s), `verifying`, `succeeded` y `failed`;
+  - `classifySubmissionFailure` traduce cada código del servidor a lo que la persona puede hacer: reintentar, verificar, editar el monto, editar los datos, volver a entrar o dar un código de soporte. El `switch` es exhaustivo.
+- **`useTransferSubmission`:**
+  - envía una sola vez aunque haya dos clics en el mismo tick;
+  - reintenta con la misma clave;
+  - después de un timeout no deja reenviar hasta verificar el estado: si el servidor responde 200 muestra el éxito, si responde 404 permite reintentar.
+- **ADR-027:** por qué el envío es un reducer y por qué el hook se prueba contra la frontera del módulo y no con MSW.
+- **#36 cerrado:** el cliente HTTP se adelantó a la Fase 7.
+
+**Por qué:** cobrar dos veces es el peor error de una app de dinero. Lo frenan tres capas: el reducer, un `ref` y la clave en el servidor. Además, un timeout no significa que el envío falló: en el mock, el dinero sí se mueve.
+
+**Estado actual:** la lógica del envío está lista y probada, pero todavía no tiene pantalla. El botón "Enviar" y el resultado de cada escenario son el siguiente commit.
+
+**Cómo verificar:** `bun run test -- submission use-transfer-submission transfers/api`.
+
+---
+
 ## 2026-12-16 — feat(transfer): "Continuar" y resumen antes de confirmar · rama `feat/transfer-form` · #35
 
 **Qué:**

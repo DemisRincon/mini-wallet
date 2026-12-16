@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals";
-import { APP_TIME_ZONE, calendarDay, dayLabel, formatTime } from "./dates";
+import { APP_TIME_ZONE, calendarDay, dayLabel, formatDateTime, formatTime } from "./dates";
 
 // 2026-12-16 10:00 in Mexico City (UTC-6, no daylight saving since 2022).
 const NOW = new Date("2026-12-16T16:00:00.000Z");
@@ -36,5 +36,13 @@ describe("dates in Mexico City time", () => {
   it("formats the time in 24 h, Mexico City time", () => {
     expect(formatTime(new Date("2026-12-16T16:30:00.000Z"))).toBe("10:30");
     expect(formatTime(new Date("2026-12-17T00:05:00.000Z"))).toBe("18:05");
+  });
+});
+
+describe("formatDateTime", () => {
+  it("writes the full date and the 24-hour time in Mexico City", () => {
+    expect(formatDateTime(new Date("2026-12-16T16:30:00.000Z"))).toBe(
+      "16 de diciembre de 2026, 10:30",
+    );
   });
 });

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { TransferReviewSection } from "@/features/transfers/components/transfer-review-section";
 import { TransferReviewSkeleton } from "@/features/transfers/components/transfer-review-skeleton";
 import { TransferSteps } from "@/features/transfers/components/transfer-steps";
+import { RefreshOnReturn } from "@/shared/ui/refresh-on-return";
 import { SectionErrorBoundary } from "@/shared/ui/section-error-boundary";
 
 export const metadata: Metadata = { title: "Revisa tu envío" };
@@ -11,6 +12,7 @@ export const metadata: Metadata = { title: "Revisa tu envío" };
 export default function TransferReviewPage() {
   return (
     <>
+      <RefreshOnReturn />
       <h1 className="text-title">Revisa tu envío</h1>
       <TransferSteps current={1} />
       <SectionErrorBoundary title="No pudimos preparar el resumen">

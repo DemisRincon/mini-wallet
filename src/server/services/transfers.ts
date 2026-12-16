@@ -1,5 +1,5 @@
 import "server-only";
-import type { IdempotencyKey, UserId } from "@/domain/shared/ids.types";
+import type { IdempotencyKey, TransferId, UserId } from "@/domain/shared/ids.types";
 import { err, ok } from "@/domain/shared/result";
 import type { Result } from "@/domain/shared/result.types";
 import { validateTransfer } from "@/domain/transfer/rules";
@@ -81,6 +81,11 @@ export function createTransfersService(deps: {
     async status(senderId: UserId, key: IdempotencyKey): Promise<TransferRecord | null> {
       await deps.delay();
       return deps.transfers.findByKey(senderId, key);
+    },
+
+    /** The receipt of one of the sender's own transfers, by its folio. */
+    async receipt(senderId: UserId, id: TransferId): Promise<TransferRecord | null> {
+      return deps.transfers.findByTransactionId(senderId, id);
     },
   };
 }

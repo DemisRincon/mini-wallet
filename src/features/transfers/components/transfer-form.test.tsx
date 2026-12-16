@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Activity } from "react";
 import type { Cents } from "@/domain/money/money.types";
 import type { UserId } from "@/domain/shared/ids.types";
 import type { ContactDto } from "@/features/contacts/contracts";
@@ -159,5 +160,32 @@ describe("TransferForm — continuing", () => {
     expect(push).toHaveBeenCalledWith("/home");
     const saved = JSON.parse(sessionStorage.getItem(DRAFT_STORAGE_KEY) ?? "{}");
     expect(saved.state).toMatchObject({ amount: "", contactId: null });
+  });
+});
+
+describe("TransferForm — coming back to a page Next kept in <Activity>", () => {
+  it("forgets the errors of the last attempt", async () => {
+    const user = userEvent.setup();
+    const form = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <TransferDraftProvider ownerId="usr_demo">
+          <TransferForm senderId={"usr_demo" as UserId} balance={BALANCE} contacts={CONTACTS} />
+        </TransferDraftProvider>
+      </Activity>
+    );
+    const { rerender } = render(form("visible"));
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
+    const amount = screen.getByRole("textbox", { name: "¿Cuánto quieres enviar?" });
+    expect(amount).toHaveAttribute("aria-invalid", "true");
+
+    rerender(form("hidden"));
+    rerender(form("visible"));
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "¿Cuánto quieres enviar?" })).not.toHaveAttribute(
+        "aria-invalid",
+        "true",
+      ),
+    );
+    expect(screen.queryByText("Elige a quién le vas a enviar dinero.")).not.toBeInTheDocument();
   });
 });

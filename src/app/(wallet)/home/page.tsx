@@ -5,6 +5,7 @@ import { BalanceSection } from "@/features/wallet/components/balance-section";
 import { Greeting } from "@/features/wallet/components/greeting";
 import { TransactionListSkeleton } from "@/features/wallet/components/transaction-list-skeleton";
 import { TransactionsSection } from "@/features/wallet/components/transactions-section";
+import { RefreshOnReturn } from "@/shared/ui/refresh-on-return";
 import { SectionErrorBoundary } from "@/shared/ui/section-error-boundary";
 import { Skeleton } from "@/shared/ui/skeleton";
 
@@ -19,6 +20,7 @@ export const metadata: Metadata = { title: "Inicio" };
 export default function HomePage() {
   return (
     <>
+      <RefreshOnReturn />
       <Suspense fallback={<Skeleton className="h-8 w-40" />}>
         <Greeting />
       </Suspense>

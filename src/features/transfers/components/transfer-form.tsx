@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { formatMXN } from "@/domain/money/money";
 import { NewContactForm } from "@/features/contacts/components/new-contact-form";
 import { RecipientPicker } from "@/features/contacts/components/recipient-picker";
@@ -30,6 +30,16 @@ export function TransferForm({ senderId, balance, contacts: initialContacts }: T
   const router = useRouter();
   const [amountTouched, setAmountTouched] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  // Next keeps this page in <Activity> after leaving it. Errors shown for the last
+  // attempt must not greet the person when they come back (for example, to a fresh
+  // form after a completed transfer): forget them when the page is hidden.
+  useLayoutEffect(
+    () => () => {
+      setAmountTouched(false);
+      setSubmitted(false);
+    },
+    [],
+  );
   const amountRef = useRef<HTMLInputElement>(null);
   const recipientRef = useRef<HTMLFieldSetElement>(null);
   // Grows when someone new is saved; the server list is read again on the next visit.

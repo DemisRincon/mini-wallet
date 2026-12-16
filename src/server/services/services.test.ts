@@ -279,4 +279,10 @@ describe("transfers", () => {
   it("reports an unknown key as not found", async () => {
     expect(await services.transfers.status(DEMO, key(99))).toBeNull();
   });
+
+  it("finds a receipt by folio, only among the sender's own transfers", async () => {
+    const { record } = must(await send());
+    expect(await services.transfers.receipt(DEMO, record.transactionId)).toEqual(record);
+    expect(await services.transfers.receipt(user("usr_luis"), record.transactionId)).toBeNull();
+  });
 });
