@@ -312,7 +312,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 
 ### Fase 6 — Home
 
-- [ ] `(wallet)/layout.tsx`: AppShell (header con saludo en `<Suspense>`, botón logout)
+- [x] `(wallet)/layout.tsx`: AppShell (header con saludo en `<Suspense>`, botón logout)
 - [ ] `home/page.tsx`: `BalanceCard` + `RecentTransactions` cada uno en su `<Suspense>` con skeleton propio (streaming independiente)
 - [ ] `TransactionList`: agrupado por día ("Hoy", "Ayer", fecha), fechas formateadas en servidor con zona horaria fija (evita hydration mismatch)
 - [ ] Estados: **carga** (skeleton), **vacío** (`EmptyState` + CTA "Enviar dinero"), **error** (boundary `catchError` con `retry()` → `ErrorState`)

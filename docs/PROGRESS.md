@@ -15,6 +15,34 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(wallet): AppShell · Fase 6 · rama `feat/home` · #29
+
+**Qué cambió:**
+
+- **`(wallet)/layout.tsx`:** el shell de toda el área con sesión:
+  - enlace "Saltar al contenido";
+  - header fijo con "Mini Wallet" (enlace a `/home`), el usuario y "Salir";
+  - una columna `app-container` mobile-first dentro de `<main id="contenido">`;
+  - el usuario lee la sesión, así que llega en streaming detrás de `Suspense`, con un skeleton circular.
+- **Un componente por archivo:**
+
+  | Componente     | Archivo                                      | Qué hace                                        |
+  | -------------- | -------------------------------------------- | ----------------------------------------------- |
+  | `AppHeader`    | `features/wallet/components/app-header.tsx`  | Solo presentación, con slots `user` y `actions` |
+  | `HeaderUser`   | `features/wallet/components/header-user.tsx` | Avatar y nombre de pila                         |
+  | `LogoutButton` | `features/auth/components/logout-button.tsx` | Formulario con la Server Action `logout`        |
+
+- **`/home`:** solo conserva el saludo. El botón de cerrar sesión pasó al header.
+- **`session-token.ts`:** crea su `TextEncoder` en cada llamada. jsdom no lo define, y el test del header lo importa a través de la acción de logout.
+
+**Por qué:** el reto pide el nombre del usuario en el Home y un shell coherente. Separar los componentes responde a la indicación de que todos estén bien mapeados y separados; el resto del proyecto se alinea en el siguiente commit.
+
+**Estado actual:** 500 tests en verde.
+
+**Cómo verificar:** `bun dev`, entrar con `demo@wallet.test`.
+
+---
+
 ## 2026-12-16 — feat(auth): proteger rutas con `proxy.ts` · Fase 5 · rama `feat/auth` · #28
 
 **Qué cambió:**

@@ -8,13 +8,13 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 ## Estado actual
 
-|                             |                                                                                                                                                                                                                                                                               |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Fase**                    | 5 — Login y sesión ✅ (en revisión en su PR) · siguiente: Fase 6 — Home                                                                                                                                                                                                       |
-| **Qué se puede probar hoy** | En local con `bun dev`: `/` lleva al login (cuentas de prueba en la misma pantalla); al entrar, un inicio provisional con cerrar sesión. También la vitrina en `/design-system` y la API. En producción, al integrar el PR de la Fase 5. `bun run test:coverage` prueba todo. |
-| **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                                                                                                                                  |
-| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                                                                                                                           |
-| **En curso**                | PR de la Fase 5 (rama `feat/auth`): sesión, DAL, login y `proxy`                                                                                                                                                                                                              |
+|                             |                                                                                                                                                                                                                                |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Fase**                    | 6 — Home (en curso): AppShell ✅ · Fase 5 integrada en el PR #63                                                                                                                                                               |
+| **Qué se puede probar hoy** | En producción (https://mini-wallet-zeta.vercel.app): el login con las cuentas de prueba y un inicio provisional. En local con `bun dev`, además, la vitrina en `/design-system` y la API. `bun run test:coverage` prueba todo. |
+| **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                                                                                   |
+| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                                                                            |
+| **En curso**                | Rama `feat/home` · siguiente: estructura del proyecto según Next.js, y luego saldo y movimientos (#30)                                                                                                                         |
 
 ### ¿Por qué en español?
 
