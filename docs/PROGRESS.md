@@ -15,6 +15,35 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — test(api): handlers y escenarios · Fase 4 · rama `feat/server` · #25
+
+**Qué cambió:** `src/app/api/scenarios.test.ts` prueba la API por HTTP, con un `Request` real:
+
+- **Los cinco escenarios del reto:** código HTTP, `code` y `retryable` del problema, si se movió el dinero y qué responde después `GET /api/transfers/[key]` (200 o 404).
+- **Reintentos:**
+  - después de un `network_error`, la misma clave se completa una sola vez;
+  - después de un `timeout`, reintentar devuelve la transferencia guardada sin cobrar de nuevo.
+- **Override:**
+  - un escenario desconocido responde 400;
+  - con `MOCK_SCENARIOS_OVERRIDE` apagado, el header se ignora y el resultado se sortea.
+- **Concurrencia:**
+  - 10 peticiones simultáneas con la misma clave dan exactamente un cargo (un 201 y nueve 200);
+  - 3 envíos simultáneos con claves distintas no sobregiran la cuenta.
+- **Flujo completo:** agregar contacto → enviar → el historial y el saldo de las dos cuentas lo reflejan.
+
+**Hallazgo:** la primera versión de la prueba de concurrencia **no era concurrente**. Con latencia 0, cada petición terminaba antes de que la siguiente revisara la clave, y una mutación que quitaba la idempotencia de `settle` pasaba los tests. Ahora usan 20 ms de latencia real. Se repitieron dos mutaciones y ambas hacen fallar los tests:
+
+- `settle` ignora la clave guardada;
+- `settle` no vuelve a revisar el saldo.
+
+**Por qué:** es la evidencia de que la API se comporta como dicen ADR-012, ADR-013 y ADR-014 en los casos que más importan en una wallet: cobrar una sola vez y nunca sobregirar.
+
+**Estado actual:** 436 tests en verde. La Fase 4 queda completa y lista para su PR.
+
+**Cómo verificar:** `bun run test -- api`.
+
+---
+
 ## 2026-12-16 — feat(api): endpoint de transferencias idempotente con escenarios · Fase 4 · rama `feat/server` · #24
 
 **Qué cambió:**

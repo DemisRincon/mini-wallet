@@ -8,13 +8,13 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 ## Estado actual
 
-|                             |                                                                                                                                                                                                                  |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Fase**                    | 4 — Capa de servidor (en curso): base de datos en memoria ✅ · repositorios y servicios ✅ · API de me, movimientos y contactos ✅ · transferencias idempotentes ✅                                              |
-| **Qué se puede probar hoy** | La portada en producción (https://mini-wallet-zeta.vercel.app) y, en local con `bun dev`, la vitrina del design system en `/design-system`. El dominio y los componentes se prueban con `bun run test:coverage`. |
-| **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                                                                     |
-| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                                                              |
-| **En curso**                | Rama `feat/server` · siguiente: tests de integración de la API (#25)                                                                                                                                             |
+|                             |                                                                                                                                                                                                                                                                                         |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fase**                    | 4 — Capa de servidor ✅ (en revisión en su PR) · siguiente: Fase 5 — Login y sesión                                                                                                                                                                                                     |
+| **Qué se puede probar hoy** | La portada en producción (https://mini-wallet-zeta.vercel.app). En local con `bun dev`: la vitrina en `/design-system` y la API (`/api/me`, `/api/transactions`, `/api/contacts`, `/api/transfers`), que pide sesión; el login llega en la Fase 5. `bun run test:coverage` prueba todo. |
+| **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                                                                                                                                            |
+| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                                                                                                                                     |
+| **En curso**                | PR de la Fase 4 (rama `feat/server`): base de datos en memoria, servicios y API                                                                                                                                                                                                         |
 
 ### ¿Por qué en español?
 
