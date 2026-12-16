@@ -991,7 +991,22 @@ Se usa el **App Router**.
 >   - El proxy solo revisa la firma y la expiración: es optimista, y en serverless puede correr donde el registro no está compartido.
 >   - El módulo `session-cookie.ts` no carga los servicios, para que el proxy no dependa de la DB.
 > - **Bug corregido.** Antes, una sesión con firma válida pero inútil (cuenta borrada y, con G5, sesión revocada) rebotaba entre el DAL (`/login`) y el proxy (`/home`) en un bucle de redirecciones. Ahora el DAL envía a `/login?reason=expired`; el proxy deja pasar esa URL, borra la cookie y el login muestra el aviso.
-> - **Pendiente de G4:** un aviso antes de cerrar la sesión, con opción de seguir conectado. Queda en el issue #67, junto con G7.
+> - **Pendiente de G4:** un aviso antes de cerrar la sesión, con opción de seguir conectado. Queda en el issue #67.
+>
+> **Implementación de G7 (2026-12-16, Fase 8.5):**
+>
+> - **`no-store` ya estaba, verificado en el build de producción.** Next manda `private, no-cache, no-store, max-age=0, must-revalidate` en `/home`, `/transfer`, `/transfer/review` y el comprobante, porque son dinámicas. Nuestro `handle` manda `private, no-store` en toda la API. Los E2E de la Fase 9 lo comprueban.
+> - **Lo que faltaba era la memoria del navegador, no la caché HTTP.** Con Cache Components, Next guarda en `<Activity>` las páginas que se dejan (ADR-028). Después de "Salir", el saldo y los movimientos seguían en el documento, ocultos, y el estado local, como la lista de contactos de un formulario, podía llegar a la siguiente sesión en la misma pestaña.
+> - **Corrección:**
+>   - el área con sesión marca el documento (`SignedInMarker`, estado de módulo);
+>   - si el login aparece en un documento marcado, se carga de nuevo como documento nuevo (`FreshDocument`).
+>     Esto cubre todas las salidas, no solo "Salir": también la sesión vencida y la redirección del DAL. Es la recomendación de la guía de Next para el logout: una carga completa.
+> - **Por qué no un Route Handler con un `POST` nativo para salir:** solo cubriría "Salir", no la sesión vencida.
+> - **Por qué no comparar con la entrada de navegación del documento:** lo intenté primero y falló en Chrome. Si la pestaña cargó el documento en `/login` y después entró, la entrada sigue diciendo `/login`.
+> - **Verificado en Chrome con el build de producción:**
+>   - después de "Salir", el documento es nuevo, sin saldo ni contactos;
+>   - "Atrás" dos veces lleva al login, porque el proxy revisa la sesión;
+>   - otra cuenta entra en la misma pestaña y solo ve lo suyo.
 
 ---
 
@@ -1176,4 +1191,4 @@ Se usa el **App Router**.
 ### Consecuencias
 
 - Cuatro pruebas montan los componentes dentro de `<Activity>` y lo ocultan y lo muestran (`refresh-on-return`, `transfer-form`, `transfer-review`). Las del formulario y el resumen fallan si se quita la corrección.
-- **Pendiente para G7 (#67):** al cerrar sesión, el HTML de la sesión anterior queda oculto en el documento. Se corrige con un logout que recarga el documento completo, en la Fase 8.5.
+- **G7 (#67), resuelto en la Fase 8.5:** al llegar al login en un documento que mostró el área con sesión, se carga uno nuevo (`FreshDocument`; detalles en ADR-022).

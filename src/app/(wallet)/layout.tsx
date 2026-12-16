@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { SignedInMarker } from "@/features/auth/components/signed-in-marker";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 import { AppHeader } from "@/features/wallet/components/app-header";
 import { SignedInUser } from "@/features/wallet/components/signed-in-user";
@@ -11,6 +12,7 @@ const CONTENT_ID = "contenido";
 export default function WalletLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
+      <SignedInMarker />
       <SkipLink targetId={CONTENT_ID} />
       <AppHeader
         user={

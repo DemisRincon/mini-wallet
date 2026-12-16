@@ -15,6 +15,35 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(security): el login descarta el documento con datos de la sesión anterior (G7) · Fase 8.5 · rama `feat/session-hardening` · #67
+
+**Qué:**
+
+- **`no-store` verificado en el build de producción, con una sesión real:**
+  - las páginas con sesión (`/home`, `/transfer`, `/transfer/review` y el comprobante) llevan `private, no-cache, no-store`, que Next pone porque son dinámicas;
+  - toda la API lleva `private, no-store`.
+- **Lo que faltaba:** con Cache Components, Next guarda en `<Activity>` las páginas que se dejan (ADR-028). Después de "Salir", el HTML del Home y del formulario, con saldo y contactos, seguía en el documento, oculto.
+- **Corrección:**
+  - `SignedInMarker`, en el layout con sesión, marca el documento;
+  - `FreshDocument`, en el login, carga un documento nuevo si el actual está marcado.
+
+  Cubre "Salir", la sesión vencida y la redirección del DAL.
+
+- **Primer intento descartado:** comparar con la entrada de navegación. Falló en Chrome cuando la pestaña había cargado el documento en `/login`.
+
+**Verificado en Chrome con el build de producción local (puerto 3100, con un secreto solo para esa prueba):**
+
+- después de "Salir", el documento es nuevo y no tiene ni "Saldo disponible" ni los contactos;
+- "Atrás" lleva al login: el proxy ve que no hay sesión;
+- otra cuenta (`broke@`) entra en la misma pestaña y solo ve su saldo ($85.50) y sus contactos;
+- la consola no muestra errores.
+
+**Estado actual:** G7 completo. Falta en #67 el aviso antes de que expire la sesión (G4).
+
+**Cómo verificar:** `bun run test -- fresh-document`.
+
+---
+
 ## 2026-12-16 — fix(transfer): datos frescos y estado limpio al volver a una página · Fase 8 · rama `feat/transfer-submit` · ADR-028
 
 **Qué encontró la verificación en Chrome (localhost):** con Cache Components, Next 16 conserva las páginas que se dejan dentro de `<Activity>`. Por eso:
