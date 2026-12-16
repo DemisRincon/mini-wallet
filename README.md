@@ -8,13 +8,13 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 ## Estado actual
 
-|                             |                                                                                                                     |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **Fase**                    | 1 — Fundaciones y tooling ✅ (integración en el PR #51) · siguiente: Fase 2 — Dominio y reglas de negocio           |
-| **Qué se puede probar hoy** | Una portada temporal en español (`bun dev`). La URL de producción la mostrará al integrar la Fase 1.                |
-| **Por qué está así**        | Se priorizó definir arquitectura, reglas de negocio y estrategia de testing antes de escribir código.               |
-| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias) |
-| **En curso**                | Integrar el PR [#51](https://github.com/DemisRincon/mini-wallet/pull/51) a `main`                                   |
+|                             |                                                                                                                                              |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fase**                    | 2 — Dominio y reglas de negocio (en curso): `Result` e ids con marca ✅                                                                      |
+| **Qué se puede probar hoy** | Una portada temporal en español (`bun dev`). La URL de producción la mostrará al integrar la Fase 1.                                         |
+| **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla. |
+| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                          |
+| **En curso**                | Rama `feat/domain` · siguiente: dinero en centavos (#14)                                                                                     |
 
 ### ¿Por qué en español?
 
@@ -68,17 +68,17 @@ cp .env.example .env.local
 
 ## Scripts
 
-| Script                            | Qué hace                                                                    |
-| --------------------------------- | --------------------------------------------------------------------------- |
-| `bun dev`                         | Servidor de desarrollo                                                      |
-| `bun run build` / `bun start`     | Build de producción y servidor                                              |
-| `bun run lint`                    | ESLint estricto, sin warnings permitidos                                    |
-| `bun run lint:fix`                | Corrige lo que ESLint puede arreglar solo                                   |
-| `bun run typecheck`               | Genera los tipos de Next (`next typegen`) y verifica tipos (`tsc --noEmit`) |
-| `bun run format` / `format:check` | Formatea con Prettier / verifica el formato                                 |
-| `bun run test` / `test:watch`     | Tests unitarios y de componentes (Jest + Testing Library)                   |
-| `bun run test:coverage`           | Tests con reporte de cobertura                                              |
-| `bun run check`                   | Gate completo antes de un PR: lint → typecheck → formato → tests → build    |
+| Script                            | Qué hace                                                                               |
+| --------------------------------- | -------------------------------------------------------------------------------------- |
+| `bun dev`                         | Servidor de desarrollo                                                                 |
+| `bun run build` / `bun start`     | Build de producción y servidor                                                         |
+| `bun run lint`                    | ESLint estricto, sin warnings permitidos                                               |
+| `bun run lint:fix`                | Corrige lo que ESLint puede arreglar solo                                              |
+| `bun run typecheck`               | Genera los tipos de Next (`next typegen`) y verifica tipos (`tsc --noEmit`)            |
+| `bun run format` / `format:check` | Formatea con Prettier / verifica el formato                                            |
+| `bun run test` / `test:watch`     | Tests unitarios y de componentes (Jest + Testing Library)                              |
+| `bun run test:coverage`           | Tests con reporte de cobertura                                                         |
+| `bun run check`                   | Gate completo antes de un PR: lint → typecheck → formato → tests con cobertura → build |
 
 ## Documentación
 

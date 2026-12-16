@@ -15,6 +15,28 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — feat(domain): `Result` y tipos de marca · Fase 2 · rama `feat/domain` · #13
+
+**Qué cambió:**
+
+- `src/domain/shared/result.ts`: `Result<T, E> = Ok<T> | Err<E>` con `ok()` y `err()` (ADR-010). Propiedades `readonly`.
+- `src/domain/shared/brand.types.ts`: `Brand<T, Name>`, el tipo nominal sobre el que se construyen ids y dinero (ADR-009).
+- `src/domain/shared/ids.ts`: `UserId`, `ContactId`, `TransferId` e `IdempotencyKey`, cada uno con su función `parse…` que devuelve un `Result`. Los ids aceptan letras, dígitos, `_` y `-` (1–64 caracteres, seguros en URLs, logs y claves de caché). La idempotency key debe ser un UUID v4, el formato de `crypto.randomUUID()` (ADR-012), y se normaliza a minúsculas.
+- **Tests escritos antes de la implementación (TDD):** 20 casos nuevos, incluidos **tests de tipos** con `@ts-expect-error`. El compilador debe rechazar asignar un `ContactId` a un `UserId` o un `string` cualquiera a un `UserId`.
+- `jest.config.ts`: **umbral de cobertura del 100 % para `src/domain/`**. `bun run check` ahora corre `test:coverage` (igual que la CI), así que el umbral también se aplica en local. Los módulos que solo contienen tipos terminan en `.types.ts` y quedan fuera de la cobertura, porque no tienen código ejecutable.
+- La rama arranca corrigiendo la fila "En curso" del README, que quedó desactualizada tras integrar la Fase 1.
+
+**Por qué:** son las piezas sobre las que se construye todo el dominio. `Result` hace que los fallos esperados (monto inválido, saldo insuficiente…) aparezcan en la firma de las funciones, y que TypeScript obligue a manejarlos. Los tipos de marca hacen imposible, por construcción, pasar el id de un contacto donde se espera el de un usuario, o usar un string sin validar.
+
+**Estado actual:** 30 tests en verde y 100 % de cobertura en `domain/`. Dos comprobaciones de que el sistema funciona:
+
+- **El umbral:** la primera ejecución falló por debajo del 100 %. La causa era `brand.ts`, un archivo sin código ejecutable que v8 contaba como 0 %, y de ahí salió la convención `.types.ts`.
+- **Los tests de tipos:** al debilitar temporalmente la marca, TypeScript reportó `Unused '@ts-expect-error' directive`. Los tests de tipos detectan si se rompe la protección. El archivo se restauró.
+
+**Cómo verificar:** `bun run test:coverage` · `bun run typecheck`.
+
+---
+
 ## 2026-12-15 — docs: ambientes de despliegue · Fase 1 · rama `chore/tooling` · #12
 
 **Qué cambió:** el README tiene una sección _Ambientes y despliegue_: Production (pública, en cada merge a `main`), Preview (por PR, URL comentada por el bot de Vercel) y CI. El plan marca los previews como verificados y mueve la configuración de variables por ambiente a la Fase 4 (#24).

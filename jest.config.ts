@@ -22,9 +22,16 @@ const config: Config = {
     "src/**/*.{ts,tsx}",
     "!src/**/*.test.{ts,tsx}",
     "!src/test/**",
+    // Type-only modules have no runtime code to cover.
+    "!src/**/*.types.ts",
     "!src/app/**/layout.tsx",
   ],
   coverageReporters: ["text", "html", "lcov"],
+  // The domain is pure business logic: every line and branch must be tested.
+  coverageThreshold: {
+    global: {},
+    "./src/domain/": { branches: 100, functions: 100, lines: 100, statements: 100 },
+  },
 };
 
 // Exported this way so next/jest can load the (async) Next.js config.
