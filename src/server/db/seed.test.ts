@@ -65,6 +65,12 @@ describe("seed data", () => {
     }
   });
 
+  it("uses contact ids that do not reveal the account behind them", () => {
+    for (const contacts of db.contacts.values()) {
+      for (const contact of contacts) expect(contact.id).not.toContain(contact.userId);
+    }
+  });
+
   it("is deterministic for the same date", () => {
     expect(seed(NOW)).toEqual(seed(NOW));
   });

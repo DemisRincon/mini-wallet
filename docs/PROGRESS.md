@@ -15,6 +15,48 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(api): Route Handlers de me, movimientos y contactos · Fase 4 · rama `feat/server` · #23
+
+**Qué cambió:**
+
+| Endpoint                             | Qué hace                                                 |
+| ------------------------------------ | -------------------------------------------------------- |
+| `GET /api/me`                        | Usuario y saldo                                          |
+| `GET /api/transactions?cursor&limit` | Páginas de 20 por defecto, máximo 50                     |
+| `GET /api/contacts`                  | Lista de contactos                                       |
+| `POST /api/contacts`                 | Agrega un contacto: 201, o 400 / 409 / 422 según el caso |
+
+- **Infraestructura de la API** (`server/http/`):
+  - `handle()` asigna `x-request-id` (reutiliza uno entrante si está bien formado), convierte los errores inesperados en un 500 sin detalles internos y marca `no-store`;
+  - `withSession()` responde 401;
+  - `sameOrigin()` responde 403 en mutaciones;
+  - `problem()` es el único lugar que construye errores RFC 9457.
+- **Contratos compartidos:**
+  - `features/wallet/contracts.ts`, `features/contacts/contracts.ts` y `shared/api/problem.ts`, con schemas Zod que el cliente usará para leer las respuestas;
+  - los tests validan cada respuesta contra su contrato.
+- **Token de sesión** (`server/auth/session-token.ts`):
+  - formato `usuario.expira.firma` con HMAC-SHA256 de Web Crypto; `verify` compara en tiempo constante;
+  - variable nueva `SESSION_SECRET`, obligatoria en producción. Se revisa en cada petición, así que `next build` funciona sin ella;
+  - ADR-020, S14: la sesión dura 2 horas.
+- **Hallazgo de los tests:** el id de un contacto (`ct_usr_demo_usr_luis`) exponía el id interno de la otra cuenta. Ahora es opaco (`ct_demo_1` en la semilla, UUID en los nuevos) y un test lo verifica.
+- **ADR-013:** precisiones de la implementación (#23).
+
+**Por qué:** la Fase 6 consumirá estos contratos. Cada error tiene un código que la interfaz puede manejar y un `requestId` para rastrearlo.
+
+**Ajuste al plan:** el token de sesión se adelantó de la Fase 5, porque la API lo necesita para responder 401. En la Fase 5 quedan escribir y borrar la cookie, el DAL, el login y el `proxy`.
+
+**Estado actual:** 394 tests en verde (28 de integración de la API, llamando a los handlers con un `Request` real). **Prueba de humo contra `next dev`:**
+
+- sin sesión: 401 con `application/problem+json`, `x-request-id`, `no-store` y los headers de seguridad;
+- con sesión: `/api/me` responde 200, en unos 600 ms de latencia simulada;
+- POST sin `Origin`: 403;
+- correo inválido: 400 con el mensaje en español;
+- contacto duplicado: 409.
+
+**Cómo verificar:** `bun run test -- api`.
+
+---
+
 ## 2026-12-16 — feat(server): repositorios y servicios · Fase 4 · rama `feat/server` · #22
 
 **Qué cambió:**

@@ -166,11 +166,11 @@ export function seed(now: Date): MockDb {
     };
     db.users.set(record.user.id, record);
 
-    const contacts: Contact[] = (CONTACTS[account.id] ?? []).map((contactUserId) => {
+    const contacts: Contact[] = (CONTACTS[account.id] ?? []).map((contactUserId, index) => {
       const target = byId.get(contactUserId);
       if (!target) throw new Error(`Unknown seed contact ${contactUserId}`);
       return {
-        id: must(parseContactId(`ct_${account.id}_${contactUserId}`), "contact id"),
+        id: must(parseContactId(`ct_${account.id.replace("usr_", "")}_${index + 1}`), "contact id"),
         userId: id(contactUserId),
         name: target.name,
         identifier: identifier(target.phone),

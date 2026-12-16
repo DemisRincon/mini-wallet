@@ -14,9 +14,9 @@ export function createContactsService(deps: {
   delay: Delay;
 }) {
   return {
-    async list(ownerId: UserId): Promise<Result<Contact[], never>> {
+    async list(ownerId: UserId): Promise<Contact[]> {
       await deps.delay();
-      return ok(await deps.contacts.list(ownerId));
+      return deps.contacts.list(ownerId);
     },
 
     /** Saves another wallet account as a contact. The name defaults to the account's name. */

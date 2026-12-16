@@ -6,6 +6,9 @@ import { cleanup } from "@testing-library/react";
 // them explicitly (injectGlobals: false), so the DOM is unmounted here after each test.
 afterEach(cleanup);
 
+// Mock services answer instantly in tests; set before src/server/env.ts is imported.
+process.env.MOCK_LATENCY_MS ??= "0";
+
 // jsdom has no matchMedia; sonner (theme="system") and prefers-* checks need it.
 // Every query reports "no match", i.e. light scheme and motion allowed.
 if (typeof window !== "undefined" && !("matchMedia" in window)) {

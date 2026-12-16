@@ -15,6 +15,11 @@ const serverEnvSchema = z.object({
    * (ADR-014). Enable only in development, CI and Vercel Preview; never in Production.
    */
   MOCK_SCENARIOS_OVERRIDE: z.stringbool().default(false),
+  /**
+   * Key that signs the session cookie (HMAC-SHA256). Required in production, where
+   * Vercel injects it; development and tests fall back to a fixed, public key.
+   */
+  SESSION_SECRET: z.string().min(32).optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

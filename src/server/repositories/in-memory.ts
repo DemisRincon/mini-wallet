@@ -67,7 +67,7 @@ export function inMemoryRepositories(db: MockDb) {
     findById: async (ownerId, contactId) =>
       db.contacts.get(ownerId)?.find((c) => c.id === contactId) ?? null,
     add: async (ownerId, input) => {
-      const parsedId = parseContactId(`ct_${ownerId}_${input.userId}`);
+      const parsedId = parseContactId(`ct_${randomUUID().replaceAll("-", "")}`);
       if (!parsedId.ok) throw new Error("Invalid contact id");
       const contact: Contact = { ...input, id: parsedId.value };
       db.contacts.set(ownerId, [...(db.contacts.get(ownerId) ?? []), contact]);

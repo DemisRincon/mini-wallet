@@ -1,0 +1,84 @@
+import "server-only";
+import type { NextRequest } from "next/server";
+import type { z } from "zod";
+import type { UserId } from "@/domain/shared/ids";
+import { readSession } from "@/server/auth/session";
+import { problem } from "./problem";
+
+export type RequestContext<P> = { request: NextRequest; requestId: string; params: Promise<P> };
+export type AuthedContext<P> = RequestContext<P> & { userId: UserId };
+type Step<C> = (context: C) => Promise<Response>;
+
+const REQUEST_ID = /^[A-Za-z0-9_-]{8,64}$/;
+
+/**
+ * Wraps every Route Handler: assigns a request id (reusing a well-formed incoming
+ * one so traces can be joined), turns unexpected errors into a 500 problem without
+ * leaking details, and marks responses as private and uncacheable.
+ */
+export function handle<P = Record<string, never>>(step: Step<RequestContext<P>>) {
+  return async (request: NextRequest, context: { params: Promise<P> }): Promise<Response> => {
+    const incoming = request.headers.get("x-request-id");
+    const requestId = incoming && REQUEST_ID.test(incoming) ? incoming : crypto.randomUUID();
+
+    let response: Response;
+    try {
+      response = await step({ request, requestId, params: context.params });
+    } catch (error) {
+      console.error(
+        `[api] ${request.method} ${request.nextUrl.pathname} failed (${requestId})`,
+        error,
+      );
+      response = problem("UNEXPECTED", { requestId });
+    }
+    response.headers.set("x-request-id", requestId);
+    response.headers.set("cache-control", "private, no-store");
+    return response;
+  };
+}
+
+/** 401 problem unless the request carries a valid session (ADR-006: checked on every call). */
+export function withSession<P>(step: Step<AuthedContext<P>>): Step<RequestContext<P>> {
+  return async (context) => {
+    const userId = await readSession(context.request);
+    if (!userId) return problem("UNAUTHORIZED", { requestId: context.requestId });
+    return step({ ...context, userId });
+  };
+}
+
+/**
+ * Mutations only from this site's own pages: the browser always sends `Origin` with
+ * a POST, and another site cannot forge it. Defense in depth on top of SameSite=Lax.
+ */
+export function sameOrigin<C extends RequestContext<unknown>>(step: Step<C>): Step<C> {
+  return async (context) => {
+    if (context.request.headers.get("origin") !== context.request.nextUrl.origin) {
+      return problem("FORBIDDEN_ORIGIN", { requestId: context.requestId });
+    }
+    return step(context);
+  };
+}
+
+/** Turns Zod issues into the `errors` field of a 400 problem. */
+export function validationProblem(error: z.ZodError, requestId: string): Response {
+  return problem("VALIDATION_ERROR", {
+    requestId,
+    errors: error.issues.map((issue) => ({
+      path: issue.path.join(".") || undefined,
+      code:
+        issue.code === "custom" && typeof issue.params?.code === "string"
+          ? issue.params.code
+          : issue.code,
+      message: issue.message,
+    })),
+  });
+}
+
+/** Reads a JSON body; `undefined` when it is missing or not JSON, so the schema reports it. */
+export async function readJson(request: Request): Promise<unknown> {
+  try {
+    return await request.json();
+  } catch {
+    return undefined;
+  }
+}

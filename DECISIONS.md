@@ -454,6 +454,16 @@ El cliente necesita distinguir entre fondos insuficientes, error de validación,
 
 ---
 
+### Precisiones de la implementación (#23)
+
+- **`type`**: un URN propio (`urn:mini-wallet:problem:<código>`). El RFC lo permite y no obliga a publicar páginas de documentación por cada error.
+- **Mapeo de códigos de contactos:** `RECIPIENT_NOT_FOUND` y `SELF_CONTACT` usan 422 (la petición es válida, la regla no se cumple); `CONTACT_EXISTS` usa 409 (conflicto con el estado actual).
+- **Origen de las mutaciones:** se responde `FORBIDDEN_ORIGIN` (403) cuando `Origin` falta o no es el del propio sitio. Es una defensa extra sobre `SameSite=Lax`.
+- **400 por validación:** incluye `errors[]` con `path`, `code` del dominio (por ejemplo `INVALID_EMAIL`) y el mensaje en español, para que el formulario marque el campo.
+- **Errores inesperados:** se registran en el servidor con su `requestId` y se responden como un 500 genérico, sin detalles internos.
+- **Cabeceras:** toda respuesta lleva `Cache-Control: private, no-store`, porque son datos de una sola persona.
+- **Lo que la API no expone:** los ids internos de cuenta. El id de un contacto es opaco, y un test lo verifica.
+
 ## ADR-014 — Strategy para los escenarios simulados
 
 **Fecha:** 2026-12-15
@@ -708,6 +718,7 @@ El enunciado del reto pide un flujo (login → inicio → nueva transferencia �
 | S11 | **Datos de demostración en memoria**: se reinician al reiniciar el servidor y en cada arranque en frío de Vercel, y cada instancia tiene su propia copia | El reto permite datos mock. Una base de datos real (Postgres, KV) agrega infraestructura y secretos que no aportan a lo que se evalúa. Los repositorios aíslan esta decisión (ADR-005)                                                                    | `server/db/mock-db.ts` (singleton en `globalThis`)                                                                                                                                                             | Implementar las interfaces de repositorio sobre una base real; los servicios y la API no cambian                   |
 | S12 | **Cuentas demo con correos `@wallet.test`** y celulares inventados                                                                                       | `.test` está reservado por el RFC 2606: nunca pertenecerá a una persona real, así que la demo no puede apuntar a una cuenta ajena                                                                                                                         | `server/db/seed.ts`                                                                                                                                                                                            | Nada: solo son datos de demostración                                                                               |
 | S13 | **El saldo inicial de cada cuenta demo no se deriva de su historial**                                                                                    | El historial semilla existe para mostrar estados (pendiente, fallida, entradas, salidas) y paginación. Cuadrar ambos no aporta a la demo; desde el primer envío, saldo e historial se actualizan juntos                                                   | `server/db/seed.ts`                                                                                                                                                                                            | Calcular el saldo inicial como la suma del historial                                                               |
+| S14 | **La sesión dura 2 horas y no se renueva**                                                                                                               | Una app de dinero debe cerrar sesiones abandonadas; las apps bancarias en México suelen cerrar por inactividad en minutos. 2 horas alcanza para revisar la demo sin pedir el login a cada rato                                                            | `server/auth/session-token.ts` (`SESSION_TTL_MS`)                                                                                                                                                              | Acortarla y renovarla con cada actividad (sesión deslizante), o pasar a tokens de acceso y renovación              |
 
 ### Alternativas consideradas
 

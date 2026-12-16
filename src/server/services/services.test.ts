@@ -30,7 +30,7 @@ const key = (n: number): IdempotencyKey =>
   must(parseIdempotencyKey(`00000000-0000-4000-8000-${String(n).padStart(12, "0")}`));
 
 const DEMO = user("usr_demo");
-const LUIS_CONTACT = contact("ct_usr_demo_usr_luis");
+const LUIS_CONTACT = contact("ct_demo_1");
 
 let db: MockDb;
 let services: Services;
@@ -100,7 +100,7 @@ describe("wallet", () => {
 
 describe("contacts", () => {
   it("lists the saved contacts", async () => {
-    const list = must(await services.contacts.list(DEMO));
+    const list = await services.contacts.list(DEMO);
     expect(list.map((c) => c.name)).toEqual([
       "Luis Pérez",
       "Sofía Ramírez",
@@ -117,7 +117,7 @@ describe("contacts", () => {
       ok: true,
       value: expect.objectContaining({ name: "Diego Cruz", userId: "usr_diego" }),
     });
-    expect(must(await services.contacts.list(user("usr_empty")))).toHaveLength(3);
+    expect(await services.contacts.list(user("usr_empty"))).toHaveLength(3);
   });
 
   it.each([
@@ -182,7 +182,7 @@ describe("transfers", () => {
     expect(
       await send({
         senderId: user("usr_broke"),
-        contactId: contact("ct_usr_broke_usr_diego"),
+        contactId: contact("ct_broke_1"),
         amount: cents(9_000),
       }),
     ).toEqual({
@@ -196,7 +196,7 @@ describe("transfers", () => {
   });
 
   it("rejects a contact that is not the sender's", async () => {
-    expect(await send({ contactId: contact("ct_usr_empty_usr_luis") })).toEqual({
+    expect(await send({ contactId: contact("ct_empty_1") })).toEqual({
       ok: false,
       error: { kind: "RECIPIENT_NOT_FOUND" },
     });
@@ -237,7 +237,7 @@ describe("transfers", () => {
     });
     const result = must(await send());
     expect(result.slow).toBe(true);
-    expect(must(await services.transfers.status(DEMO, key(1)))?.status).toBe("completed");
+    expect((await services.transfers.status(DEMO, key(1)))?.status).toBe("completed");
   });
 
   it("rejects concurrent requests that reuse a key for a different transfer", async () => {
@@ -250,7 +250,7 @@ describe("transfers", () => {
   it("re-checks the balance at settlement when another transfer spent it meanwhile", async () => {
     const broke = {
       senderId: user("usr_broke"),
-      contactId: contact("ct_usr_broke_usr_diego"),
+      contactId: contact("ct_broke_1"),
       amount: cents(6_000),
     };
     const [first, second] = await Promise.all([
@@ -267,6 +267,6 @@ describe("transfers", () => {
   });
 
   it("reports an unknown key as not found", async () => {
-    expect(await services.transfers.status(DEMO, key(99))).toEqual({ ok: true, value: null });
+    expect(await services.transfers.status(DEMO, key(99))).toBeNull();
   });
 });

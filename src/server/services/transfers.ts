@@ -94,12 +94,9 @@ export function createTransfersService(deps: {
     },
 
     /** Lets the client find out how a timed-out transfer ended before retrying. */
-    async status(
-      senderId: UserId,
-      key: IdempotencyKey,
-    ): Promise<Result<TransferRecord | null, never>> {
+    async status(senderId: UserId, key: IdempotencyKey): Promise<TransferRecord | null> {
       await deps.delay();
-      return ok(await deps.transfers.findByKey(senderId, key));
+      return deps.transfers.findByKey(senderId, key);
     },
   };
 }

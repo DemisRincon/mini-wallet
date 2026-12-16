@@ -10,11 +10,11 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 |                             |                                                                                                                                                                                                                  |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Fase**                    | 4 — Capa de servidor (en curso): base de datos en memoria ✅ · repositorios y servicios ✅                                                                                                                       |
+| **Fase**                    | 4 — Capa de servidor (en curso): base de datos en memoria ✅ · repositorios y servicios ✅ · API de me, movimientos y contactos ✅                                                                               |
 | **Qué se puede probar hoy** | La portada en producción (https://mini-wallet-zeta.vercel.app) y, en local con `bun dev`, la vitrina del design system en `/design-system`. El dominio y los componentes se prueban con `bun run test:coverage`. |
 | **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                                                                     |
 | **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                                                              |
-| **En curso**                | Rama `feat/server` · siguiente: Route Handlers de me, movimientos y contactos (#23)                                                                                                                              |
+| **En curso**                | Rama `feat/server` · siguiente: endpoint de transferencias idempotente con escenarios (#24)                                                                                                                      |
 
 ### ¿Por qué en español?
 
@@ -74,10 +74,11 @@ Todas son opcionales y tienen valores por defecto seguros. Se validan al arranca
 cp .env.example .env.local
 ```
 
-| Variable                  | Default | Descripción                                                                                                   |
-| ------------------------- | ------- | ------------------------------------------------------------------------------------------------------------- |
-| `MOCK_LATENCY_MS`         | `600`   | Latencia artificial de los servicios mock, en ms (0–10000)                                                    |
-| `MOCK_SCENARIOS_OVERRIDE` | `false` | Permite forzar un escenario de confirmación con el header `x-mock-scenario`. Solo en desarrollo, CI y Preview |
+| Variable                  | Default | Descripción                                                                                                                                              |
+| ------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MOCK_LATENCY_MS`         | `600`   | Latencia artificial de los servicios mock, en ms (0–10000)                                                                                               |
+| `MOCK_SCENARIOS_OVERRIDE` | `false` | Permite forzar un escenario de confirmación con el header `x-mock-scenario`. Solo en desarrollo, CI y Preview                                            |
+| `SESSION_SECRET`          | —       | Clave (mín. 32 caracteres) que firma la cookie de sesión. **Obligatoria en Production y Preview**; en desarrollo y tests se usa una clave fija y pública |
 
 ## Scripts
 
