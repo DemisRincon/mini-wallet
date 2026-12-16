@@ -15,6 +15,195 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — test(api): handlers y escenarios · Fase 4 · rama `feat/server` · #25
+
+**Qué cambió:** `src/app/api/scenarios.test.ts` prueba la API por HTTP, con un `Request` real:
+
+- **Los cinco escenarios del reto:** código HTTP, `code` y `retryable` del problema, si se movió el dinero y qué responde después `GET /api/transfers/[key]` (200 o 404).
+- **Reintentos:**
+  - después de un `network_error`, la misma clave se completa una sola vez;
+  - después de un `timeout`, reintentar devuelve la transferencia guardada sin cobrar de nuevo.
+- **Override:**
+  - un escenario desconocido responde 400;
+  - con `MOCK_SCENARIOS_OVERRIDE` apagado, el header se ignora y el resultado se sortea.
+- **Concurrencia:**
+  - 10 peticiones simultáneas con la misma clave dan exactamente un cargo (un 201 y nueve 200);
+  - 3 envíos simultáneos con claves distintas no sobregiran la cuenta.
+- **Flujo completo:** agregar contacto → enviar → el historial y el saldo de las dos cuentas lo reflejan.
+
+**Hallazgo:** la primera versión de la prueba de concurrencia **no era concurrente**. Con latencia 0, cada petición terminaba antes de que la siguiente revisara la clave, y una mutación que quitaba la idempotencia de `settle` pasaba los tests. Ahora usan 20 ms de latencia real. Se repitieron dos mutaciones y ambas hacen fallar los tests:
+
+- `settle` ignora la clave guardada;
+- `settle` no vuelve a revisar el saldo.
+
+**Por qué:** es la evidencia de que la API se comporta como dicen ADR-012, ADR-013 y ADR-014 en los casos que más importan en una wallet: cobrar una sola vez y nunca sobregirar.
+
+**Estado actual:** 436 tests en verde. La Fase 4 queda completa y lista para su PR.
+
+**Cómo verificar:** `bun run test -- api`.
+
+---
+
+## 2026-12-16 — feat(api): endpoint de transferencias idempotente con escenarios · Fase 4 · rama `feat/server` · #24
+
+**Qué cambió:**
+
+- `POST /api/transfers`:
+  - exige `Idempotency-Key` (UUID v4) y valida `Origin` y la sesión;
+  - recibe el monto en centavos y vuelve a validar las reglas de dominio;
+  - responde 201, o 200 con `Idempotent-Replayed: true` si la clave ya estaba resuelta.
+- Los errores siguen ADR-013, y la tabla completa está en las precisiones de ADR-014 (#24):
+
+  | Caso                                | Respuesta                                        |
+  | ----------------------------------- | ------------------------------------------------ |
+  | Reglas de dominio                   | 422 `BUSINESS_RULE`, con los mensajes en español |
+  | Misma clave para otra transferencia | 409                                              |
+  | `network_error`                     | 503                                              |
+  | `insufficient_funds`                | 422                                              |
+  | `timeout`                           | 504                                              |
+  | `unknown`                           | 500                                              |
+
+- `GET /api/transfers/[idempotencyKey]`: 200 si la transferencia se completó y 404 si no, también cuando la clave es de otra persona.
+- **Escenarios** (`server/mock/scenarios.ts`, ADR-014):
+  - sorteo ponderado 60/10/10/10/10 con el generador aleatorio inyectado;
+  - el header `x-mock-scenario` solo funciona con `MOCK_SCENARIOS_OVERRIDE=true`;
+  - un valor inválido responde 400.
+- **`timeout`:** el dinero sí se mueve y la respuesta es un 504 que llega con una demora de 4× la latencia. Así el cliente debe consultar el estado antes de reintentar, y la demo no depende del tiempo máximo de una función de Vercel.
+- **README:** cómo forzar un escenario.
+
+**Por qué:** es la operación que mueve dinero. Un reintento nunca cobra dos veces, el servidor no confía en el cliente, y cada falla dice si se puede reintentar.
+
+**Estado actual:** 424 tests en verde. Los escenarios de falla vía HTTP, el override desactivado y el flujo completo se cubren en #25. **Prueba de humo contra `next dev`:**
+
+| Prueba                       | Resultado                                        |
+| ---------------------------- | ------------------------------------------------ |
+| Envío normal                 | 201                                              |
+| Reintento con la misma clave | 200, sin segundo cargo                           |
+| `network_error`              | 503, sin cargo y 404 al consultarlo              |
+| `timeout`                    | 504 tras 1.5 s, cargo hecho y 200 al consultarlo |
+| 20 envíos aleatorios         | 11 de 20 exitosos                                |
+
+**Cómo verificar:** `bun run test -- transfers`.
+
+---
+
+## 2026-12-16 — feat(api): Route Handlers de me, movimientos y contactos · Fase 4 · rama `feat/server` · #23
+
+**Qué cambió:**
+
+| Endpoint                             | Qué hace                                                 |
+| ------------------------------------ | -------------------------------------------------------- |
+| `GET /api/me`                        | Usuario y saldo                                          |
+| `GET /api/transactions?cursor&limit` | Páginas de 20 por defecto, máximo 50                     |
+| `GET /api/contacts`                  | Lista de contactos                                       |
+| `POST /api/contacts`                 | Agrega un contacto: 201, o 400 / 409 / 422 según el caso |
+
+- **Infraestructura de la API** (`server/http/`):
+  - `handle()` asigna `x-request-id` (reutiliza uno entrante si está bien formado), convierte los errores inesperados en un 500 sin detalles internos y marca `no-store`;
+  - `withSession()` responde 401;
+  - `sameOrigin()` responde 403 en mutaciones;
+  - `problem()` es el único lugar que construye errores RFC 9457.
+- **Contratos compartidos:**
+  - `features/wallet/contracts.ts`, `features/contacts/contracts.ts` y `shared/api/problem.ts`, con schemas Zod que el cliente usará para leer las respuestas;
+  - los tests validan cada respuesta contra su contrato.
+- **Token de sesión** (`server/auth/session-token.ts`):
+  - formato `usuario.expira.firma` con HMAC-SHA256 de Web Crypto; `verify` compara en tiempo constante;
+  - variable nueva `SESSION_SECRET`, obligatoria en producción. Se revisa en cada petición, así que `next build` funciona sin ella;
+  - ADR-020, S14: la sesión dura 2 horas.
+- **Hallazgo de los tests:** el id de un contacto (`ct_usr_demo_usr_luis`) exponía el id interno de la otra cuenta. Ahora es opaco (`ct_demo_1` en la semilla, UUID en los nuevos) y un test lo verifica.
+- **ADR-013:** precisiones de la implementación (#23).
+
+**Por qué:** la Fase 6 consumirá estos contratos. Cada error tiene un código que la interfaz puede manejar y un `requestId` para rastrearlo.
+
+**Ajuste al plan:** el token de sesión se adelantó de la Fase 5, porque la API lo necesita para responder 401. En la Fase 5 quedan escribir y borrar la cookie, el DAL, el login y el `proxy`.
+
+**Estado actual:** 394 tests en verde (28 de integración de la API, llamando a los handlers con un `Request` real). **Prueba de humo contra `next dev`:**
+
+- sin sesión: 401 con `application/problem+json`, `x-request-id`, `no-store` y los headers de seguridad;
+- con sesión: `/api/me` responde 200, en unos 600 ms de latencia simulada;
+- POST sin `Origin`: 403;
+- correo inválido: 400 con el mensaje en español;
+- contacto duplicado: 409.
+
+**Cómo verificar:** `bun run test -- api`.
+
+---
+
+## 2026-12-16 — feat(server): repositorios y servicios · Fase 4 · rama `feat/server` · #22
+
+**Qué cambió:**
+
+- **Puertos** (`server/repositories/ports.ts`): `UserRepository`, `WalletRepository`, `ContactRepository` y `TransferRepository`, con métodos de intención de negocio (ADR-005). La implementación en memoria vive en `in-memory.ts`.
+- **Servicios** con dependencias inyectadas (repositorios, latencia, reloj y escenario):
+
+  | Servicio    | Qué hace                                                                                                                   |
+  | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+  | `auth`      | Busca la cuenta por correo o por celular                                                                                   |
+  | `wallet`    | Resumen y movimientos con cursor opaco (base64url); `error@` responde "servicio no disponible"                             |
+  | `contacts`  | Lista y agrega contactos. Rechaza cuentas inexistentes, a uno mismo y duplicados, aunque se guarden con otro identificador |
+  | `transfers` | Ver la tabla de abajo                                                                                                      |
+
+- **`transfers`**, paso a paso:
+  1. revisa la clave de idempotencia;
+  2. valida con **las mismas reglas de dominio que el formulario**;
+  3. sortea el escenario;
+  4. `settle` hace en un solo bloque síncrono: vuelve a revisar el saldo, debita, acredita, registra los dos movimientos y guarda el resultado bajo la clave.
+- **`server/container.ts`:** raíz de composición, el único lugar que sabe qué implementación se usa.
+- **ADR-014:** precisiones sobre qué escenarios mueven dinero. `timeout` sí mueve dinero, y por eso el cliente debe consultar el estado antes de reintentar.
+
+**Por qué:** el dinero se decide en el servidor. Que la API no confíe en el cliente, y que repetir una petición nunca cobre dos veces, es lo que más pesa en una wallet.
+
+**Estado actual:** 353 tests en verde, con `transfers.ts` al 100 %. Se probaron estas situaciones:
+
+- **misma clave en paralelo:** un solo cargo;
+- **misma clave con otro monto:** `KEY_REUSED`;
+- **dos envíos en paralelo que agotan el saldo:** el segundo falla en `settle`;
+- **reintento después de un error de red:** se completa;
+- **mutación:** quitar la revisión de saldo en `settle` hace fallar un test.
+
+**Pendiente en #24:** la app todavía usa `alwaysSucceed`; ahí se conecta el sorteo aleatorio.
+
+**Cómo verificar:** `bun run test -- server`.
+
+---
+
+## 2026-12-16 — feat(server): base de datos en memoria con datos semilla · Fase 4 · rama `feat/server` · #21
+
+**Qué cambió:**
+
+- `server/db/seed.ts`: `seed(now)` genera los datos de demostración a partir de la fecha actual, así que el historial siempre se ve reciente ("Hoy", "Ayer"). Para una misma fecha, el resultado es siempre el mismo. Las cuentas son:
+
+  | Cuenta                                              | Para qué sirve                                                                                           |
+  | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+  | `demo@wallet.test` (también entra con `5512345678`) | Saldo normal y 24 movimientos (entradas, salidas, pendientes y fallidos), suficientes para la paginación |
+  | `empty@wallet.test`                                 | Sin movimientos: estado vacío                                                                            |
+  | `broke@wallet.test`                                 | Saldo de $85.50: fondos insuficientes                                                                    |
+  | `error@wallet.test`                                 | El inicio falla: estado de error                                                                         |
+  | Luis, Sofía, Diego, Valeria                         | Destinatarios. Son cuentas reales de la wallet porque las transferencias son internas (ADR-020, S8)      |
+
+- `server/db/mock-db.ts`: singleton en `globalThis` (sobrevive a la recarga en caliente de `next dev`) y `resetDb()` para los tests.
+- `server/mock/latency.ts`: latencia simulada (`MOCK_LATENCY_MS`) como dependencia inyectable; los tests usan `noDelay`.
+- **ADR-020:** tres supuestos nuevos:
+  - S11: datos en memoria que se reinician en cada arranque en frío de Vercel;
+  - S12: correos `.test`, reservados por el RFC 2606, para no apuntar nunca a una persona real;
+  - S13: los saldos iniciales no se derivan del historial.
+
+**Por qué:** la demo necesita llegar a cada estado de la interfaz (vacío, error, fondos insuficientes y paginación) con solo elegir la cuenta. Los datos viven detrás de los repositorios (#22): cambiar a una base real no toca los servicios ni la API.
+
+**Estado actual:** 328 tests en verde. Los tests verifican:
+
+- que existan las cuentas del plan;
+- que ningún identificador de login se repita;
+- que el historial esté ordenado del más nuevo al más viejo, tenga montos positivos y ninguna fecha futura;
+- que los contactos apunten a cuentas que existen y no a la propia;
+- que el resultado sea determinista.
+
+Lo único sin cubrir en `seed.ts` son los `throw` defensivos ante literales inválidos.
+
+**Cómo verificar:** `bun run test -- server`.
+
+---
+
 ## 2026-12-15 — feat(ui): página `/design-system` · Fase 3 · rama `feat/design-system` · #20
 
 **Qué cambió:**

@@ -8,13 +8,13 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 ## Estado actual
 
-|                             |                                                                                                                                                                                                                  |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Fase**                    | 3 — Design system ✅ (en revisión en su PR) · siguiente: Fase 4 — Capa de servidor                                                                                                                               |
-| **Qué se puede probar hoy** | La portada en producción (https://mini-wallet-zeta.vercel.app) y, en local con `bun dev`, la vitrina del design system en `/design-system`. El dominio y los componentes se prueban con `bun run test:coverage`. |
-| **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                                                                     |
-| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                                                              |
-| **En curso**                | PR de la Fase 3 (rama `feat/design-system`): tokens, primitivas, feedback, datos, toasts y vitrina                                                                                                               |
+|                             |                                                                                                                                                                                                                                                                                         |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fase**                    | 4 — Capa de servidor ✅ (en revisión en su PR) · siguiente: Fase 5 — Login y sesión                                                                                                                                                                                                     |
+| **Qué se puede probar hoy** | La portada en producción (https://mini-wallet-zeta.vercel.app). En local con `bun dev`: la vitrina en `/design-system` y la API (`/api/me`, `/api/transactions`, `/api/contacts`, `/api/transfers`), que pide sesión; el login llega en la Fase 5. `bun run test:coverage` prueba todo. |
+| **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                                                                                                                                            |
+| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                                                                                                                                     |
+| **En curso**                | PR de la Fase 4 (rama `feat/server`): base de datos en memoria, servicios y API                                                                                                                                                                                                         |
 
 ### ¿Por qué en español?
 
@@ -74,10 +74,15 @@ Todas son opcionales y tienen valores por defecto seguros. Se validan al arranca
 cp .env.example .env.local
 ```
 
-| Variable                  | Default | Descripción                                                                                                   |
-| ------------------------- | ------- | ------------------------------------------------------------------------------------------------------------- |
-| `MOCK_LATENCY_MS`         | `600`   | Latencia artificial de los servicios mock, en ms (0–10000)                                                    |
-| `MOCK_SCENARIOS_OVERRIDE` | `false` | Permite forzar un escenario de confirmación con el header `x-mock-scenario`. Solo en desarrollo, CI y Preview |
+| Variable                  | Default | Descripción                                                                                                                                              |
+| ------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MOCK_LATENCY_MS`         | `600`   | Latencia artificial de los servicios mock, en ms (0–10000)                                                                                               |
+| `MOCK_SCENARIOS_OVERRIDE` | `false` | Permite forzar un escenario de confirmación con el header `x-mock-scenario`. Solo en desarrollo, CI y Preview                                            |
+| `SESSION_SECRET`          | —       | Clave (mín. 32 caracteres) que firma la cookie de sesión. **Obligatoria en Production y Preview**; en desarrollo y tests se usa una clave fija y pública |
+
+### Forzar un escenario de confirmación
+
+Con `MOCK_SCENARIOS_OVERRIDE=true` en `.env.local`, el header `x-mock-scenario` elige el resultado de `POST /api/transfers`. Los valores posibles son `success`, `network_error`, `insufficient_funds`, `timeout` y `unknown`. Sin el header, el resultado se sortea: 60 % éxito y 10 % cada error (ADR-014). La interfaz para elegirlo llega con la pantalla de confirmación.
 
 ## Scripts
 

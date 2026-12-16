@@ -1,0 +1,54 @@
+import type { Contact } from "@/domain/contact.types";
+import type { Identifier } from "@/domain/identity/identifier";
+import type { Cents } from "@/domain/money/money";
+import type { ContactId, IdempotencyKey, UserId } from "@/domain/shared/ids";
+import type { Result } from "@/domain/shared/result";
+import type { Transaction } from "@/domain/transaction.types";
+import type { User } from "@/domain/user.types";
+import type { TransferRecord } from "@/server/db/types";
+
+/**
+ * Ports (ADR-005): what the services need from storage, expressed as business
+ * intent. Today they are backed by the in-memory mock; a real database would
+ * implement the same types without touching services or route handlers.
+ */
+export type Account = { user: User; simulate: { homeFailure: boolean } };
+
+export type Page<T> = { items: T[]; nextCursor: string | null };
+
+export type UserRepository = {
+  findById(id: UserId): Promise<Account | null>;
+  findByIdentifier(identifier: Identifier): Promise<Account | null>;
+};
+
+export type WalletRepository = {
+  getBalance(userId: UserId): Promise<Cents>;
+  listTransactions(
+    userId: UserId,
+    page: { cursor?: string | null; limit: number },
+  ): Promise<Result<Page<Transaction>, "INVALID_CURSOR">>;
+};
+
+export type ContactRepository = {
+  list(ownerId: UserId): Promise<Contact[]>;
+  findById(ownerId: UserId, contactId: ContactId): Promise<Contact | null>;
+  add(ownerId: UserId, contact: Omit<Contact, "id">): Promise<Contact>;
+};
+
+export type TransferRepository = {
+  findByKey(senderId: UserId, key: IdempotencyKey): Promise<TransferRecord | null>;
+  /**
+   * Atomic: checks the key, re-checks the balance, debits, credits, records both
+   * movements and stores the outcome in one step. A key already used for the same
+   * transfer returns the stored record instead of charging again.
+   */
+  settle(input: {
+    senderId: UserId;
+    recipient: Contact;
+    amount: Cents;
+    key: IdempotencyKey;
+    now: Date;
+  }): Promise<
+    Result<{ record: TransferRecord; replayed: boolean }, "INSUFFICIENT_FUNDS" | "KEY_REUSED">
+  >;
+};

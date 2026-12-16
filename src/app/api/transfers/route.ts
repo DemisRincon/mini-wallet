@@ -1,0 +1,114 @@
+import { toCents } from "@/domain/money/money";
+import { transferViolationMessages } from "@/domain/messages";
+import { parseContactId, parseIdempotencyKey } from "@/domain/shared/ids";
+import {
+  createTransferBodySchema,
+  IDEMPOTENCY_HEADER,
+  REPLAYED_HEADER,
+  SCENARIO_HEADER,
+  type TransferDto,
+} from "@/features/transfers/contracts";
+import { getServices } from "@/server/container";
+import { env } from "@/server/env";
+import {
+  handle,
+  readJson,
+  sameOrigin,
+  validationProblem,
+  withSession,
+} from "@/server/http/handler";
+import { problem } from "@/server/http/problem";
+import { toTransferDto } from "@/server/http/serialize";
+import { createLatency } from "@/server/mock/latency";
+import { isScenario, weightedPicker, type ScenarioPicker } from "@/server/mock/scenarios";
+
+/** The timeout scenario answers this many times later than a normal response. */
+const TIMEOUT_FACTOR = 4;
+
+/**
+ * Sends money to a saved contact. Requires `Idempotency-Key` (ADR-012): repeating a
+ * request with the same key returns the first outcome and never charges twice.
+ */
+export const POST = handle(
+  sameOrigin(
+    withSession(async ({ request, userId, requestId }) => {
+      const key = parseIdempotencyKey(request.headers.get(IDEMPOTENCY_HEADER) ?? "");
+      if (!key.ok) {
+        return problem("VALIDATION_ERROR", {
+          requestId,
+          detail: `Falta el header ${IDEMPOTENCY_HEADER} o no es un UUID v4.`,
+          errors: [
+            {
+              path: IDEMPOTENCY_HEADER,
+              code: key.error,
+              message: "Se requiere una clave de idempotencia válida.",
+            },
+          ],
+        });
+      }
+
+      const body = createTransferBodySchema.safeParse(await readJson(request));
+      if (!body.success) return validationProblem(body.error, requestId);
+      const contactId = parseContactId(body.data.contactId);
+      const amount = toCents(body.data.amount);
+      if (!contactId.ok || !amount.ok) return problem("RECIPIENT_NOT_FOUND", { requestId });
+
+      // ADR-014: random by default; forced with a header only where the env allows it.
+      const forced = request.headers.get(SCENARIO_HEADER);
+      let pickScenario: ScenarioPicker = weightedPicker(Math.random);
+      if (forced !== null && env.MOCK_SCENARIOS_OVERRIDE) {
+        if (!isScenario(forced)) {
+          return problem("VALIDATION_ERROR", {
+            requestId,
+            errors: [
+              {
+                path: SCENARIO_HEADER,
+                code: "UNKNOWN_SCENARIO",
+                message: `Escenario desconocido: ${forced}`,
+              },
+            ],
+          });
+        }
+        pickScenario = () => forced;
+      }
+
+      const sent = await getServices({ pickScenario }).transfers.send({
+        senderId: userId,
+        contactId: contactId.value,
+        amount: amount.value,
+        key: key.value,
+      });
+
+      if (!sent.ok) {
+        const error = sent.error;
+        switch (error.kind) {
+          case "RECIPIENT_NOT_FOUND":
+            return problem("RECIPIENT_NOT_FOUND", { requestId });
+          case "KEY_REUSED":
+            return problem("IDEMPOTENCY_KEY_REUSED", { requestId });
+          case "RULES":
+            return problem("BUSINESS_RULE", {
+              requestId,
+              errors: error.violations.map((code) => ({
+                code,
+                message: transferViolationMessages[code],
+              })),
+            });
+          case "FAILURE":
+            return problem(error.failure, { requestId });
+        }
+      }
+
+      if (sent.value.slow) {
+        // The money moved, but the answer arrives late: the client must check the status.
+        await createLatency(env.MOCK_LATENCY_MS * TIMEOUT_FACTOR)();
+        return problem("TIMEOUT", { requestId });
+      }
+
+      return Response.json(toTransferDto(sent.value.record) satisfies TransferDto, {
+        status: sent.value.replayed ? 200 : 201,
+        headers: sent.value.replayed ? { [REPLAYED_HEADER]: "true" } : {},
+      });
+    }),
+  ),
+);

@@ -1,0 +1,36 @@
+import type { Contact } from "@/domain/contact.types";
+import type { Identifier } from "@/domain/identity/identifier";
+import type { Cents } from "@/domain/money/money";
+import type { IdempotencyKey, TransferId, UserId } from "@/domain/shared/ids";
+import type { Transaction } from "@/domain/transaction.types";
+import type { User } from "@/domain/user.types";
+
+export type UserRecord = {
+  user: User;
+  /** Every identifier this account can sign in with (email and/or phone). */
+  loginIdentifiers: Identifier[];
+  balance: Cents;
+  /** Demo switches to reach states that are hard to provoke (plan §Fase 4). */
+  simulate: { homeFailure: boolean };
+};
+
+export type MockDb = {
+  users: Map<UserId, UserRecord>;
+  contacts: Map<UserId, Contact[]>;
+  /** Per account, newest first. */
+  transactions: Map<UserId, Transaction[]>;
+  /** Keyed by `${senderId}:${idempotencyKey}`. */
+  transfers: Map<string, TransferRecord>;
+};
+
+/** Outcome stored per (sender, idempotency key): the record that makes retries safe (ADR-012). */
+export type TransferRecord = {
+  key: IdempotencyKey;
+  senderId: UserId;
+  recipient: Contact;
+  amount: Cents;
+  status: "completed";
+  transactionId: TransferId;
+  createdAt: string;
+  balanceAfter: Cents;
+};

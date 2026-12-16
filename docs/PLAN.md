@@ -262,24 +262,24 @@ bun run lint && bun run typecheck && bun run test && bun run build
 
 **Objetivo:** backend mock realista con contratos tipados.
 
-- [ ] `mock-db.ts` singleton (`globalThis`) + `seed.ts` con usuarios demo:
+- [x] `mock-db.ts` singleton (`globalThis`) + `seed.ts` con usuarios demo:
   - `demo@wallet.test` / `5512345678` → saldo y movimientos normales
   - `empty@wallet.test` → sin movimientos (estado vacío)
   - `broke@wallet.test` → saldo bajo
   - `error@wallet.test` → falla al cargar Home (estado de error)
   - identificador no registrado → error de login
-- [ ] Repositorios con **interfaces** (`WalletRepository`, `ContactRepository`, `TransferRepository`) → reemplazables por backend real
-- [ ] `latency.ts`: latencia simulada configurable (`MOCK_LATENCY_MS`)
-- [ ] `http/problem.ts`: respuestas `application/problem+json` tipadas (`code`, `title`, `detail`, `retryable`, `requestId`)
-- [ ] `withSession(handler)`: verifica sesión → 401 problem
-- [ ] Contratos compartidos (schemas Zod de request/response) en `features/*/contracts.ts`
-- [ ] Endpoints:
+- [x] Repositorios con **interfaces** (`WalletRepository`, `ContactRepository`, `TransferRepository`) → reemplazables por backend real
+- [x] `latency.ts`: latencia simulada configurable (`MOCK_LATENCY_MS`)
+- [x] `http/problem.ts`: respuestas `application/problem+json` tipadas (`code`, `title`, `detail`, `retryable`, `requestId`)
+- [x] `withSession(handler)`: verifica sesión → 401 problem
+- [x] Contratos compartidos (schemas Zod de request/response) en `features/*/contracts.ts`
+- [x] Endpoints:
   - `GET /api/me` → usuario + saldo
   - `GET /api/transactions?cursor&limit` → paginación por cursor
   - `GET /api/contacts` · `POST /api/contacts` (valida, evita duplicados)
   - `POST /api/transfers` (header `Idempotency-Key` requerido) → valida con **las mismas reglas de dominio**, re-chequea saldo, debita atómicamente, escenario aleatorio
   - `GET /api/transfers/[idempotencyKey]` → estado (para timeout)
-- [ ] Validación de `Origin` en mutaciones; `x-request-id` en cada respuesta
+- [x] Validación de `Origin` en mutaciones; `x-request-id` en cada respuesta
 
 **Tests (integración, llamando a los handlers con `new Request()`):** 401 sin sesión, 400 body inválido, 422 reglas, idempotencia (2 POST misma key = 1 cargo), cada escenario forzado, paginación.
 **Commits:**
@@ -294,7 +294,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 
 ### Fase 5 — Login y sesión
 
-- [ ] `server/session.ts` (crear/leer/borrar cookie firmada) y `dal.ts` (`verifySession`, `getCurrentUser` con `'use cache: private'`)
+- [ ] Cookie de sesión (escribir y borrar; el token firmado y su lectura ya existen desde #23: `server/auth/session-token.ts`) y `dal.ts` (`verifySession`, `getCurrentUser` con `'use cache: private'`)
 - [ ] Server Action `login` (Zod → servicio → cookie → `redirect(returnTo ?? '/home')`), `logout`
 - [ ] `LoginForm` (Client): `useActionState`, validación en cliente con el mismo schema (al blur y al submit), estado de carga (`useFormStatus`), error simulado mostrado en `Alert`, foco al primer campo con error
 - [ ] `proxy.ts`: sin cookie en rutas `(wallet)` → `/login?returnTo=…`; con cookie en `/login` → `/home`
