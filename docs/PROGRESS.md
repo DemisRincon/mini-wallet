@@ -15,6 +15,25 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — Fase 9 completa: E2E en escritorio, Android e iPhone · rama `feat/e2e-playwright` · PR #77
+
+**Último ajuste:** en CI, WebKit corrió axe una vez en el instante entre el cambio de URL y el momento en que Next pone el `<title>` tras una navegación de cliente (`document-title`). La prueba pasó al reintentar, pero era inestable. Ahora `expectAccessible` espera el título antes de analizar.
+
+**Estado final de la suite:**
+
+- **87 de 87 en CI,** sin inestables: Chrome de escritorio, Chrome Android y Safari iPhone (WebKit).
+- **58 de 58 en local:** Chrome de escritorio y Android.
+
+**Errores reales que encontraron los E2E en esta fase:**
+
+1. **La violación del CSP de Zod**, por su detección de JIT (`ZodJitless`).
+2. **WCAG 2.5.3:** el nombre del botón de salir no coincidía con su texto visible.
+3. **El login no se sostenía en Safari** con `bun start` en localhost, por la cookie `Secure`.
+
+**Siguiente:** Fase 10, endurecimiento y pulido.
+
+---
+
 ## 2026-12-16 — fix(auth): el login no se sostenía en Safari con `bun start` en localhost · Fase 9 · rama `feat/e2e-playwright` · #43
 
 **Cómo apareció:** en CI, el proyecto `mobile-safari` (WebKit) falló en todas las pruebas que necesitan sesión. El login llegaba al inicio, pero la siguiente navegación volvía al login.
