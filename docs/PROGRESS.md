@@ -15,6 +15,30 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — chore: reforzar `next.config` (rutas tipadas y headers de seguridad) · Fase 1 · rama `chore/tooling` · #9 (2/3)
+
+**Qué cambió:**
+
+- `typedRoutes: true`: los `href` de `<Link>` y `router.push()` se verifican en compilación contra las rutas reales.
+- `poweredByHeader: false`: se elimina `X-Powered-By: Next.js`.
+- **Headers de seguridad** en todas las respuestas:
+
+| Header                      | Valor                                                  | Motivo                                                                                 |
+| --------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `X-Frame-Options`           | `DENY`                                                 | La app no se puede mostrar dentro de un iframe (clickjacking sobre acciones de dinero) |
+| `X-Content-Type-Options`    | `nosniff`                                              | El navegador no adivina tipos de contenido                                             |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`                      | No se filtran URLs completas a otros sitios                                            |
+| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=(), payment=()` | La wallet no usa esas capacidades del dispositivo                                      |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload`         | Solo HTTPS                                                                             |
+
+**Por qué:** es una app financiera, aunque los datos sean mock: estos headers son la base mínima de cualquier producto en producción y no cuestan nada. Las rutas tipadas evitan enlaces rotos entre las pantallas del flujo (login → home → transferencia → comprobante). **CSP queda pendiente a propósito:** según la documentación de Next 16, una CSP estricta necesita un _nonce_ por request, lo que obliga a renderizar todo dinámicamente y anula el shell estático de Cache Components. Se reevalúa en la Fase 10 (issue #47).
+
+**Estado actual:** se verificó con `next start` que las respuestas incluyen los 5 headers y ya no incluyen `X-Powered-By`. Con un archivo temporal, ya eliminado, se comprobó que `<Link href="/ruta-inexistente">` da un error de TypeScript y `<Link href="/">` compila. `bun run check` pasa.
+
+**Cómo verificar:** `bun run build && bun start` · `curl -I http://localhost:3000`.
+
+---
+
 ## 2026-12-15 — chore: reemplazar la plantilla por una página en español · Fase 1 · rama `chore/tooling` · #9 (1/3)
 
 **Qué cambió:**

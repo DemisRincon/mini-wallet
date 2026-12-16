@@ -169,7 +169,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [x] `tsconfig`: `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `forceConsistentCasingInFileNames`
 - [x] ESLint: `@typescript-eslint/no-explicit-any: error`, `consistent-type-imports`, `switch-exhaustiveness-check`, reglas de fronteras entre capas
 - [x] Prettier + `prettier-plugin-tailwindcss`
-- [ ] `next.config.ts`: `typedRoutes: true`, `poweredByHeader: false`, headers de seguridad básicos
+- [x] `next.config.ts`: `typedRoutes: true`, `poweredByHeader: false`, headers de seguridad básicos (CSP con nonce pospuesta a la Fase 10)
 - [x] Scripts: `lint`, `lint:fix`, `typecheck`, `format`, `format:check`, `check` (gate completo)
 - [x] Scripts de tests: `test`, `test:watch`, `test:coverage`; `test` incluido en `check`
 - [ ] Script `test:e2e` (Fase 9)
