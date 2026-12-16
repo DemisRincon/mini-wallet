@@ -10,11 +10,11 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 | | |
 |---|---|
-| **Fase** | 1 — Fundaciones y tooling (en curso): `.gitattributes` ✅ · deploy a producción en Vercel ✅ |
+| **Fase** | 1 — Fundaciones y tooling (en curso): `.gitattributes` ✅ · deploy ✅ · tablero ✅ · `src/` + TypeScript estricto ✅ |
 | **Qué se puede probar hoy** | La URL de producción ya responde, pero todavía muestra la plantilla base de Next.js. |
 | **Por qué está así** | Se priorizó definir arquitectura, reglas de negocio y estrategia de testing antes de escribir código. |
 | **Decisiones** | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias) |
-| **En curso** | Rama `chore/tooling`: tablero de trabajo (ADR-018) · siguiente: estructura `src/` y TypeScript estricto |
+| **En curso** | Rama `chore/tooling` · siguiente: ESLint estricto, Prettier y scripts (#7) |
 
 ### ¿Por qué en español?
 Este proyecto es un ejercicio técnico para **Spin by OXXO**, una fintech mexicana. La interfaz está en español de México (montos en MXN, fechas y teléfonos locales) porque así la usaría su usuario real, y la documentación está en español porque va dirigida a su equipo. El código se escribe en inglés por convención de la industria. Detalle en [`DECISIONS.md`](DECISIONS.md).

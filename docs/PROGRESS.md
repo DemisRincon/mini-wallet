@@ -14,15 +14,20 @@ Plantilla:
 
 ---
 
-## 2026-12-15 — docs: tablero en GitHub Projects · Fase 1 · rama `chore/tooling`
+## 2026-12-15 — chore: mover `app/` a `src/` y endurecer TypeScript · Fase 1 · rama `chore/tooling` · #6
 
-**Qué cambió:** se creó el tablero público [Mini Wallet — Plan de trabajo](https://github.com/users/DemisRincon/projects/3), vinculado al repositorio, con los 49 issues. Columnas: **Backlog → Ready → In progress → In review → Done**. Vistas: *Tablero* (kanban), *Por fase* (tabla con milestone) y *Requisitos del reto* (filtro `priority: must`). El README y el plan enlazan el tablero.
+**Qué cambió:**
+- `app/` → `src/app/` (con `git mv`, para conservar el historial) y alias `@/*` → `./src/*`.
+- `tsconfig.json`: se agregan `noUncheckedIndexedAccess`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch` y `forceConsistentCasingInFileNames`; `allowJs` pasa a `false`.
 
-**Por qué:** completa ADR-018. El tablero muestra el estado real del trabajo de un vistazo, y la vista *Requisitos del reto* permite comprobar que cada requisito obligatorio del enunciado tiene su issue y, al final, su PR. Al redefinir las columnas se conservaron los identificadores de "In progress" y "Done", para que las automatizaciones de GitHub sigan funcionando: un issue cerrado o un PR integrado pasa solo a *Done*.
+**Por qué:**
+- `src/` separa el código de la aplicación de la configuración de la raíz y es la base de la estructura por capas y funcionalidades (ADR-003, ADR-004). Siguiendo la documentación de Next 16: `public/`, los archivos de configuración y `.env*` quedan en la raíz, y `proxy.ts` irá dentro de `src/`.
+- `noUncheckedIndexedAccess` hace que `array[i]` y `record[key]` sean `T | undefined`: obliga a manejar el caso "no existe", clave al buscar un contacto o una transferencia por id. `noImplicitReturns` y `noFallthroughCasesInSwitch` evitan ramas olvidadas en los `switch` de estados y errores (ADR-010, ADR-011). `allowJs: false`: todo el código del proyecto es TypeScript.
+- Se descartó `exactOptionalPropertyTypes`: aporta poco frente a la fricción que causa con los tipos de props de React y de librerías de terceros.
 
-**Estado actual:** 2 issues en *Done* (Fase 0), 1 en *In review* (#4, deploy, espera el PR de esta fase), 1 en *In progress* (#5, este tablero), 7 en *Ready* (resto de la Fase 1) y 38 en *Backlog*. El código de la app no cambia.
+**Estado actual:** la app sigue siendo la plantilla de Next, ahora en `src/app/`. `next build`, `tsc --noEmit` y `eslint` pasan. Detalle encontrado: con bun, `npx tsc` no encuentra el binario; se usa `bunx tsc` (los scripts de #7 lo resuelven con `bun run typecheck`). Los tipos generados en `.next/` quedaron obsoletos tras el movimiento y se regeneran con un build limpio.
 
-**Cómo verificar:** abrir https://github.com/users/DemisRincon/projects/3 · `gh project item-list 3 --owner DemisRincon`.
+**Cómo verificar:** `bun run build && bunx tsc --noEmit && bun run lint`.
 
 ---
 
