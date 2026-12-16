@@ -23,10 +23,10 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 |                             |                                                                                                                   |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| **Fase**                    | 11 — Documentación final. Las fases 1 a 10 están integradas en `main`                                             |
+| **Fase**                    | Completo: las fases 1 a 11 del [plan](docs/PLAN.md)                                                               |
 | **Qué se puede probar hoy** | El flujo completo, del login al comprobante, con los cinco escenarios, modo claro y oscuro, en escritorio y móvil |
 | **Decisiones**              | 33 ADRs en [`DECISIONS.md`](DECISIONS.md), más casos límite y "qué haría diferente"                               |
-| **En curso**                | Fase 11 en `docs/final`: README, DECISIONS y AI_USAGE finales · siguiente: integrar y entregar                    |
+| **En curso**                | Nada: entregado. La Fase 11 (documentación) entra con el PR de `docs/final`                                       |
 
 ### ¿Por qué en español?
 
