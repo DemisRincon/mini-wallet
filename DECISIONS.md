@@ -2,29 +2,31 @@
 
 Registro de decisiones en formato ADR (_Architecture Decision Record_): contexto → decisión → alternativas → consecuencias. Se agrega una entrada cada vez que un commit toma o cambia una decisión.
 
-| #                                                                                                       | Decisión                                                                     | Estado   |
-| ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | -------- |
-| [001](#adr-001--idioma-interfaz-y-documentación-en-español-código-en-inglés)                            | Interfaz y documentación en español (es-MX); código en inglés                | Aceptada |
-| [002](#adr-002--flujo-de-git-ramas-cortas-por-fase-con-pull-request-a-main)                             | Flujo de Git: ramas cortas por fase con Pull Request a `main`                | Aceptada |
-| [003](#adr-003--arquitectura-en-capas-con-puertos-y-adaptadores-hexagonal-ligera)                       | Capas con puertos y adaptadores (hexagonal ligera)                           | Aceptada |
-| [004](#adr-004--organización-por-funcionalidad-feature-folders)                                         | Organización del código por funcionalidad                                    | Aceptada |
-| [005](#adr-005--repository-pattern-con-interfaces)                                                      | Repository pattern con interfaces                                            | Aceptada |
-| [006](#adr-006--data-access-layer-dal-y-server-only)                                                    | Data Access Layer y `server-only`                                            | Aceptada |
-| [007](#adr-007--backend-for-frontend-con-route-handlers)                                                | Backend for Frontend con Route Handlers                                      | Aceptada |
-| [008](#adr-008--validación-en-las-fronteras-con-zod)                                                    | Validación en las fronteras con Zod                                          | Aceptada |
-| [009](#adr-009--value-objects-y-tipos-de-marca-dinero-en-centavos)                                      | Value Objects y tipos de marca (dinero en centavos)                          | Aceptada |
-| [010](#adr-010--errores-esperados-como-valores-resultt-e)                                               | Errores esperados como valores (`Result<T, E>`)                              | Aceptada |
-| [011](#adr-011--máquina-de-estados-con-uniones-discriminadas)                                           | Máquina de estados con uniones discriminadas                                 | Aceptada |
-| [012](#adr-012--idempotency-key-en-las-transferencias)                                                  | Idempotency key en las transferencias                                        | Aceptada |
-| [013](#adr-013--errores-de-api-con-problem-details-rfc-9457)                                            | Errores de API con Problem Details (RFC 9457)                                | Aceptada |
-| [014](#adr-014--strategy-para-los-escenarios-simulados)                                                 | Strategy para los escenarios simulados                                       | Aceptada |
-| [015](#adr-015--server-components-obtienen-datos-client-components-presentan-e-interactúan)             | Server Components obtienen datos; Client Components presentan e interactúan  | Aceptada |
-| [016](#adr-016--design-system-basado-en-tokens-y-variantes)                                             | Design system basado en tokens y variantes                                   | Aceptada |
-| [017](#adr-017--cicd-github-actions--vercel-con-previews-por-pr)                                        | CI/CD: GitHub Actions + Vercel con previews por PR                           | Aceptada |
-| [018](#adr-018--gestión-del-trabajo-con-github-projects-issues-y-milestones)                            | Gestión del trabajo con GitHub Projects, issues y milestones                 | Aceptada |
-| [019](#adr-019--tests-unitarios-con-jest-y-nextjest-en-lugar-de-vitest)                                 | Tests unitarios con Jest y `next/jest` (en lugar de Vitest)                  | Aceptada |
-| [020](#adr-020--supuestos-de-alcance-una-wallet-para-el-mercado-mexicano)                               | Supuestos de alcance: una wallet para el mercado mexicano                    | Aceptada |
-| [021](#adr-021--estructura-del-proyecto-según-nextjs-capas-un-componente-por-archivo-y-tipos-separados) | Estructura según Next.js: capas, un componente por archivo y tipos separados |
+| #                                                                                                       | Decisión                                                                            | Estado   |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------- |
+| [001](#adr-001--idioma-interfaz-y-documentación-en-español-código-en-inglés)                            | Interfaz y documentación en español (es-MX); código en inglés                       | Aceptada |
+| [002](#adr-002--flujo-de-git-ramas-cortas-por-fase-con-pull-request-a-main)                             | Flujo de Git: ramas cortas por fase con Pull Request a `main`                       | Aceptada |
+| [003](#adr-003--arquitectura-en-capas-con-puertos-y-adaptadores-hexagonal-ligera)                       | Capas con puertos y adaptadores (hexagonal ligera)                                  | Aceptada |
+| [004](#adr-004--organización-por-funcionalidad-feature-folders)                                         | Organización del código por funcionalidad                                           | Aceptada |
+| [005](#adr-005--repository-pattern-con-interfaces)                                                      | Repository pattern con interfaces                                                   | Aceptada |
+| [006](#adr-006--data-access-layer-dal-y-server-only)                                                    | Data Access Layer y `server-only`                                                   | Aceptada |
+| [007](#adr-007--backend-for-frontend-con-route-handlers)                                                | Backend for Frontend con Route Handlers                                             | Aceptada |
+| [008](#adr-008--validación-en-las-fronteras-con-zod)                                                    | Validación en las fronteras con Zod                                                 | Aceptada |
+| [009](#adr-009--value-objects-y-tipos-de-marca-dinero-en-centavos)                                      | Value Objects y tipos de marca (dinero en centavos)                                 | Aceptada |
+| [010](#adr-010--errores-esperados-como-valores-resultt-e)                                               | Errores esperados como valores (`Result<T, E>`)                                     | Aceptada |
+| [011](#adr-011--máquina-de-estados-con-uniones-discriminadas)                                           | Máquina de estados con uniones discriminadas                                        | Aceptada |
+| [012](#adr-012--idempotency-key-en-las-transferencias)                                                  | Idempotency key en las transferencias                                               | Aceptada |
+| [013](#adr-013--errores-de-api-con-problem-details-rfc-9457)                                            | Errores de API con Problem Details (RFC 9457)                                       | Aceptada |
+| [014](#adr-014--strategy-para-los-escenarios-simulados)                                                 | Strategy para los escenarios simulados                                              | Aceptada |
+| [015](#adr-015--server-components-obtienen-datos-client-components-presentan-e-interactúan)             | Server Components obtienen datos; Client Components presentan e interactúan         | Aceptada |
+| [016](#adr-016--design-system-basado-en-tokens-y-variantes)                                             | Design system basado en tokens y variantes                                          | Aceptada |
+| [017](#adr-017--cicd-github-actions--vercel-con-previews-por-pr)                                        | CI/CD: GitHub Actions + Vercel con previews por PR                                  | Aceptada |
+| [018](#adr-018--gestión-del-trabajo-con-github-projects-issues-y-milestones)                            | Gestión del trabajo con GitHub Projects, issues y milestones                        | Aceptada |
+| [019](#adr-019--tests-unitarios-con-jest-y-nextjest-en-lugar-de-vitest)                                 | Tests unitarios con Jest y `next/jest` (en lugar de Vitest)                         | Aceptada |
+| [020](#adr-020--supuestos-de-alcance-una-wallet-para-el-mercado-mexicano)                               | Supuestos de alcance: una wallet para el mercado mexicano                           | Aceptada |
+| [021](#adr-021--estructura-del-proyecto-según-nextjs-capas-un-componente-por-archivo-y-tipos-separados) | Estructura según Next.js: capas, un componente por archivo y tipos separados        |
+| [022](#adr-022--modelo-de-seguridad-de-una-app-bancaria)                                                | Modelo de seguridad de una app bancaria: controles implementados y brechas con plan |
+| [023](#adr-023--app-router-en-lugar-de-pages-router)                                                    | App Router en lugar de Pages Router                                                 |
 
 ---
 
@@ -880,3 +882,86 @@ _Por qué:_
 > - **`redirect()` y `notFound()` no quedan atrapados.**
 >
 > El fallback nunca muestra `error.message`: es un detalle interno, y en producción React lo reemplaza de todos modos. El boundary está en `shared/ui` porque lo van a reutilizar otras features, como la transferencia en la Fase 7. El estado de carga de "Reintentar" sale de `useTransition`, porque `retry()` corre dentro de una transición.
+
+---
+
+## ADR-022 — Modelo de seguridad de una app bancaria
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** el enunciado dice que no busca "seguridad ni autenticación real". Aun así, la app maneja dinero de millones de personas, y el pedido explícito es seguir los lineamientos de seguridad de una app bancaria.
+
+### Decisión
+
+La autenticación es simulada: no hay contraseña ni OTP. **Todo lo demás se construye como en producción.** Cada control está justificado y se puede probar.
+
+**Controles implementados** (en el código desde las Fases 1 a 6):
+
+| Amenaza                                    | Control                                                                                                                                                                                     | Dónde                         |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Robo o falsificación de la sesión          | Token firmado con HMAC-SHA256; cookie `httpOnly`, `Secure` en producción, `SameSite=Lax`; expira a las 2 horas; sin `SESSION_SECRET` en producción, la app no arranca                       | `server/auth/` (ADR-006, S14) |
+| Acceso sin autorización                    | `proxy.ts` redirige de forma optimista; la autorización real es `verifySession()` en el DAL, en cada lectura de datos; `withSession` en cada Route Handler; `server-only` en todo `server/` | `proxy.ts`, `server/dal.ts`   |
+| Que un usuario vea datos de otro (IDOR)    | El usuario sale siempre de la sesión, nunca de la URL ni del body; los ids de contacto son opacos                                                                                           | `server/services`, ADR-013    |
+| CSRF                                       | Next revisa el `Origin` en las Server Actions; las mutaciones de la API exigen el mismo origen (`sameOrigin`); `SameSite=Lax`                                                               | `server/http/handler.ts`      |
+| Entradas maliciosas o inválidas            | Zod en cada frontera; las reglas de dominio se revalidan en el servidor; montos enteros en centavos, con tope por transferencia                                                             | ADR-008, ADR-009, S9          |
+| Doble cargo y carreras                     | Idempotency key obligatoria; el débito es atómico y vuelve a revisar el saldo                                                                                                               | ADR-012                       |
+| Open redirect                              | `safeReturnTo` solo acepta rutas internas                                                                                                                                                   | `features/auth/return-to.ts`  |
+| Clickjacking, sniffing y fugas por Referer | `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS de 2 años, sin `X-Powered-By`                                                                             | `next.config.ts`              |
+| Datos financieros en cachés compartidas    | La API responde `private, no-store`; el usuario se cachea solo con `use cache: private`                                                                                                     | ADR-013                       |
+| Fuga de detalles internos                  | Errores RFC 9457 genéricos; la UI nunca muestra `error.message` ni stacks                                                                                                                   | ADR-013, ADR-021              |
+| Abuso del simulador                        | `x-mock-scenario` solo funciona con `MOCK_SCENARIOS_OVERRIDE=true`; `/design-system` devuelve 404 en producción                                                                             | ADR-014                       |
+| Secretos en el repositorio                 | `env.ts` validado con Zod, `.env.example` sin valores; los secretos solo viven en Vercel                                                                                                    | Fase 1                        |
+| Dependencias vulnerables                   | Dependabot                                                                                                                                                                                  | ADR-017                       |
+
+**Brechas, con su plan** (Fase 8.5, cuando ya existan todos los endpoints, y antes de los E2E para que los cubran):
+
+| #   | Brecha                                                               | Decisión                                                                                                                           | Por qué                                                                                                                                                                                                                                                                                          |
+| --- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| G1  | No hay Content-Security-Policy                                       | CSP estricta con nonce, generada en `proxy.ts`, según la guía `content-security-policy` de Next                                    | Es la defensa principal contra XSS. El nonce obliga a renderizar cada página por petición, pero las páginas con sesión ya son dinámicas porque leen la cookie; el login pierde su shell estático, un costo aceptable en un banco. El SRI con hashes es experimental en Next, y por eso no se usa |
+| G2  | Login y transferencias sin límite de intentos                        | Rate limiting por IP y por identificador (token bucket); responde 429 con `Retry-After`                                            | Frena la fuerza bruta y la enumeración. En el mock vive en memoria; en producción iría en Redis, porque las instancias serverless no comparten memoria (limitación documentada)                                                                                                                  |
+| G3  | El login revela si una cuenta existe ("No encontramos tu cuenta")    | Un mensaje único que no distingue si la cuenta existe                                                                              | Evita la enumeración de usuarios. En un banco real, el siguiente paso sería un OTP que se envía siempre                                                                                                                                                                                          |
+| G4  | La sesión no expira por inactividad                                  | 15 minutos de inactividad (sesión deslizante), más el tope absoluto de 2 horas; aviso antes de cerrar                              | Las apps bancarias cierran las sesiones abandonadas. Actualiza S14                                                                                                                                                                                                                               |
+| G5  | Logout no invalida el token en el servidor                           | Id de sesión (`sid`) dentro del token y un registro de sesiones en el servidor; logout lo revoca                                   | Un token robado deja de servir al cerrar sesión                                                                                                                                                                                                                                                  |
+| G6  | Correos y teléfonos completos en listas y comprobantes               | Enmascarar: `55 •••• 5678`, `an•••@correo.com`                                                                                     | Minimiza la exposición de datos personales en pantalla y en capturas                                                                                                                                                                                                                             |
+| G7  | Páginas con saldo en el historial o en el bfcache después del logout | Verificar `Cache-Control: no-store` en el HTML con sesión, en el build de producción; probar el botón "atrás" tras el logout (E2E) | Que alguien en el mismo equipo no vea el saldo de la persona anterior                                                                                                                                                                                                                            |
+| G8  | Sin auditoría de operaciones                                         | Logs estructurados con `requestId`, sin datos personales, para el login y cada transferencia                                       | Trazabilidad de operaciones de dinero (antes era un punto de la Fase 10)                                                                                                                                                                                                                         |
+| G9  | Auditoría de dependencias solo con Dependabot                        | `bun audit` en CI                                                                                                                  | Falla el PR si entra una vulnerabilidad conocida                                                                                                                                                                                                                                                 |
+| G10 | Atributos `autocomplete`                                             | `username` en el identificador; `off` en el monto                                                                                  | El gestor de contraseñas ayuda donde corresponde y no sugiere montos                                                                                                                                                                                                                             |
+| G11 | Revisión final                                                       | Pasada de `/security-review` sobre todo el diff antes de entregar                                                                  | Una segunda mirada sistemática                                                                                                                                                                                                                                                                   |
+
+### Fuera de alcance (se documenta en "Qué haría diferente")
+
+Contraseña, OTP o biometría (incluida la confirmación reforzada de transferencias), detección de fraude, cifrado de datos en reposo y base de datos transaccional real. El enunciado los excluye; se mencionan para dejar claro que se conocen.
+
+### Consecuencias
+
+- Las brechas G1 a G11 quedan en la Fase 8.5 del plan, cada una con su prueba.
+- La matriz de trazabilidad (PLAN §1.1) incluye la seguridad como requisito.
+
+---
+
+## ADR-023 — App Router en lugar de Pages Router
+
+**Estado:** aceptada (registrada el 2026-12-16; la decisión es de la Fase 1) · **Contexto:** el enunciado permite elegir entre `pages` y el App Router, y pide justificarlo.
+
+### Decisión
+
+Se usa el **App Router**.
+
+### Por qué
+
+- **Lo que el reto valora existe solo en el App Router:**
+  - Server Components, que leen datos en el servidor sin enviar su código al navegador;
+  - streaming con `Suspense` (el Home);
+  - Server Actions (el login funciona sin JavaScript);
+  - `catchError` por sección.
+- **Seguridad:** la lectura de datos vive en el servidor (DAL, `server-only`). En Pages Router, `getServerSideProps` serializa los props completos al cliente, y es más fácil filtrar campos de más.
+- **Layouts anidados y route groups:** `(public)` y `(wallet)` comparten la estructura de la página sin repetir código.
+- **Es el router que Next recomienda para proyectos nuevos.** Las funciones recientes (Cache Components, `proxy.ts`, `typedRoutes`) se diseñan para él.
+
+### Alternativas consideradas
+
+- **Pages Router:** es más conocido y tiene un modelo mental simple (todo es un Client Component con `getServerSideProps`). Pero no tiene streaming por sección, Server Actions ni Server Components, y la separación entre servidor y cliente es más débil.
+
+### Consecuencias
+
+- Hay que seguir las reglas de Server y Client Components (ADR-015, ADR-021).
+- Cache Components exige decidir explícitamente qué es dinámico (por ejemplo, `io()` antes de leer el reloj, en la precisión de ADR-021).

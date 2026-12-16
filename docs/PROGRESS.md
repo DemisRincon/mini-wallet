@@ -15,6 +15,29 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — docs: trazabilidad con el enunciado y modelo de seguridad bancaria · rama `feat/home`
+
+**Pedido:** asegurar que se siguen los lineamientos del enunciado al pie de la letra y que, por ser una app de banco, se cumplan todos los lineamientos de seguridad.
+
+**Qué se hizo:**
+
+- **PLAN §1.1, matriz de trazabilidad:** cada requisito del enunciado (pantallas, reglas, escenarios, requerimientos técnicos y entregables) tiene su fase, su lugar en el código y su estado.
+  - No había ningún requisito sin fase.
+  - Faltaban tres justificaciones que el enunciado pide de forma explícita:
+    - _Pages o App Router:_ se agrega ADR-023.
+    - _Estado (Zustand):_ se agrega en la Fase 7, al implementarlo.
+    - _Motor de E2E:_ se agrega en la Fase 9.
+- **ADR-022, modelo de seguridad:**
+  - inventario de los 13 controles ya implementados (amenaza → control → dónde);
+  - 11 brechas (G1 a G11), cada una con su decisión y su justificación: CSP con nonce, rate limiting, enumeración de cuentas en el login, expiración por inactividad, revocación de la sesión, datos personales enmascarados, `no-store` y botón "atrás" tras el logout, auditoría, `bun audit`, `autocomplete` y una revisión de seguridad final.
+- **Nueva Fase 8.5, "Seguridad bancaria":** va después de que existan todos los endpoints y antes de los E2E, para que estos cubran los controles. G1 a G5 quedan marcados como "nunca recortar".
+
+**Por qué así:** la autenticación simulada es la única concesión que permite el enunciado. Todo lo demás debe defenderse como si fuera producción, y cada control nuevo necesita su prueba.
+
+**Estado actual:** sin cambios de código; 524 tests en verde.
+
+---
+
 ## 2026-12-16 — feat(wallet): estados de carga, vacío y error en el Home · Fase 6 · rama `feat/home` · #31
 
 **Qué cambió:**

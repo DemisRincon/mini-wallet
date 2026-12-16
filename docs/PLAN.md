@@ -46,6 +46,44 @@
 
 ---
 
+## 1.1 Trazabilidad: cada requisito del enunciado → dónde se cumple
+
+Auditoría del 2026-12-16, al cerrar la Fase 6. Se revisa en cada PR: ningún requisito puede quedar sin fase asignada.
+
+| Requisito del enunciado                                                            | Dónde                                                                                 | Estado              |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------- |
+| **Login:** formulario con teléfono o email                                         | Fase 5 · `features/auth`, `domain/identity`                                           | ✅                  |
+| Login: validación de formato y campos requeridos                                   | Fase 5 · `loginSchema` (cliente y Server Action)                                      | ✅                  |
+| Login: estados de carga y error simulado                                           | Fase 5 · `useFormStatus`, cuenta `down@`                                              | ✅                  |
+| Login: persistencia de sesión mockeada                                             | Fase 5 · cookie firmada `httpOnly`                                                    | ✅                  |
+| Login: navegación al Home tras el éxito                                            | Fase 5 · `redirect` en la Server Action                                               | ✅                  |
+| **Home:** saldo y nombre del usuario                                               | Fase 6 · `BalanceCard`, `Greeting`                                                    | ✅                  |
+| Home: lista de movimientos recientes                                               | Fase 6 · `TransactionList`                                                            | ✅                  |
+| Home: estados de carga, vacío y error                                              | Fase 6 · skeletons, `TransactionsEmpty`, `SectionErrorBoundary`                       | ✅                  |
+| Home: botón para iniciar una transacción                                           | Fase 6 · "Enviar dinero"                                                              | ✅                  |
+| Home: diseño responsivo                                                            | Fase 6 (layout móvil primero) · se verifica en la Fase 9 (E2E en iPhone)              | ⚠️ pendiente de E2E |
+| **Transacción:** ingresar monto                                                    | Fase 7                                                                                | ⏳                  |
+| Transacción: contacto favorito o nuevo, guardado (mock)                            | Fase 7 · API `/api/contacts` lista desde la Fase 4                                    | ⏳ UI               |
+| Transacción: resumen antes de confirmar                                            | Fase 7                                                                                | ⏳                  |
+| Transacción: confirmar con respuesta mockeada                                      | Fase 8 · API `/api/transfers` lista desde la Fase 4                                   | ⏳ UI               |
+| Transacción: comprobante o pantalla de éxito                                       | Fase 8                                                                                | ⏳                  |
+| **Reglas:** monto > 0, saldo suficiente, destinatario obligatorio                  | Fase 2 (dominio) + Fase 4 (servidor, autoridad) · en la UI, Fase 7                    | ✅ servidor · ⏳ UI |
+| **Confirmación aleatoria:** éxito, red con reintento, fondos, timeout, desconocido | Fase 4 (servidor, ADR-014) · en la UI, Fase 8                                         | ✅ servidor · ⏳ UI |
+| Next.js + TypeScript                                                               | Fase 1                                                                                | ✅                  |
+| Rendering SSR, CSR o mixto, justificado                                            | ADR-015                                                                               | ✅                  |
+| Pages o App Router, justificado                                                    | ADR-023                                                                               | ✅                  |
+| Estado a elección, justificado                                                     | ADR-015 (servidor) · el borrador con Zustand se justifica en la Fase 7 (ADR nuevo)    | ⏳                  |
+| Servicios con API Routes y datos mock                                              | Fase 4 · ADR-007                                                                      | ✅                  |
+| Tests unitarios de validaciones, hooks y componentes críticos                      | Validaciones y componentes ✅ · hooks en la Fase 8 (`useTransferSubmission`, con MSW) | ⏳ hooks            |
+| E2E con Playwright, justificado                                                    | Fase 9 · se justifica en un ADR de la Fase 9                                          | ⏳                  |
+| README con instrucciones, librerías y limitaciones                                 | Se actualiza en cada fase · la versión final, en la Fase 11                           | ⏳                  |
+| DECISIONS: estructura, UI vs. lógica, edge cases, qué haría diferente              | ADR-001 a ADR-023 · las secciones de edge cases y "con más tiempo", en la Fase 11     | ⏳                  |
+| AI_USAGE.md                                                                        | Fase 11 (la bitácora se lleva en PROGRESS)                                            | ⏳                  |
+| Tiempo real invertido, en el README                                                | Fase 11                                                                               | ⏳                  |
+| **Contexto de app financiera con millones de usuarios:** seguridad y escalabilidad | ADR-022 (modelo de seguridad) · Fase 8.5                                              | ⏳                  |
+
+---
+
 ## 2. Decisiones de arquitectura (resumen; se detallan en DECISIONS.md)
 
 ### 2.1 Estructura (`src/`, organización por feature + capas)
@@ -376,6 +414,28 @@ bun run lint && bun run typecheck && bun run test && bun run build
 
 ---
 
+### Fase 8.5 — Seguridad bancaria (ADR-022)
+
+Va después de la Fase 8, para que existan todos los endpoints, y antes de la Fase 9, para que los E2E cubran estos controles.
+
+- [ ] G1 · CSP estricta con nonce en `proxy.ts` (más `frame-ancestors 'none'`, `form-action 'self'`, `base-uri 'none'`); probar que no hay violaciones en ninguna pantalla
+- [ ] G2 · Rate limiting en el login y en `POST /api/transfers` (429 con `Retry-After`; mensaje en español)
+- [ ] G3 · Mensaje de login que no revela si la cuenta existe
+- [ ] G4 · Expiración por inactividad de 15 minutos (sesión deslizante) más el tope de 2 horas; aviso antes de cerrar; actualizar S14
+- [ ] G5 · Revocación de la sesión en el servidor al hacer logout (`sid` y un registro de sesiones)
+- [ ] G6 · Enmascarar teléfonos y correos en las listas y el comprobante
+- [ ] G7 · `Cache-Control: no-store` en el HTML con sesión, verificado en el build; el botón "atrás" tras el logout no muestra datos
+- [ ] G8 · Logs de auditoría estructurados con `requestId`, sin datos personales
+- [ ] G9 · `bun audit` en CI
+- [ ] G10 · Atributos `autocomplete` correctos
+- [ ] G11 · `/security-review` sobre todo el código
+
+**Tests:** cada control con su prueba unitaria o de API; en la Fase 9, los E2E de la CSP (sin violaciones en consola), del 429, de la expiración por inactividad y del botón "atrás" tras el logout.
+
+**Commits:** `feat(security): …` uno por control.
+
+---
+
 ### Fase 9 — E2E con Playwright
 
 **Justificación:** recomendado por la doc oficial de Next; motores Chromium/**WebKit**/Firefox (WebKit ≈ Safari iOS, clave para un challenge mobile); emulación de dispositivos; auto-wait; trace viewer; `page.route` para interceptar. Cypress no soporta WebKit de forma estable y es más lento en paralelo.
@@ -405,7 +465,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [ ] Metadata por página, `not-found`, `global-error`
 - [ ] Microinteracciones sobrias (transición entre pasos, check de éxito) con `prefers-reduced-motion`
 - [ ] Revisar bundle (`next build` output), eliminar dependencias no usadas
-- [ ] Logs estructurados con `requestId` en servidor (`instrumentation.ts` opcional)
+- [ ] ~~Logs estructurados con `requestId`~~ → pasó a la Fase 8.5 (G8)
 - [ ] Verificar el deploy de producción (ya automático desde la Fase 1) y documentar en README la limitación de la mock DB en memoria entre instancias serverless
 - [ ] Pasada final de `/code-review` sobre todo el diff
 
@@ -426,13 +486,13 @@ bun run lint && bun run typecheck && bun run test && bun run build
 
 ## 4. Calendario (3 días)
 
-| Día | Fases      | Hito                                                      |
-| --- | ---------- | --------------------------------------------------------- |
-| 1   | 1, 2, 3, 4 | Tooling, dominio testeado, design system, API funcionando |
-| 2   | 5, 6, 7, 8 | Flujo completo Login → Home → Transferencia → Comprobante |
-| 3   | 9, 10, 11  | E2E verde, pulido, docs, deploy, entrega                  |
+| Día | Fases          | Hito                                                                   |
+| --- | -------------- | ---------------------------------------------------------------------- |
+| 1   | 1, 2, 3, 4     | Tooling, dominio testeado, design system, API funcionando              |
+| 2   | 5, 6, 7, 8     | Flujo completo Login → Home → Transferencia → Comprobante              |
+| 3   | 8.5, 9, 10, 11 | Seguridad bancaria (ADR-022), E2E verde, pulido, docs, deploy, entrega |
 
-Margen: si el tiempo aprieta, recortar en este orden: `/design-system` page → paginación "ver más" → compartir comprobante → modo oscuro. **Nunca recortar**: reglas en servidor, los 5 escenarios, tests de dominio, docs.
+Margen: si el tiempo aprieta, recortar en este orden: `/design-system` page → paginación "ver más" → compartir comprobante → modo oscuro. **Nunca recortar**: los controles de seguridad G1 a G5 (ADR-022), reglas en servidor, los 5 escenarios, tests de dominio, docs.
 
 ## 5. Preparación para la entrevista en vivo
 
