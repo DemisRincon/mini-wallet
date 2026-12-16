@@ -72,8 +72,8 @@ src/
     money/money.ts              # Cents, parseAmount, format
     identity/identifier.ts      # email | teléfono MX, normalización
     messages.ts                 # textos en español por código de error
-    user.ts · contact.ts · transaction.ts
-    transfer/rules.ts · transfer/errors.ts · transfer/types.ts
+    user.types.ts · contact.types.ts · transaction.types.ts
+    transfer/rules.ts · transfer/errors.ts
   server/                       # 'server-only'
     env.ts                      # variables de entorno validadas con Zod
     session.ts · dal.ts (verifySession, getCurrentUser)
@@ -207,10 +207,10 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [x] `result.ts` (`Ok`/`Err`) y `brand.types.ts`; ids con marca (`UserId`, `ContactId`, `TransferId`, `IdempotencyKey`) en `ids.ts`
 - [x] `money.ts`: `Cents`, `toCents`, `parseAmount(string): Result<Cents, AmountError>`, `formatMXN`, `add`/`subtract`/`compare`
 - [x] `identifier.ts`: `parseIdentifier` + `identifierSchema` (Zod) email | teléfono MX (10 dígitos, acepta `+52`, espacios, guiones, paréntesis, puntos) → `Identifier` normalizado con `kind`
-- [ ] Modelos: `User`, `Contact`, `Transaction` (unión discriminada `incoming | outgoing`, `status`), `Transfer`
-- [ ] `transfer/errors.ts`: `TransferRuleViolation` (`AMOUNT_NOT_POSITIVE`, `INSUFFICIENT_BALANCE`, `RECIPIENT_REQUIRED`, `SELF_TRANSFER`, `AMOUNT_TOO_LARGE`) y `TransferFailure` (`NETWORK_ERROR`, `INSUFFICIENT_FUNDS`, `TIMEOUT`, `UNKNOWN`)
-- [ ] `transfer/rules.ts`: `validateTransfer({ amount, recipient, balance, sender })` → `Result<ValidTransfer, Violation[]>`. Reglas como **array de funciones** → agregar una regla nueva (ej. límite diario, comisión) es una línea (útil para la entrevista en vivo)
-- [ ] Mensajes de usuario en español centralizados (`messages.ts`), mapeados por código — creado con los del identificador; faltan los de transferencias (#16)
+- [x] Modelos: `User`, `Contact`, `Transaction` (unión discriminada `incoming | outgoing`, `status`); la transferencia validada es `ValidTransfer` (en `transfer/rules.ts`)
+- [x] `transfer/errors.ts`: `TransferRuleViolation` (`RECIPIENT_REQUIRED`, `SELF_TRANSFER`, `AMOUNT_NOT_POSITIVE`, `AMOUNT_ABOVE_LIMIT`, `INSUFFICIENT_BALANCE`) y `TransferFailure` (`NETWORK_ERROR`, `INSUFFICIENT_FUNDS`, `TIMEOUT`, `UNKNOWN`) con `recoveryFor` (qué puede hacer la persona después)
+- [x] `transfer/rules.ts`: `validateTransfer({ amount, recipient, balance, sender })` → `Result<ValidTransfer, Violation[]>`. Reglas como **array de funciones** → agregar una regla nueva (ej. límite diario, comisión) es una línea (útil para la entrevista en vivo)
+- [x] Mensajes de usuario en español centralizados (`messages.ts`), mapeados por código: identificador, monto, reglas y fallos
 
 **Tests (casos borde obligatorios):** `0`, `-5`, `"0.001"`, `"1,000.50"`, `"1.000,50"`, `"abc"`, `""`, `"  10 "`, `0.1+0.2`, monto = saldo (válido), saldo + 1 centavo (inválido), números > `MAX_SAFE_INTEGER`, destinatario vacío, auto-transferencia, teléfono con `+52`, email en mayúsculas.
 **Verificación:** cobertura 100 % en `domain/`.

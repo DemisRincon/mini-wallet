@@ -15,6 +15,47 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — feat(domain): reglas de negocio de la transferencia · Fase 2 · rama `feat/domain` · #16
+
+**Qué cambió:**
+
+- **Modelos** (solo tipos, en archivos `.types.ts`):
+  - `User`;
+  - `Contact`: su `userId` es la cuenta a la que llega el dinero;
+  - `Transaction`: una unión discriminada por `direction` (`incoming | outgoing`), con `status` (`completed | pending | failed`) y montos siempre positivos.
+- `transfer/rules.ts`: `validateTransfer(draft, rules?)` devuelve `Result<ValidTransfer, TransferRuleViolation[]>`.
+  - Las reglas son una **lista de funciones**: agregar una regla nueva, como un límite diario o una comisión, es una línea.
+  - Hay un test que lo demuestra.
+  - Devuelve **todas** las violaciones a la vez, en un orden estable, para que el formulario las muestre juntas.
+- **Reglas del reto:**
+  - el monto debe ser mayor que cero;
+  - el saldo debe alcanzar (gastar exactamente el saldo es válido; un centavo más no);
+  - el destinatario es obligatorio.
+- **Reglas extra:**
+  - no enviarse dinero a uno mismo;
+  - tope de **$50,000.00** por envío.
+- `ValidTransfer` tiene tipo de marca: un objeto armado a mano no compila. Además, una transferencia sin destinatario nunca es válida, aunque se use una lista de reglas propia.
+- `transfer/errors.ts`: los 4 fallos del servidor que pide el reto, con `recoveryFor`, que indica qué puede hacer la persona después:
+
+  | Fallo                | Qué hace la persona después                                             |
+  | -------------------- | ----------------------------------------------------------------------- |
+  | Red                  | Reintentar, con la misma idempotency key                                |
+  | Fondos insuficientes | Editar el monto                                                         |
+  | Timeout              | **Verificar el estado** antes de reintentar, para evitar un doble cargo |
+  | Desconocido          | Soporte, con su código                                                  |
+
+- `messages.ts`: textos en español para errores de monto, violaciones de reglas y fallos del servidor. El tope se escribe con `formatMXN`, así que el texto no puede desincronizarse del valor.
+- **Cambio de nombre respecto del plan:** la violación del tope se llama `AMOUNT_ABOVE_LIMIT`, porque `AMOUNT_TOO_LARGE` ya existe en `money` con otro significado (fuera del rango seguro).
+- Tests escritos antes de la implementación: 19 casos nuevos.
+
+**Por qué:** es una función pura que comparten el formulario y la API (ADR-003). El cliente avisa al instante y el servidor vuelve a validar, porque con dinero nunca se confía en el cliente. Qué hacer ante cada fallo es una decisión de negocio y vive en el dominio, para que todas las pantallas reaccionen igual.
+
+**Estado actual:** 133 tests en verde y 100 % de cobertura en `domain/`. Se probó cambiar `amount > balance` por `>=`: fallaron 2 tests (gastar exactamente el saldo y enviar exactamente el tope). El archivo se restauró. Con esto quedan completos los cuatro issues de la Fase 2 (#13–#16).
+
+**Cómo verificar:** `bun run test:coverage`.
+
+---
+
 ## 2026-12-15 — feat(domain): validación del identificador de login · Fase 2 · rama `feat/domain` · #15
 
 **Qué cambió:**
