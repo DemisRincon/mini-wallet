@@ -42,10 +42,14 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
-  projects: targets.map(({ name, port, use }) => ({
-    name,
-    use: { ...use, baseURL: `http://localhost:${port}` },
-  })),
+  // Each target first signs in its demo accounts against its own server (auth.setup.ts).
+  projects: targets.flatMap(({ name, port, use }) => {
+    const baseURL = `http://localhost:${port}`;
+    return [
+      { name: `setup-${name}`, testMatch: /auth\.setup\.ts/, use: { ...use, baseURL } },
+      { name, dependencies: [`setup-${name}`], use: { ...use, baseURL } },
+    ];
+  }),
   webServer: targets.map(({ port }) => ({
     command: "bun run start",
     url: `http://localhost:${port}/login`,

@@ -27,8 +27,11 @@ test.describe("login", () => {
     await expect(page).toHaveURL(/\/login$/);
   });
 
-  test("signs in by phone and keeps the session after a reload", async ({ page, signIn }) => {
-    await signIn("55 1234 5678");
+  test("signs in by phone and keeps the session after a reload", async ({
+    page,
+    signInWithForm,
+  }) => {
+    await signInWithForm("55 1234 5678");
     await expect(page.getByRole("heading", { name: /Hola, Ana/ })).toBeVisible();
     await page.reload();
     await expect(page).toHaveURL(/\/home$/);
@@ -48,9 +51,9 @@ test.describe("protected pages", () => {
 
   test("logout ends the session: back and a direct visit both land on login", async ({
     page,
-    signIn,
+    signInWithForm,
   }) => {
-    await signIn();
+    await signInWithForm();
     // Marks this document: after logout the login page loads itself again as a new
     // document (G7), and the marker disappears with the old one.
     await page.evaluate(() => Object.assign(window, { __signedInDocument: true }));

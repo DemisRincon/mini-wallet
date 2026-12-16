@@ -1323,6 +1323,11 @@ Se usa el **App Router**.
 - **Escenarios forzados** con `page.route`, que agrega el header `x-mock-scenario` (ADR-014; el servidor de E2E lo permite con `MOCK_SCENARIOS_OVERRIDE=true`).
 - **Un fixture automático** (`guard`) hace fallar cualquier prueba con una violación del CSP o un error de JavaScript sin atrapar.
 - **`SESSION_SECRET` desechable por corrida:** producción no arranca sin uno, y nunca es el secreto real.
+- **Una sesión por cuenta, creada una vez por proyecto** (`auth.setup.ts`, guardada con `storageState`):
+  - **Por qué:** con la suite completa, cada proyecto hacía unos 24 logins por minuto. El límite de 20 por minuto (G2) los frenaba, con razón.
+  - **`signIn(cuenta)`** reutiliza la sesión guardada.
+  - **`signInWithForm`** queda para las pruebas cuyo tema es el login. Lo usa también el logout, que revoca su propia sesión y no debe tocar la compartida.
+  - **No se relaja el límite para las pruebas:** las pruebas se adaptan a la app.
 
 ### WebKit solo en CI
 

@@ -15,6 +15,20 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — test(e2e): una sesión por cuenta y por proyecto · Fase 9 · rama `feat/e2e-playwright` · ADR-030
+
+**Por qué:** al sumar las pruebas de accesibilidad, cada proyecto llegó a unos 24 logins por minuto. El límite de login (G2, 20 por minuto) empezó a responder "Demasiados intentos". La app hacía lo correcto, así que cambian las pruebas, no el límite.
+
+**Qué:**
+
+- **Un proyecto `setup-*` por destino** (`e2e/auth.setup.ts`): inicia sesión una vez con cada cuenta de demostración (`demo`, `empty`, `error`), por el formulario real, y guarda la sesión.
+- **`signIn(cuenta)`** abre el inicio con esa sesión guardada.
+- **`signInWithForm`** se queda para las pruebas del login y del logout.
+
+**Verificado:** 58 de 58 en dos corridas: 52 pruebas más 6 de setup.
+
+---
+
 ## 2026-12-16 — test(e2e): transferencia y escenarios de confirmación · Fase 9 · rama `feat/e2e-playwright` · #42
 
 **Qué cubren (`e2e/transfer.spec.ts`, `e2e/confirmation.spec.ts`), en escritorio y móvil:**

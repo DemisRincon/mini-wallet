@@ -1,4 +1,6 @@
-import { test as base, expect, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import { test as base, expect, type BrowserContext, type Page } from "@playwright/test";
+import { sessionFile, type Account } from "./accounts";
 
 /** The confirmation scenarios of the mock server (ADR-014). */
 export type Scenario = "success" | "network_error" | "insufficient_funds" | "timeout" | "unknown";
@@ -6,8 +8,13 @@ export type Scenario = "success" | "network_error" | "insufficient_funds" | "tim
 type Fixtures = {
   /** Fails the test on any CSP violation or uncaught page error (ADR-029). */
   guard: void;
-  /** Signs in through the real login form. */
-  signIn: (identifier?: string) => Promise<void>;
+  /**
+   * Opens the home page with the account's session saved by auth.setup.ts. For tests
+   * whose subject is not the login itself (ADR-030).
+   */
+  signIn: (account?: Account) => Promise<void>;
+  /** Signs in through the real login form: a new session, which the test may end. */
+  signInWithForm: (identifier?: string) => Promise<void>;
   /**
    * Forces the outcome of the next sends: one scenario per POST /api/transfers, the
    * last one repeating. Injects the header the server honours in tests (ADR-014).
@@ -38,7 +45,18 @@ export const test = base.extend<Fixtures>({
     { auto: true },
   ],
 
-  signIn: async ({ page }, provide) => {
+  signIn: async ({ page }, provide, testInfo) => {
+    await provide(async (account = "demo@wallet.test") => {
+      const saved = JSON.parse(
+        await readFile(sessionFile(testInfo.project.name, account), "utf8"),
+      ) as { cookies: Parameters<BrowserContext["addCookies"]>[0] };
+      await page.context().addCookies(saved.cookies);
+      await page.goto("/home");
+      await expect(page).toHaveURL(/\/home$/);
+    });
+  },
+
+  signInWithForm: async ({ page }, provide) => {
     await provide(async (identifier = "demo@wallet.test") => {
       await page.goto("/login");
       await page.getByLabel("Correo o celular").fill(identifier);
