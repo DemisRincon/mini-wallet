@@ -15,6 +15,26 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(ui): páginas de error y "no encontrado" en español · Fase 10 · rama `feat/hardening` · #45
+
+**Qué:**
+
+- **`app/not-found.tsx`:** "No encontramos esta página", con su título y enlace al inicio. Antes salía la página de Next en inglés ("404 This page could not be found"). La página de diseño en producción usa la misma.
+- **`app/error.tsx` y `app/global-error.tsx`:** "Algo salió mal", con Reintentar e Ir al inicio. Nunca muestran el mensaje del error; el `digest` del servidor se vuelve un código de soporte. `global-error` trae su propio `<html lang="es-MX">`, estilos y título.
+- **Las vistas viven en `shared/ui`** (ADR-021): `StatusPage` y `PageError`. `supportCode` pasó a `shared/lib`, para usarlo fuera de las transferencias.
+- **Un comprobante inexistente o ajeno** muestra `ReceiptNotFound`, la misma respuesta para los dos casos.
+
+**Hallazgo:** el `guard` de los E2E detectó React #419 en el comprobante inexistente. `notFound()`, lanzado dentro de un `Suspense` en streaming, hacía que React abandonara el boundary y lo volviera a pintar en el cliente, con un error en la consola. Ya pasaba antes, pero nadie lo veía. Ahora la sección pinta el mensaje sin lanzar nada. El código HTTP sigue en 200, como antes, porque el streaming ya empezó.
+
+**Metadata:** los títulos ya eran únicos por página: Inicia sesión, Inicio, Enviar dinero, Revisa tu envío y Comprobante.
+
+**Verificado:**
+
+- **E2E nuevos (`not-found.spec`):** la dirección inexistente, la página de diseño en producción y el comprobante ajeno, más axe en ambas páginas de "no encontrado".
+- **4 pruebas unitarias,** entre ellas que el mensaje del error nunca aparece.
+
+---
+
 ## 2026-12-16 — fix(a11y): el foco va al título de cada página · Fase 10 · rama `feat/hardening` · #44 · ADR-031
 
 **Problema, medido con Playwright:** tras cada paso del envío (inicio → formulario → resumen → comprobante), el foco quedaba en `<body>`. Quien usa teclado o lector de pantalla volvía al principio del documento (WCAG 2.4.3). Next anuncia el título nuevo, pero no mueve el foco.

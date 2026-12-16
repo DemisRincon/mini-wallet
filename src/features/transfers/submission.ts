@@ -1,5 +1,6 @@
 import type { ApiFailure } from "@/shared/api/client.types";
 import type { SubmissionAction, SubmissionFailure, SubmissionState } from "./submission.types";
+import { supportCode } from "@/shared/lib/support-code";
 
 export const INITIAL_SUBMISSION: SubmissionState = { status: "idle" };
 
@@ -40,8 +41,7 @@ export function submissionReducer(
   }
 }
 
-/** Short enough to read over the phone, long enough to find the request in the logs. */
-export const supportCode = (id: string) => id.replaceAll("-", "").slice(0, 8).toUpperCase();
+export { supportCode };
 
 /**
  * Turns an API failure into what the person can do next. Exhaustive over every

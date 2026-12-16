@@ -62,6 +62,15 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expectAccessible(page, "receipt");
     });
 
+    test("the not-found pages", async ({ page, signIn }) => {
+      await page.goto("/no-existe");
+      await expectAccessible(page, "not found");
+      await signIn();
+      await page.goto("/transfer/receipt/tr_00000000000000000000000000000000");
+      await expect(page.getByText("No encontramos este comprobante")).toBeVisible();
+      await expectAccessible(page, "receipt not found");
+    });
+
     test("home without movements", async ({ page, signIn }) => {
       await signIn("empty@wallet.test");
       await expect(page.getByText("Aún no tienes movimientos")).toBeVisible();

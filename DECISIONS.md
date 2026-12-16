@@ -816,6 +816,9 @@ _Por qué:_ es la recomendación de Next (`server-and-client-components.md`). En
 
 - **Route groups** `(public)` y `(wallet)`: layouts distintos sin cambiar la URL.
 - **Archivos especiales por segmento** cuando aportan (`not-found`, y en la Fase 6 el manejo de errores con `catchError`).
+  - **Fase 10:** `not-found.tsx`, `error.tsx` y `global-error.tsx` en la raíz, en español. Sus vistas (`StatusPage`, `PageError`) viven en `shared/ui`.
+  - **`PageError` nunca muestra el mensaje del error:** convierte el `digest` en un código de soporte.
+  - **El comprobante de un folio desconocido no llama a `notFound()`:** lanzado dentro del streaming, React abandonaba el boundary y lo volvía a pintar en el cliente, con un error en la consola (React #419, encontrado por el `guard` de los E2E).
 - **`proxy.ts`** en la raíz de `src`.
 - **`server-only`** en `server/` para evitar el "environment poisoning" que describe la guía.
 - **Sin carpetas `_private` dentro de `app/`:** con la estrategia elegida no hace falta colocar código en `app/`.

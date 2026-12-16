@@ -464,7 +464,7 @@ Va después de la Fase 8, para que existan todos los endpoints, y antes de la Fa
 ### Fase 10 — Hardening y pulido
 
 - [x] Revisión de a11y: orden de foco, foco al cambiar de paso, mensajes anunciados, contraste. El foco caía en `<body>` tras cada paso; ahora va al título (ADR-031). Los anuncios y el contraste ya estaban cubiertos (axe en modo claro y oscuro, `theme.test.ts`)
-- [ ] Metadata por página, `not-found`, `global-error`
+- [x] Metadata por página, `not-found`, `global-error`. Títulos únicos; 404 en español; `error.tsx` y `global-error.tsx` con código de soporte; el comprobante inexistente se muestra sin `notFound()` (React #419)
 - [ ] Microinteracciones sobrias (transición entre pasos, check de éxito) con `prefers-reduced-motion`
 - [ ] Revisar bundle (`next build` output), eliminar dependencias no usadas
 - [ ] ~~Logs estructurados con `requestId`~~ → pasó a la Fase 8.5 (G8)
