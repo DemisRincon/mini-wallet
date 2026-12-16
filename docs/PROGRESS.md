@@ -15,6 +15,14 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — docs: revisión final de código de la Fase 10 · rama `feat/hardening` · #47
+
+**Qué:** `/code-review` en nivel high sobre todo el diff de la fase (`main...feat/hardening`): el foco en el título, las páginas de error, las microinteracciones y la revisión del bundle. **Sin hallazgos importantes.**
+
+**Falta de la fase:** verificar producción después del merge.
+
+---
+
 ## 2026-12-16 — chore(deps): revisión del bundle; se quita `ts-node` · Fase 10 · rama `feat/hardening` · #47 · ADR-033
 
 **Medido (gzip, primera carga):** de 199 KB (`/`, 404) a 217 KB (`/transfer`). La base común es casi todo: React DOM 72 KB, el router de Next 51 KB, Zod 30 KB y Sonner 9 KB. Lo propio de cada ruta suma 18 KB o menos.
