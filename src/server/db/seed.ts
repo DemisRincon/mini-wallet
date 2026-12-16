@@ -150,7 +150,12 @@ function history(
 /** Fresh demo data. `now` anchors the dates so the history always looks recent. */
 export function seed(now: Date): MockDb {
   const byId = new Map(ACCOUNTS.map((account) => [account.id, account]));
-  const db: MockDb = { users: new Map(), contacts: new Map(), transactions: new Map() };
+  const db: MockDb = {
+    users: new Map(),
+    contacts: new Map(),
+    transactions: new Map(),
+    transfers: new Map(),
+  };
 
   for (const account of ACCOUNTS) {
     const record: UserRecord = {

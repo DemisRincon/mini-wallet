@@ -10,11 +10,11 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 |                             |                                                                                                                                                                                                                  |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Fase**                    | 4 — Capa de servidor (en curso): base de datos en memoria ✅ · Fase 3 integrada en el PR #61                                                                                                                     |
+| **Fase**                    | 4 — Capa de servidor (en curso): base de datos en memoria ✅ · repositorios y servicios ✅                                                                                                                       |
 | **Qué se puede probar hoy** | La portada en producción (https://mini-wallet-zeta.vercel.app) y, en local con `bun dev`, la vitrina del design system en `/design-system`. El dominio y los componentes se prueban con `bun run test:coverage`. |
 | **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                                                                     |
 | **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                                                              |
-| **En curso**                | Rama `feat/server` · siguiente: repositorios y servicios (#22)                                                                                                                                                   |
+| **En curso**                | Rama `feat/server` · siguiente: Route Handlers de me, movimientos y contactos (#23)                                                                                                                              |
 
 ### ¿Por qué en español?
 

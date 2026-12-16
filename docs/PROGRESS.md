@@ -15,6 +15,44 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(server): repositorios y servicios · Fase 4 · rama `feat/server` · #22
+
+**Qué cambió:**
+
+- **Puertos** (`server/repositories/ports.ts`): `UserRepository`, `WalletRepository`, `ContactRepository` y `TransferRepository`, con métodos de intención de negocio (ADR-005). La implementación en memoria vive en `in-memory.ts`.
+- **Servicios** con dependencias inyectadas (repositorios, latencia, reloj y escenario):
+
+  | Servicio    | Qué hace                                                                                                                   |
+  | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+  | `auth`      | Busca la cuenta por correo o por celular                                                                                   |
+  | `wallet`    | Resumen y movimientos con cursor opaco (base64url); `error@` responde "servicio no disponible"                             |
+  | `contacts`  | Lista y agrega contactos. Rechaza cuentas inexistentes, a uno mismo y duplicados, aunque se guarden con otro identificador |
+  | `transfers` | Ver la tabla de abajo                                                                                                      |
+
+- **`transfers`**, paso a paso:
+  1. revisa la clave de idempotencia;
+  2. valida con **las mismas reglas de dominio que el formulario**;
+  3. sortea el escenario;
+  4. `settle` hace en un solo bloque síncrono: vuelve a revisar el saldo, debita, acredita, registra los dos movimientos y guarda el resultado bajo la clave.
+- **`server/container.ts`:** raíz de composición, el único lugar que sabe qué implementación se usa.
+- **ADR-014:** precisiones sobre qué escenarios mueven dinero. `timeout` sí mueve dinero, y por eso el cliente debe consultar el estado antes de reintentar.
+
+**Por qué:** el dinero se decide en el servidor. Que la API no confíe en el cliente, y que repetir una petición nunca cobre dos veces, es lo que más pesa en una wallet.
+
+**Estado actual:** 353 tests en verde, con `transfers.ts` al 100 %. Se probaron estas situaciones:
+
+- **misma clave en paralelo:** un solo cargo;
+- **misma clave con otro monto:** `KEY_REUSED`;
+- **dos envíos en paralelo que agotan el saldo:** el segundo falla en `settle`;
+- **reintento después de un error de red:** se completa;
+- **mutación:** quitar la revisión de saldo en `settle` hace fallar un test.
+
+**Pendiente en #24:** la app todavía usa `alwaysSucceed`; ahí se conecta el sorteo aleatorio.
+
+**Cómo verificar:** `bun run test -- server`.
+
+---
+
 ## 2026-12-16 — feat(server): base de datos en memoria con datos semilla · Fase 4 · rama `feat/server` · #21
 
 **Qué cambió:**

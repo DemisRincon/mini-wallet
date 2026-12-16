@@ -483,6 +483,19 @@ El reto pide que la confirmación responda **de forma aleatoria** con cinco esce
 
 ---
 
+### Precisiones de la implementación (#22)
+
+| Escenario            | ¿Se mueve el dinero?                  | Por qué                                                                                                                                                                         |
+| -------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `success`            | Sí                                    | —                                                                                                                                                                               |
+| `timeout`            | **Sí**, pero la respuesta llega tarde | Es el caso que hace valioso el `GET /api/transfers/[key]`: el cliente no sabe si se cobró y debe **consultar antes de reintentar**                                              |
+| `network_error`      | No                                    | Falló antes de llegar al servidor; reintentar con la misma clave es seguro                                                                                                      |
+| `unknown`            | No                                    | —                                                                                                                                                                               |
+| `insufficient_funds` | No                                    | Simula que el saldo cambió entre la validación y el cargo. Además existe el caso real: `settle` vuelve a revisar el saldo de forma atómica, y lo prueba un test de concurrencia |
+
+- **Antes de sortear el escenario**, se validan las reglas de dominio y se busca la clave de idempotencia. Si la clave ya tiene un resultado, se responde con él sin volver a sortear: reintentar nunca cobra dos veces.
+- **El sorteo es una dependencia inyectada** (`ScenarioPicker`). Los tests eligen el escenario; la app conecta el sorteo aleatorio en #24.
+
 ## ADR-015 — Server Components obtienen datos; Client Components presentan e interactúan
 
 **Fecha:** 2026-12-15

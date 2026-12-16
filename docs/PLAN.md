@@ -268,7 +268,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
   - `broke@wallet.test` → saldo bajo
   - `error@wallet.test` → falla al cargar Home (estado de error)
   - identificador no registrado → error de login
-- [ ] Repositorios con **interfaces** (`WalletRepository`, `ContactRepository`, `TransferRepository`) → reemplazables por backend real
+- [x] Repositorios con **interfaces** (`WalletRepository`, `ContactRepository`, `TransferRepository`) → reemplazables por backend real
 - [x] `latency.ts`: latencia simulada configurable (`MOCK_LATENCY_MS`)
 - [ ] `http/problem.ts`: respuestas `application/problem+json` tipadas (`code`, `title`, `detail`, `retryable`, `requestId`)
 - [ ] `withSession(handler)`: verifica sesión → 401 problem
