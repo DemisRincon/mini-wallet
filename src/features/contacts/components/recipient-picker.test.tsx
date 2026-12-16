@@ -72,3 +72,12 @@ describe("RecipientPicker", () => {
     );
   });
 });
+
+describe("RecipientPicker — autofill (ADR-022, G10)", () => {
+  it("searches names without suggestions or a cloud spellchecker", () => {
+    render(<Controlled />);
+    const search = screen.getByRole("searchbox", { name: "Buscar en tus contactos" });
+    expect(search).toHaveAttribute("autocomplete", "off");
+    expect(search).toHaveAttribute("spellcheck", "false");
+  });
+});

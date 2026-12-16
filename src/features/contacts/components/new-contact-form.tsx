@@ -128,6 +128,8 @@ export function NewContactForm({ onSaved }: { onSaved: (contact: ContactDto) => 
             error={fieldError("name")}
             maxLength={CONTACT_NAME_MAX}
             autoComplete="off"
+            // Someone else's name: no suggestions, and nothing sent to a cloud spellchecker.
+            spellCheck={false}
           />
           <div className="flex flex-col gap-2 sm:flex-row-reverse">
             <Button type="submit" loading={saving}>

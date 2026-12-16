@@ -991,6 +991,15 @@ Se usa el **App Router**.
 >   - El proxy solo revisa la firma y la expiración: es optimista, y en serverless puede correr donde el registro no está compartido.
 >   - El módulo `session-cookie.ts` no carga los servicios, para que el proxy no dependa de la DB.
 > - **Bug corregido.** Antes, una sesión con firma válida pero inútil (cuenta borrada y, con G5, sesión revocada) rebotaba entre el DAL (`/login`) y el proxy (`/home`) en un bucle de redirecciones. Ahora el DAL envía a `/login?reason=expired`; el proxy deja pasar esa URL, borra la cookie y el login muestra el aviso.
+> - **G10 (2026-12-16, Fase 8.5), con pruebas que fijan la política:**
+>
+>   | Campo                                  | Atributos                                                                              | Por qué                                                                                                                                                        |
+>   | -------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+>   | Identificador del login                | `autocomplete="username"`, sin autocorrección, sin mayúscula automática, sin corrector | El gestor de contraseñas ayuda donde corresponde                                                                                                               |
+>   | Monto                                  | `off`                                                                                  | Nunca sugiere montos escritos antes. `transaction-amount` existe en la especificación, pero casi ningún navegador lo usa, y sugerir montos no le sirve a nadie |
+>   | Contacto nuevo: identificador y nombre | `off`, sin corrector                                                                   | Son datos de **otra** persona: el navegador no debe llenarlos con los propios                                                                                  |
+>   | Búsqueda de contactos                  | `off`, sin corrector                                                                   | El corrector "mejorado" de Chrome manda el texto a un servicio externo, y aquí el texto son nombres de personas                                                |
+>
 > - **Aviso de G4 (2026-12-16, Fase 8.5):** dos minutos antes de que la sesión venza por inactividad aparece "Tu sesión está por terminar". Muestra una cuenta regresiva y dos botones: "Seguir en la sesión" y "Salir". Cumple WCAG 2.2.1 (Timing Adjustable).
 >   - **Cómo estima el navegador el vencimiento:** desde su último contacto con el servidor. Cada navegación (el proxy) y cada respuesta de la API que no sea 401 (`withSession`) renuevan la sesión allá. `requestJson` y los cambios de ruta registran ese contacto (`shared/api/session-activity.ts`).
 >   - **"Seguir"** llama a `GET /api/me`, que renueva la sesión. Si responde 401, la sesión ya terminó.

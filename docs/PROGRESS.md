@@ -15,6 +15,25 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(security): política de autocompletado y corrector ortográfico (G10) · Fase 8.5 · rama `feat/session-hardening` · #68
+
+**Qué:**
+
+- **Revisión de cada campo:** el login ya usaba `username`, y el monto, la búsqueda y el contacto nuevo ya usaban `off`.
+- **Lo nuevo:** se desactiva el corrector ortográfico en el nombre del contacto nuevo y en la búsqueda. El corrector "mejorado" de Chrome manda el texto a un servicio externo, y ahí el texto son nombres de personas.
+- **Pruebas que fijan la política por campo:**
+  - login: `username`, sin autocorrección, sin mayúscula automática y sin corrector;
+  - monto: `off`;
+  - búsqueda: `off` y sin corrector;
+  - contacto nuevo: `off` y sin corrector en sus dos campos.
+- **ADR-022:** una tabla con el porqué de cada campo.
+
+**Estado actual:** con G4, G5, G6, G7 y G10 completos, #67 y #68 se pueden cerrar. Después de este PR siguen G1 (CSP con nonce, #65) y G8, G9 y G11 (#69).
+
+**Cómo verificar:** `bun run test -- login-form recipient-picker new-contact-form amount-input`.
+
+---
+
 ## 2026-12-16 — feat(security): aviso antes de que venza la sesión (G4) · Fase 8.5 · rama `feat/session-hardening` · #67
 
 **Qué:**

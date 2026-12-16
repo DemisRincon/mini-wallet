@@ -123,3 +123,14 @@ describe("LoginForm", () => {
     await expectNoAxeViolations(container);
   });
 });
+
+describe("LoginForm — autofill (ADR-022, G10)", () => {
+  it("lets password managers fill the identifier, without autocorrect or spellcheck", () => {
+    render(<LoginForm returnTo={null} />);
+    const field = screen.getByRole("textbox", { name: "Correo o celular" });
+    expect(field).toHaveAttribute("autocomplete", "username");
+    expect(field).toHaveAttribute("autocapitalize", "none");
+    expect(field).toHaveAttribute("autocorrect", "off");
+    expect(field).toHaveAttribute("spellcheck", "false");
+  });
+});
