@@ -177,7 +177,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [x] Jest 30 + `next/jest` (SWC) + jsdom + Testing Library + user-event + jest-dom; `src/test/setup.ts` ([ADR-019](../DECISIONS.md)). Vitest se descartó: Smart App Control de Windows bloquea su binario nativo
 - [x] `server/env.ts` con validación Zod de variables de entorno (protegido con `server-only`); `.env.example`
 - [x] Limpiar plantilla (SVGs, metadata, `lang="es-MX"`)
-- [ ] **CI** (GitHub Actions, [ADR-017](../DECISIONS.md)): en cada PR y push a `main` → instalar con lockfile congelado → lint → typecheck → tests unitarios con cobertura → build. Caché de dependencias y cancelación de ejecuciones obsoletas
+- [x] **CI** (GitHub Actions, [ADR-017](../DECISIONS.md)): en cada PR y push a `main` → instalar con lockfile congelado → lint → typecheck → tests unitarios con cobertura → build. Caché de dependencias y cancelación de ejecuciones obsoletas
 - [ ] Plantilla de PR (`.github/pull_request_template.md`)
 - [ ] Protección de `main` en GitHub: PR obligatorio + checks de CI en verde
 - [x] **CD — producción** (Vercel, [ADR-017](../DECISIONS.md)): repo conectado; cada merge a `main` despliega en https://mini-wallet-zeta.vercel.app

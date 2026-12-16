@@ -15,6 +15,23 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — docs: CI verificada en GitHub · Fase 1 · rama `chore/tooling` · #10
+
+**Qué cambió:** se registra el resultado de la primera ejecución real de la CI y se marca como hecha en el plan.
+
+**Por qué:** el commit anterior dejó el pipeline probado solo en local. Al abrir el PR de la Fase 1 como borrador ([#51](https://github.com/DemisRincon/mini-wallet/pull/51)), la CI corrió en GitHub y se puede confirmar con evidencia.
+
+**Estado actual:**
+
+- **CI** ([ejecución 49711366248](https://github.com/DemisRincon/mini-wallet/actions/runs/49711366248)): todos los pasos en verde (instalación congelada, lint, type check, formato, tests con cobertura, build), en unos 30 segundos, sin avisos ni anotaciones.
+- **Vercel en el PR:** el check "Vercel" pasó y el bot comentó la URL del preview, así que los previews por PR funcionan (#12).
+- **Hallazgo:** el preview responde **302 hacia el login de Vercel**. La _Deployment Protection_ de Vercel viene activada por defecto en los previews: solo la cuenta del proyecto puede verlos. Producción sigue siendo pública. Si los previews deben poder verlos los evaluadores, hay que cambiarlo en el panel de Vercel; queda como decisión en #12.
+- Pendiente de la Fase 1: plantilla de PR, Dependabot y protección de `main` (#11).
+
+**Cómo verificar:** checks del PR #51.
+
+---
+
 ## 2026-12-15 — ci: pipeline de integración continua con GitHub Actions · Fase 1 · rama `chore/tooling` · #10
 
 **Qué cambió:** se agrega `.github/workflows/ci.yml`, que corre en cada pull request y en cada push a `main`:
