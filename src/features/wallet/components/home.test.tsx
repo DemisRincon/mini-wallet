@@ -8,6 +8,7 @@ import { BalanceCard } from "./balance-card";
 import { BalanceCardSkeleton } from "./balance-card-skeleton";
 import { TransactionList } from "./transaction-list";
 import { TransactionListSkeleton } from "./transaction-list-skeleton";
+import { TransactionsEmpty } from "./transactions-empty";
 
 const NOW = new Date("2026-12-16T16:00:00.000Z");
 
@@ -83,5 +84,17 @@ describe("TransactionList", () => {
     const { container } = render(<TransactionListSkeleton rows={3} />);
     expect(screen.getByText("Cargando movimientos…")).toBeInTheDocument();
     expect(container.querySelectorAll(".min-h-16")).toHaveLength(3);
+  });
+});
+
+describe("TransactionsEmpty", () => {
+  it("explains the empty history and links to the first transfer", async () => {
+    const { container } = render(<TransactionsEmpty />);
+    expect(screen.getByRole("heading", { name: "Aún no tienes movimientos" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Hacer mi primera transferencia" })).toHaveAttribute(
+      "href",
+      "/transfer",
+    );
+    await expectNoAxeViolations(container);
   });
 });

@@ -21,21 +21,21 @@ shared/ ─▶ domain/
 
 Solo contiene archivos que Next reconoce. Cada página compone componentes de `features/` y `shared/`.
 
-| Archivo                                   | Ruta                                | Tipo de render                 | Qué compone                                                                     |
-| ----------------------------------------- | ----------------------------------- | ------------------------------ | ------------------------------------------------------------------------------- |
-| `layout.tsx`                              | todas                               | estático                       | `<html lang="es-MX">`, `viewport`, `Toaster`                                    |
-| `page.tsx`                                | `/`                                 | redirect                       | Respaldo del `proxy`: `/home`                                                   |
-| `(public)/login/page.tsx`                 | `/login`                            | shell estático + streaming (◐) | `LoginFormSection` en `Suspense`, `DemoAccounts`                                |
-| `(wallet)/layout.tsx`                     | área con sesión                     | shell estático + streaming     | `SkipLink`, `AppHeader` con `SignedInUser` y `LogoutButton`                     |
-| `(wallet)/home/page.tsx`                  | `/home`                             | shell estático + streaming (◐) | `Greeting`, `BalanceSection` y `TransactionsSection`, cada uno en su `Suspense` |
-| `(wallet)/transfer/page.tsx`              | `/transfer`                         | estático                       | Marcador temporal: la Fase 7 construye el flujo                                 |
-| `design-system/page.tsx`                  | `/design-system`                    | dinámico; 404 en producción    | Vitrina con `ShowcaseSection` y las demos                                       |
-| `api/me/route.ts`                         | `GET /api/me`                       | dinámico                       | `wallet.getSummary`                                                             |
-| `api/transactions/route.ts`               | `GET /api/transactions`             | dinámico                       | `wallet.listTransactions`                                                       |
-| `api/contacts/route.ts`                   | `GET` y `POST /api/contacts`        | dinámico                       | `contacts.list` y `contacts.add`                                                |
-| `api/transfers/route.ts`                  | `POST /api/transfers`               | dinámico                       | `transfers.send` y escenarios                                                   |
-| `api/transfers/[idempotencyKey]/route.ts` | `GET /api/transfers/[key]`          | dinámico                       | `transfers.status`                                                              |
-| `../proxy.ts`                             | `/`, `/login`, `/home`, `/transfer` | antes de renderizar            | Redirecciones optimistas por sesión                                             |
+| Archivo                                   | Ruta                                | Tipo de render                 | Qué compone                                                                                                                                |
+| ----------------------------------------- | ----------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `layout.tsx`                              | todas                               | estático                       | `<html lang="es-MX">`, `viewport`, `Toaster`                                                                                               |
+| `page.tsx`                                | `/`                                 | redirect                       | Respaldo del `proxy`: `/home`                                                                                                              |
+| `(public)/login/page.tsx`                 | `/login`                            | shell estático + streaming (◐) | `LoginFormSection` en `Suspense`, `DemoAccounts`                                                                                           |
+| `(wallet)/layout.tsx`                     | área con sesión                     | shell estático + streaming     | `SkipLink`, `AppHeader` con `SignedInUser` y `LogoutButton`                                                                                |
+| `(wallet)/home/page.tsx`                  | `/home`                             | shell estático + streaming (◐) | `Greeting`, `BalanceSection` y `TransactionsSection`, cada uno en su `Suspense`; saldo y movimientos, además, en su `SectionErrorBoundary` |
+| `(wallet)/transfer/page.tsx`              | `/transfer`                         | estático                       | Marcador temporal: la Fase 7 construye el flujo                                                                                            |
+| `design-system/page.tsx`                  | `/design-system`                    | dinámico; 404 en producción    | Vitrina con `ShowcaseSection` y las demos                                                                                                  |
+| `api/me/route.ts`                         | `GET /api/me`                       | dinámico                       | `wallet.getSummary`                                                                                                                        |
+| `api/transactions/route.ts`               | `GET /api/transactions`             | dinámico                       | `wallet.listTransactions`                                                                                                                  |
+| `api/contacts/route.ts`                   | `GET` y `POST /api/contacts`        | dinámico                       | `contacts.list` y `contacts.add`                                                                                                           |
+| `api/transfers/route.ts`                  | `POST /api/transfers`               | dinámico                       | `transfers.send` y escenarios                                                                                                              |
+| `api/transfers/[idempotencyKey]/route.ts` | `GET /api/transfers/[key]`          | dinámico                       | `transfers.status`                                                                                                                         |
+| `../proxy.ts`                             | `/`, `/login`, `/home`, `/transfer` | antes de renderizar            | Redirecciones optimistas por sesión                                                                                                        |
 
 ## Componentes
 
@@ -43,26 +43,28 @@ Un componente por archivo; el nombre del archivo es el del componente en kebab-c
 
 ### `shared/ui/`: design system (ADR-016)
 
-| Componente    | Archivo            | S/C | Para qué                                                                                                  |
-| ------------- | ------------------ | --- | --------------------------------------------------------------------------------------------------------- |
-| `Button`      | `button.tsx`       | S   | Variantes `primary`, `secondary`, `ghost` y `danger` (en `button.variants.ts`); `loading` con `aria-busy` |
-| `ButtonLink`  | `button-link.tsx`  | S   | Enlace (`next/link`) con el aspecto de `Button`: conserva el prefetch y el rol de enlace                  |
-| `TextField`   | `text-field.tsx`   | C   | Label, ayuda y error asociados por `aria-describedby`                                                     |
-| `AmountInput` | `amount-input.tsx` | C   | Monto con máscara es-MX; la lógica pura está en `amount-mask.ts`                                          |
-| `Spinner`     | `spinner.tsx`      | S   | Indicador de carga                                                                                        |
-| `Skeleton`    | `skeleton.tsx`     | S   | Espacio reservado mientras llega el contenido                                                             |
-| `EmptyState`  | `empty-state.tsx`  | S   | Sin datos y una acción sugerida                                                                           |
-| `ErrorState`  | `error-state.tsx`  | S   | Error con "Reintentar"                                                                                    |
-| `Alert`       | `alert.tsx`        | S   | Avisos `info`, `success`, `warning` y `danger` con su rol ARIA                                            |
-| `Card`        | `card.tsx`         | S   | Superficie con borde y sombra                                                                             |
-| `ListItem`    | `list-item.tsx`    | S   | Fila con elemento inicial, título, descripción y elemento final                                           |
-| `Avatar`      | `avatar.tsx`       | S   | Iniciales con un color estable; la lógica pura está en `avatar.utils.ts`                                  |
-| `Badge`       | `badge.tsx`        | S   | Etiqueta con tono                                                                                         |
-| `StatusPill`  | `status-pill.tsx`  | S   | Estado de un movimiento (Completada, Pendiente o Fallida)                                                 |
-| `Money`       | `money.tsx`        | S   | Monto MXN con signo según la dirección                                                                    |
-| `Stepper`     | `stepper.tsx`      | S   | Pasos del flujo de transferencia                                                                          |
-| `SkipLink`    | `skip-link.tsx`    | S   | "Saltar al contenido" (WCAG 2.4.1)                                                                        |
-| `Toaster`     | `toaster.tsx`      | S   | Contenedor de sonner con los tokens del design system                                                     |
+| Componente             | Archivo                      | S/C | Para qué                                                                                                     |
+| ---------------------- | ---------------------------- | --- | ------------------------------------------------------------------------------------------------------------ |
+| `Button`               | `button.tsx`                 | S   | Variantes `primary`, `secondary`, `ghost` y `danger` (en `button.variants.ts`); `loading` con `aria-busy`    |
+| `ButtonLink`           | `button-link.tsx`            | S   | Enlace (`next/link`) con el aspecto de `Button`: conserva el prefetch y el rol de enlace                     |
+| `TextField`            | `text-field.tsx`             | C   | Label, ayuda y error asociados por `aria-describedby`                                                        |
+| `AmountInput`          | `amount-input.tsx`           | C   | Monto con máscara es-MX; la lógica pura está en `amount-mask.ts`                                             |
+| `Spinner`              | `spinner.tsx`                | S   | Indicador de carga                                                                                           |
+| `Skeleton`             | `skeleton.tsx`               | S   | Espacio reservado mientras llega el contenido                                                                |
+| `EmptyState`           | `empty-state.tsx`            | S   | Sin datos y una acción sugerida                                                                              |
+| `ErrorState`           | `error-state.tsx`            | S   | Error con "Reintentar"                                                                                       |
+| `Alert`                | `alert.tsx`                  | S   | Avisos `info`, `success`, `warning` y `danger` con su rol ARIA                                               |
+| `Card`                 | `card.tsx`                   | S   | Superficie con borde y sombra                                                                                |
+| `ListItem`             | `list-item.tsx`              | S   | Fila con elemento inicial, título, descripción y elemento final                                              |
+| `Avatar`               | `avatar.tsx`                 | S   | Iniciales con un color estable; la lógica pura está en `avatar.utils.ts`                                     |
+| `Badge`                | `badge.tsx`                  | S   | Etiqueta con tono                                                                                            |
+| `StatusPill`           | `status-pill.tsx`            | S   | Estado de un movimiento (Completada, Pendiente o Fallida)                                                    |
+| `Money`                | `money.tsx`                  | S   | Monto MXN con signo según la dirección                                                                       |
+| `Stepper`              | `stepper.tsx`                | S   | Pasos del flujo de transferencia                                                                             |
+| `SkipLink`             | `skip-link.tsx`              | S   | "Saltar al contenido" (WCAG 2.4.1)                                                                           |
+| `SectionErrorBoundary` | `section-error-boundary.tsx` | C   | Error boundary de una sección (`catchError` de `next/error`); `retry()` vuelve a pedir sus Server Components |
+| `SectionErrorFallback` | `section-error-fallback.tsx` | C   | `ErrorState` con "Reintentar" y su estado de carga (`useTransition`); no muestra el error                    |
+| `Toaster`              | `toaster.tsx`                | S   | Contenedor de sonner con los tokens del design system                                                        |
 
 ### `features/auth/`
 
@@ -98,6 +100,7 @@ Un componente por archivo; el nombre del archivo es el del componente en kebab-c
 | `TransactionList`         | `components/transaction-list.tsx`          | S         | Una lista con título por día ("Hoy", "Ayer", "14 de diciembre")                             |
 | `TransactionItem`         | `components/transaction-item.tsx`          | S         | Contraparte, "Enviaste" o "Recibiste", hora, monto con signo y estado si no está completada |
 | `TransactionListSkeleton` | `components/transaction-list-skeleton.tsx` | S         | Filas con la altura de `TransactionItem`                                                    |
+| `TransactionsEmpty`       | `components/transactions-empty.tsx`        | S         | Historial vacío con la acción "Hacer mi primera transferencia"                              |
 
 | Módulo            | Qué es                                                                                        |
 | ----------------- | --------------------------------------------------------------------------------------------- |

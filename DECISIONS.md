@@ -870,3 +870,13 @@ _Por qué:_
 > - `TransactionsSection`, para calcular "Hoy" y "Ayer".
 >
 > `io()` vive en el DAL y no en `server/auth/session.ts`, para que ese módulo no dependa de `next/cache`: lo importa la acción de logout, y las pruebas en jsdom no pueden cargar `next/cache`. Se detectó al verificar el Home en el navegador; las pruebas unitarias no lo veían.
+>
+> **Errores por sección con `catchError`.** El saldo y los movimientos tienen cada uno su error boundary (`shared/ui/section-error-boundary.tsx`, hecho con `catchError` de `next/error`), en vez de un `error.tsx` para toda la ruta.
+>
+> _Por qué:_
+>
+> - **Una falla no tumba toda la página:** el saludo, el header y la otra sección siguen funcionando.
+> - **"Reintentar" usa `retry()`,** que vuelve a pedir solo esos Server Components.
+> - **`redirect()` y `notFound()` no quedan atrapados.**
+>
+> El fallback nunca muestra `error.message`: es un detalle interno, y en producción React lo reemplaza de todos modos. El boundary está en `shared/ui` porque lo van a reutilizar otras features, como la transferencia en la Fase 7. El estado de carga de "Reintentar" sale de `useTransition`, porque `retry()` corre dentro de una transición.

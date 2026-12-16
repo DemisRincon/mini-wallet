@@ -15,6 +15,42 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(wallet): estados de carga, vacío y error en el Home · Fase 6 · rama `feat/home` · #31
+
+**Qué cambió:**
+
+| Estado    | Cómo se resuelve                                                                                                       |
+| --------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Carga** | Skeletons del mismo tamaño que el contenido (hechos en #30); el saludo, el saldo y los movimientos llegan por separado |
+| **Vacío** | `TransactionsEmpty`: "Aún no tienes movimientos", con la acción "Hacer mi primera transferencia"                       |
+| **Error** | `SectionErrorBoundary` (`catchError` de `next/error`) alrededor del saldo y alrededor de los movimientos               |
+
+Sobre el error:
+
+- Si falla una sección, el resto de la página sigue funcionando.
+- "Reintentar" llama a `retry()`, que vuelve a pedir solo esa sección, y muestra su progreso con `useTransition`.
+- El mensaje interno del error nunca se muestra.
+
+**Decisión registrada:** precisión de ADR-021 (errores por sección en vez de un `error.tsx` para toda la ruta, y por qué el boundary vive en `shared/ui`).
+
+**Verificado en Chrome:**
+
+- **empty@:** saldo de $500.00 y estado vacío con su acción.
+- **error@:** el saludo carga, y el saldo y los movimientos muestran cada uno su error.
+  - "Reintentar" muestra el skeleton solo en esa sección y vuelve a fallar, porque la falla de esta cuenta es determinista.
+  - La consola muestra solo los dos `WALLET_UNAVAILABLE` simulados, atrapados por el boundary.
+
+**Estado actual:** 524 tests en verde.
+
+**Pendiente:**
+
+- `section-error-boundary.tsx` no tiene prueba unitaria, porque `catchError` necesita el router de Next. Se cubre en los E2E de la Fase 10.
+- No pude reducir la ventana del navegador a 375 px. La vista de celular se revisa en los E2E con viewport móvil.
+
+**Cómo verificar:** `bun dev` y entrar con empty@wallet.test y con error@wallet.test.
+
+---
+
 ## 2026-12-16 — feat(wallet): saldo y movimientos con streaming · Fase 6 · rama `feat/home` · #30
 
 **Qué cambió:**
