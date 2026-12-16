@@ -420,7 +420,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 
 Va después de la Fase 8, para que existan todos los endpoints, y antes de la Fase 9, para que los E2E cubran estos controles.
 
-- [ ] G1 · CSP estricta con nonce en `proxy.ts` (más `frame-ancestors 'none'`, `form-action 'self'`, `base-uri 'none'`); probar que no hay violaciones en ninguna pantalla
+- [x] G1 · CSP estricta con nonce en `proxy.ts` (más `frame-ancestors 'none'`, `form-action 'self'`, `base-uri 'none'`); probar que no hay violaciones en ninguna pantalla. Cada página se renderiza por petición; SRI se probó y no cubre el payload en línea de RSC (ADR-029)
 - [x] G2 · Rate limiting en el login, en `POST /api/transfers` y en `POST /api/contacts` (429 con `Retry-After`; mensaje en español)
 - [x] G3 · Mensaje de login que no revela si la cuenta existe
 - [x] G4 · Expiración por inactividad de 15 minutos (sesión deslizante) más el tope de 2 horas; aviso antes de cerrar (`SessionTimeoutWarning`, dos minutos antes) ✅; actualizar S14 ✅

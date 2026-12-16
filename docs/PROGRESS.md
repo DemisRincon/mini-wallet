@@ -15,6 +15,41 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(security): CSP estricta con nonce en todas las páginas (G1) · Fase 8.5 · rama `feat/security-csp` · #65 · ADR-029
+
+**Qué:**
+
+- **`proxy.ts`** genera un nonce de 128 bits por petición y manda `Content-Security-Policy` en la petición (de ahí lo lee Next para firmar sus scripts) y en la respuesta. El matcher cubre todas las páginas.
+- **La política** (`server/security/csp.ts`):
+  - `script-src 'self' 'nonce-…' 'strict-dynamic'`;
+  - `object-src 'none'`, `base-uri 'none'`, `form-action 'self'`, `frame-ancestors 'none'`;
+  - estilos con `'unsafe-inline'`, porque Sonner inyecta su CSS en tiempo de ejecución.
+- **El layout raíz espera `connection()`** (`instant = false`): cada página se renderiza por petición. **ADR-029** corrige ADR-015 en ese punto.
+
+**Qué se probó primero:** SRI (experimental), para conservar el shell estático. Con `script-src 'self'`, los 7 scripts en línea del payload de RSC quedaron bloqueados y el login no se hidrató. SRI solo cubre los archivos externos.
+
+**Verificado:**
+
+- **Cada `<script>` lleva el nonce de su respuesta**, en todas las páginas (`curl` contra el build de producción):
+
+  | Página      | Scripts con nonce |
+  | ----------- | ----------------- |
+  | Login       | 19 de 19          |
+  | Home        | 25 de 25          |
+  | Formulario  | 22 de 22          |
+  | Resumen     | 22 de 22          |
+  | Comprobante | 21 de 21          |
+  | Diseño      | 11 de 11          |
+  | 404         | 13 de 13          |
+
+- **El nonce cambia en cada petición.**
+- **Chrome:** el flujo del login al comprobante no tuvo ninguna violación (`securitypolicyviolation`). El comprobante, recargado como documento, se hidrata sin errores.
+- **Primer byte en local:** 3–4 ms (mediana).
+
+**Cómo verificar:** `bun run test -- proxy.test csp`. Con `bun run build && bun start`, revisar el header y los atributos `nonce` en el HTML.
+
+---
+
 ## 2026-12-16 — feat(security): política de autocompletado y corrector ortográfico (G10) · Fase 8.5 · rama `feat/session-hardening` · #68
 
 **Qué:**

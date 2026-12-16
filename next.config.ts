@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 /**
- * Security headers applied to every response. A Content-Security-Policy is not set
- * here yet: a strict CSP needs per-request nonces, which force dynamic rendering and
- * would defeat the static shell of Cache Components. It is revisited in Phase 10.
+ * Security headers applied to every response. The Content-Security-Policy is not here:
+ * it carries a new nonce per request, so `proxy.ts` sets it (ADR-029, G1).
  */
 const securityHeaders = [
   // Never render this app inside a frame (clickjacking on money actions).

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { connection } from "next/server";
 import { Toaster } from "@/shared/ui/toaster";
 import "./globals.css";
 
@@ -12,6 +13,9 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+// ADR-029: blocking on purpose. The whole document waits for the request (and its nonce).
+export const instant = false;
 
 export const metadata: Metadata = {
   title: {
@@ -30,7 +34,10 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // ADR-029: every page is rendered per request, so Next can put this request's CSP
+  // nonce on its scripts. A prerendered shell would carry no nonce and be blocked.
+  await connection();
   return (
     // UI in Mexican Spanish (ADR-001).
     <html lang="es-MX" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>

@@ -91,11 +91,42 @@ describe("proxy", () => {
     ["/login", true],
     ["/home", true],
     ["/transfer/review", true],
-    ["/homepage", false],
+    ["/homepage", true],
+    ["/design-system", true],
+    ["/no-existe", true],
     ["/api/me", false],
-    ["/design-system", false],
     ["/_next/static/chunk.js", false],
-  ])("matcher: runs on %s → %s", (url, expected) => {
+    ["/favicon.ico", false],
+  ])("matcher: runs on %s → %s (every page gets the CSP)", (url, expected) => {
     expect(unstable_doesMiddlewareMatch({ config, url })).toBe(expected);
+  });
+});
+
+describe("proxy: Content-Security-Policy (ADR-029, G1)", () => {
+  async function page(path: string) {
+    const response = await proxy(
+      new NextRequest(new URL(path, ORIGIN), { headers: { cookie: await sessionFor("usr_demo") } }),
+    );
+    const policy = response.headers.get("content-security-policy") ?? "";
+    // NextResponse.next({ request }) forwards overridden request headers this way.
+    const forwarded = response.headers.get("x-middleware-request-content-security-policy");
+    return { policy, forwarded, nonce: /'nonce-([^']+)'/.exec(policy)?.[1] };
+  }
+
+  it("sends a nonce-based policy on the response and to Next on the request", async () => {
+    const { policy, forwarded, nonce } = await page("/home");
+    expect(nonce).toBeTruthy();
+    expect(policy).toContain("'strict-dynamic'");
+    expect(policy).toContain("frame-ancestors 'none'");
+    expect(forwarded).toBe(policy);
+  });
+
+  it("uses a new nonce for every request", async () => {
+    expect((await page("/home")).nonce).not.toBe((await page("/home")).nonce);
+  });
+
+  it("also protects pages without a session, like the expired-session login", async () => {
+    const response = await proxy(new NextRequest(new URL("/login?reason=expired", ORIGIN)));
+    expect(response.headers.get("content-security-policy")).toContain("'nonce-");
   });
 });

@@ -531,6 +531,8 @@ El reto pide que la confirmación responda **de forma aleatoria** con cinco esce
 
 ## ADR-015 — Server Components obtienen datos; Client Components presentan e interactúan
 
+> **Actualización (ADR-029):** para la CSP con nonce (G1), cada página se renderiza por petición. Ya no hay shell estático prerenderizado; los `Suspense` y el streaming por sección siguen igual.
+
 **Fecha:** 2026-12-15
 
 ### Contexto
@@ -1212,3 +1214,55 @@ Se usa el **App Router**.
 
 - Cuatro pruebas montan los componentes dentro de `<Activity>` y lo ocultan y lo muestran (`refresh-on-return`, `transfer-form`, `transfer-review`). Las del formulario y el resumen fallan si se quita la corrección.
 - **G7 (#67), resuelto en la Fase 8.5:** al llegar al login en un documento que mostró el área con sesión, se carga uno nuevo (`FreshDocument`; detalles en ADR-022).
+
+---
+
+## ADR-029 — CSP estricta con nonce: cada página se renderiza por petición
+
+**Estado:** aceptada (2026-12-16) · **Corrige a:** ADR-015 en un punto: ya no hay shell estático prerenderizado. **Contexto:** G1 (ADR-022) pide un Content-Security-Policy estricto. La guía de Next en esta versión dice que un CSP con nonce es **incompatible con el prerender parcial (PPR)**: los scripts del shell estático se generan en el build, sin nonce, y el navegador los bloquea.
+
+### Qué se probó, con un build de producción
+
+| Opción                                                                         | Resultado                                                                                                                                                                                                                              |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **SRI (experimental) con `script-src 'self'`**, que conserva el shell estático | **No funciona.** SRI solo cubre los archivos `.js` externos. El payload de RSC va en 7 scripts en línea (`self.__next_f.push`); el CSP los bloqueó y el login **no se hidrató**                                                        |
+| `script-src 'unsafe-inline'`                                                   | Funciona, pero permite cualquier script en línea: anula justo la defensa contra XSS que justifica un CSP                                                                                                                               |
+| **Nonce por petición** (elegida)                                               | Funciona: el login, el Home, el formulario, el resumen, el comprobante, el diseño y la página 404 llevan el nonce en **todos** sus scripts. En Chrome no hubo ninguna violación del CSP en el flujo completo, del login al comprobante |
+
+### Decisión
+
+- **`proxy.ts` genera un nonce de 128 bits por petición** (`server/security/csp.ts`). Lo pone en el header `Content-Security-Policy` de la petición, de donde Next lo lee para firmar sus propios scripts, y en el de la respuesta. El matcher cubre todas las páginas, no solo las privadas.
+- **El layout raíz espera `connection()`** con `instant = false`: todo el documento se renderiza por petición. Es lo que exige la guía para los nonces; con Cache Components, `instant = false` declara que la ruta bloquea a propósito.
+- **La política:**
+
+  | Directiva                                | Valor                                                                                        |
+  | ---------------------------------------- | -------------------------------------------------------------------------------------------- |
+  | `script-src`                             | `'self' 'nonce-…' 'strict-dynamic'` (`'unsafe-eval'` solo en desarrollo, que React necesita) |
+  | `style-src`                              | `'self' 'unsafe-inline'`                                                                     |
+  | `object-src`                             | `'none'`                                                                                     |
+  | `base-uri`                               | `'none'`                                                                                     |
+  | `form-action`                            | `'self'`                                                                                     |
+  | `frame-ancestors`                        | `'none'`                                                                                     |
+  | `default-src`, `connect-src`, `font-src` | `'self'`                                                                                     |
+  | `img-src`                                | `'self' blob: data:`                                                                         |
+
+### Por qué
+
+- **Es una app bancaria** (ADR-022): la guía de Next recomienda nonces justo para "datos sensibles" y "requisitos que prohíben `'unsafe-inline'`".
+- **El shell estático aportaba poco aquí:**
+  - todas las páginas con datos dependen de la sesión, así que ya se renderizaban por petición detrás del shell;
+  - el shell solo adelantaba la pintura del encabezado y de los esqueletos;
+  - medido en local con `bun start`, el primer byte tarda unos 3–4 ms (mediana de 6 peticiones);
+  - los `Suspense` siguen funcionando: el saldo y los movimientos llegan por streaming igual que antes.
+- **`'unsafe-inline'` en estilos es deliberado**, como en la recomendación de "strict CSP" de Google, que se centra en los scripts. Sonner inyecta su CSS en tiempo de ejecución sin nonce, y un CSS inyectado no ejecuta código.
+- **No se usa `upgrade-insecure-requests`:** el reto se evalúa en `http://localhost`, todos los recursos son del mismo origen, y en Vercel HSTS ya obliga a usar HTTPS.
+
+### Consecuencias
+
+- **ADR-015 cambia en un punto:** ya no hay shell estático. Siguen igual los `Suspense` por sección, los Server Components y `<Activity>` (ADR-028).
+- **El build marca todas las rutas como dinámicas (ƒ).** El comprobante aparece como ◐ por su parámetro, pero también lleva el nonce; está verificado.
+- **Pruebas:**
+  - la política: solo scripts con nonce, sin `'unsafe-inline'` ni `'unsafe-eval'` en producción;
+  - el proxy: el nonce va en la respuesta y en la petición, y cambia en cada petición;
+  - el matcher: cubre todas las páginas, pero no la API ni los archivos estáticos.
+- **Fase 9:** un E2E que falle con cualquier violación del CSP en cada pantalla.
