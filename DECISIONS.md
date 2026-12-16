@@ -1415,3 +1415,31 @@ Se usa el **App Router**.
 - **`e2e/motion.spec.ts`** emula ambas preferencias y lee la animación calculada: `step-in` y `check-draw` sin preferencia; `fade-in` de 150 ms y ningún trazo con `reduce`.
 - **axe** sigue sin hallazgos (las pruebas de a11y corren sobre las páginas animadas).
 - **Captura del comprobante:** el estado final es idéntico al ícono anterior.
+
+---
+
+## ADR-033 — Revisión del bundle y de las dependencias
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** Fase 10 (#47).
+
+### Medido (`next build`, `.next/diagnostics/route-bundle-stats.json`, gzip)
+
+| Ruta                            | JS de primera carga |
+| ------------------------------- | ------------------- |
+| `/`, 404                        | 199 KB              |
+| `/login`                        | 205 KB              |
+| `/home`, comprobante            | 210 KB              |
+| `/transfer`, `/transfer/review` | 217 KB              |
+
+- **La base común (~199 KB) es casi todo el total:** React DOM (72 KB), el router de Next (segmentos y prefetch, 51 KB), Zod (30 KB) y Sonner (9 KB). Lo propio de cada ruta suma 18 KB o menos.
+- **Zod se queda en el cliente a propósito:** `shared/api/client.ts` valida cada respuesta contra los contratos y el login valida su formulario. Quitarlo dejaría pasar respuestas mal formadas a la UI.
+- **Ningún código del servidor llega al cliente:** se buscó en los chunks `SESSION_SECRET`, `createHmac`, `scrypt`, `timingSafeEqual`, la mock DB, las cuentas y los escenarios. Cero coincidencias; `server-only` hace su trabajo.
+
+### Dependencias
+
+- **Cada una se buscó en el código.** Las que no aparecen en un `import` tienen un uso indirecto: los peers de Testing Library, `jest-environment-jsdom` (`testEnvironment`), `@tailwindcss/turbopack` (`next.config.ts`), `prettier` (scripts) y los `@types/*`.
+- **Sobraba `ts-node`, y se quitó.** Jest 30 carga `jest.config.ts` con el soporte nativo de TypeScript de Node (`process.features.typescript`) y solo recurre a `ts-node` si falla. Se comprobó corriendo Jest sin el paquete. El README ya pide Node 24.15+, y la CI usa Node 24.
+
+### Descartado
+
+- **`zod/mini`** ahorraría parte de los 30 KB, pero obliga a reescribir todos los contratos al final del reto. Queda en "qué haría diferente".

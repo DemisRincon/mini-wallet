@@ -15,6 +15,21 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — chore(deps): revisión del bundle; se quita `ts-node` · Fase 10 · rama `feat/hardening` · #47 · ADR-033
+
+**Medido (gzip, primera carga):** de 199 KB (`/`, 404) a 217 KB (`/transfer`). La base común es casi todo: React DOM 72 KB, el router de Next 51 KB, Zod 30 KB y Sonner 9 KB. Lo propio de cada ruta suma 18 KB o menos.
+
+**Hallazgos:**
+
+- **`ts-node` sobraba.** Jest 30 carga `jest.config.ts` con el TypeScript nativo de Node 24. Se probó corriendo Jest sin el paquete, y se quitó.
+- **Las demás dependencias se usan,** directa o indirectamente (peers, configuración, scripts).
+- **Zod se queda en el cliente:** valida cada respuesta de la API y el formulario de login.
+- **Ningún código del servidor en los chunks:** ni secretos, ni HMAC, ni scrypt, ni la mock DB.
+
+**Descartado:** `zod/mini` obligaría a reescribir los contratos al final; queda en "qué haría diferente".
+
+---
+
 ## 2026-12-16 — feat(ui): microinteracciones sobrias con `prefers-reduced-motion` · Fase 10 · rama `feat/hardening` · #46 · ADR-032
 
 **Qué:**
