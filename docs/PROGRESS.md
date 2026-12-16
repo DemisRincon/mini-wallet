@@ -15,6 +15,18 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — docs: DECISIONS final: casos límite y qué haría diferente · Fase 11 · rama `docs/final` · #49
+
+**Qué:**
+
+- **El índice se regeneró a partir de los encabezados.** Le faltaban los ADR 027 a 033, y del 021 al 026 no tenían estado. Ahora tiene los 33, con estado, y un script comprobó que ningún enlace interno quede roto, tampoco los del README.
+- **Casos límite considerados:** dinero, reglas, envío y red, sesión y datos ajenos, navegación. Cada uno con dónde está su prueba; se listaron a partir de los nombres reales de las pruebas, no de memoria.
+- **Qué haría diferente con más tiempo:**
+  - **Producto:** BD transaccional, Redis, autenticación real, contract tests, observabilidad, feature flags, i18n, Storybook, `zod/mini`.
+  - **Proceso:** E2E y Safari desde el principio, el foco desde el diseño, y un hook `pre-commit` para que el gate impida el commit. Dos veces entró un commit con el gate fallando.
+
+---
+
 ## 2026-12-16 — docs: README final · Fase 11 · rama `docs/final` · #48
 
 **Qué:** el README pasa de "en construcción" a entregable.

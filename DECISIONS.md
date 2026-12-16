@@ -2,34 +2,43 @@
 
 Registro de decisiones en formato ADR (_Architecture Decision Record_): contexto → decisión → alternativas → consecuencias. Se agrega una entrada cada vez que un commit toma o cambia una decisión.
 
-| #                                                                                                                   | Decisión                                                                            | Estado   |
-| ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------- |
-| [001](#adr-001--idioma-interfaz-y-documentación-en-español-código-en-inglés)                                        | Interfaz y documentación en español (es-MX); código en inglés                       | Aceptada |
-| [002](#adr-002--flujo-de-git-ramas-cortas-por-fase-con-pull-request-a-main)                                         | Flujo de Git: ramas cortas por fase con Pull Request a `main`                       | Aceptada |
-| [003](#adr-003--arquitectura-en-capas-con-puertos-y-adaptadores-hexagonal-ligera)                                   | Capas con puertos y adaptadores (hexagonal ligera)                                  | Aceptada |
-| [004](#adr-004--organización-por-funcionalidad-feature-folders)                                                     | Organización del código por funcionalidad                                           | Aceptada |
-| [005](#adr-005--repository-pattern-con-interfaces)                                                                  | Repository pattern con interfaces                                                   | Aceptada |
-| [006](#adr-006--data-access-layer-dal-y-server-only)                                                                | Data Access Layer y `server-only`                                                   | Aceptada |
-| [007](#adr-007--backend-for-frontend-con-route-handlers)                                                            | Backend for Frontend con Route Handlers                                             | Aceptada |
-| [008](#adr-008--validación-en-las-fronteras-con-zod)                                                                | Validación en las fronteras con Zod                                                 | Aceptada |
-| [009](#adr-009--value-objects-y-tipos-de-marca-dinero-en-centavos)                                                  | Value Objects y tipos de marca (dinero en centavos)                                 | Aceptada |
-| [010](#adr-010--errores-esperados-como-valores-resultt-e)                                                           | Errores esperados como valores (`Result<T, E>`)                                     | Aceptada |
-| [011](#adr-011--máquina-de-estados-con-uniones-discriminadas)                                                       | Máquina de estados con uniones discriminadas                                        | Aceptada |
-| [012](#adr-012--idempotency-key-en-las-transferencias)                                                              | Idempotency key en las transferencias                                               | Aceptada |
-| [013](#adr-013--errores-de-api-con-problem-details-rfc-9457)                                                        | Errores de API con Problem Details (RFC 9457)                                       | Aceptada |
-| [014](#adr-014--strategy-para-los-escenarios-simulados)                                                             | Strategy para los escenarios simulados                                              | Aceptada |
-| [015](#adr-015--server-components-obtienen-datos-client-components-presentan-e-interactúan)                         | Server Components obtienen datos; Client Components presentan e interactúan         | Aceptada |
-| [016](#adr-016--design-system-basado-en-tokens-y-variantes)                                                         | Design system basado en tokens y variantes                                          | Aceptada |
-| [017](#adr-017--cicd-github-actions--vercel-con-previews-por-pr)                                                    | CI/CD: GitHub Actions + Vercel con previews por PR                                  | Aceptada |
-| [018](#adr-018--gestión-del-trabajo-con-github-projects-issues-y-milestones)                                        | Gestión del trabajo con GitHub Projects, issues y milestones                        | Aceptada |
-| [019](#adr-019--tests-unitarios-con-jest-y-nextjest-en-lugar-de-vitest)                                             | Tests unitarios con Jest y `next/jest` (en lugar de Vitest)                         | Aceptada |
-| [020](#adr-020--supuestos-de-alcance-una-wallet-para-el-mercado-mexicano)                                           | Supuestos de alcance: una wallet para el mercado mexicano                           | Aceptada |
-| [021](#adr-021--estructura-del-proyecto-según-nextjs-capas-un-componente-por-archivo-y-tipos-separados)             | Estructura según Next.js: capas, un componente por archivo y tipos separados        |
-| [022](#adr-022--modelo-de-seguridad-de-una-app-bancaria)                                                            | Modelo de seguridad de una app bancaria: controles implementados y brechas con plan |
-| [023](#adr-023--app-router-en-lugar-de-pages-router)                                                                | App Router en lugar de Pages Router                                                 |
-| [024](#adr-024--datos-mock-en-memoria-el-proyecto-se-evalúa-en-local-sin-base-de-datos)                             | Datos mock en memoria: el proyecto se evalúa en local, sin base de datos            |
-| [025](#adr-025--manejo-de-estado-cada-tipo-de-estado-en-su-lugar-zustand-solo-para-el-borrador-de-la-transferencia) | Manejo de estado: cada tipo de estado en su lugar; Zustand solo para el borrador    |
-| [026](#adr-026--formularios-cuándo-se-muestra-cada-error-y-el-botón-principal-nunca-se-deshabilita)                 | Formularios: cuándo se muestra cada error; el botón principal nunca se deshabilita  |
+| #                                                                                                                   | Decisión                                                                            | Estado                            |
+| ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------- |
+| [001](#adr-001--idioma-interfaz-y-documentación-en-español-código-en-inglés)                                        | Interfaz y documentación en español (es-MX); código en inglés                       | Aceptada                          |
+| [002](#adr-002--flujo-de-git-ramas-cortas-por-fase-con-pull-request-a-main)                                         | Flujo de Git: ramas cortas por fase con Pull Request a `main`                       | Aceptada                          |
+| [003](#adr-003--arquitectura-en-capas-con-puertos-y-adaptadores-hexagonal-ligera)                                   | Capas con puertos y adaptadores (hexagonal ligera)                                  | Aceptada                          |
+| [004](#adr-004--organización-por-funcionalidad-feature-folders)                                                     | Organización del código por funcionalidad                                           | Aceptada                          |
+| [005](#adr-005--repository-pattern-con-interfaces)                                                                  | Repository pattern con interfaces                                                   | Aceptada                          |
+| [006](#adr-006--data-access-layer-dal-y-server-only)                                                                | Data Access Layer y `server-only`                                                   | Aceptada                          |
+| [007](#adr-007--backend-for-frontend-con-route-handlers)                                                            | Backend for Frontend con Route Handlers                                             | Aceptada                          |
+| [008](#adr-008--validación-en-las-fronteras-con-zod)                                                                | Validación en las fronteras con Zod                                                 | Aceptada                          |
+| [009](#adr-009--value-objects-y-tipos-de-marca-dinero-en-centavos)                                                  | Value Objects y tipos de marca (dinero en centavos)                                 | Aceptada                          |
+| [010](#adr-010--errores-esperados-como-valores-resultt-e)                                                           | Errores esperados como valores (`Result<T, E>`)                                     | Aceptada                          |
+| [011](#adr-011--máquina-de-estados-con-uniones-discriminadas)                                                       | Máquina de estados con uniones discriminadas                                        | Aceptada                          |
+| [012](#adr-012--idempotency-key-en-las-transferencias)                                                              | Idempotency key en las transferencias                                               | Aceptada                          |
+| [013](#adr-013--errores-de-api-con-problem-details-rfc-9457)                                                        | Errores de API con Problem Details (RFC 9457)                                       | Aceptada                          |
+| [014](#adr-014--strategy-para-los-escenarios-simulados)                                                             | Strategy para los escenarios simulados                                              | Aceptada                          |
+| [015](#adr-015--server-components-obtienen-datos-client-components-presentan-e-interactúan)                         | Server Components obtienen datos; Client Components presentan e interactúan         | Aceptada; actualizada por ADR-029 |
+| [016](#adr-016--design-system-basado-en-tokens-y-variantes)                                                         | Design system basado en tokens y variantes                                          | Aceptada                          |
+| [017](#adr-017--cicd-github-actions--vercel-con-previews-por-pr)                                                    | CI/CD: GitHub Actions + Vercel con previews por PR                                  | Aceptada                          |
+| [018](#adr-018--gestión-del-trabajo-con-github-projects-issues-y-milestones)                                        | Gestión del trabajo con GitHub Projects, issues y milestones                        | Aceptada                          |
+| [019](#adr-019--tests-unitarios-con-jest-y-nextjest-en-lugar-de-vitest)                                             | Tests unitarios con Jest y `next/jest` (en lugar de Vitest)                         | Aceptada                          |
+| [020](#adr-020--supuestos-de-alcance-una-wallet-para-el-mercado-mexicano)                                           | Supuestos de alcance: una wallet para el mercado mexicano                           | Aceptada                          |
+| [021](#adr-021--estructura-del-proyecto-según-nextjs-capas-un-componente-por-archivo-y-tipos-separados)             | Estructura según Next.js: capas, un componente por archivo y tipos separados        | Aceptada                          |
+| [022](#adr-022--modelo-de-seguridad-de-una-app-bancaria)                                                            | Modelo de seguridad de una app bancaria: controles implementados y brechas con plan | Aceptada                          |
+| [023](#adr-023--app-router-en-lugar-de-pages-router)                                                                | App Router en lugar de Pages Router                                                 | Aceptada                          |
+| [024](#adr-024--datos-mock-en-memoria-el-proyecto-se-evalúa-en-local-sin-base-de-datos)                             | Datos mock en memoria: el proyecto se evalúa en local, sin base de datos            | Aceptada                          |
+| [025](#adr-025--manejo-de-estado-cada-tipo-de-estado-en-su-lugar-zustand-solo-para-el-borrador-de-la-transferencia) | Manejo de estado: cada tipo de estado en su lugar; Zustand solo para el borrador    | Aceptada                          |
+| [026](#adr-026--formularios-cuándo-se-muestra-cada-error-y-el-botón-principal-nunca-se-deshabilita)                 | Formularios: cuándo se muestra cada error; el botón principal nunca se deshabilita  | Aceptada                          |
+| [027](#adr-027--envío-de-la-transferencia-máquina-de-estados-con-usereducer-y-pruebas-sin-msw)                      | Envío de la transferencia: máquina de estados con `useReducer`, y pruebas sin MSW   | Aceptada                          |
+| [028](#adr-028--páginas-que-next-conserva-en-activity-qué-se-reinicia-y-qué-se-vuelve-a-pedir)                      | Páginas que Next conserva en `<Activity>`: qué se reinicia y qué se vuelve a pedir  | Aceptada                          |
+| [029](#adr-029--csp-estricta-con-nonce-cada-página-se-renderiza-por-petición)                                       | CSP estricta con nonce: cada página se renderiza por petición                       | Aceptada                          |
+| [030](#adr-030--e2e-con-playwright-un-servidor-por-proyecto-pruebas-en-serie-webkit-en-ci)                          | E2E con Playwright: un servidor por proyecto, pruebas en serie, WebKit en CI        | Aceptada                          |
+| [031](#adr-031--el-foco-va-al-título-de-la-página-después-de-cada-navegación)                                       | El foco va al título de la página después de cada navegación                        | Aceptada                          |
+| [032](#adr-032--dos-microinteracciones-solo-con-css-y-un-fundido-con-movimiento-reducido)                           | Dos microinteracciones, solo con CSS, y un fundido con movimiento reducido          | Aceptada                          |
+| [033](#adr-033--revisión-del-bundle-y-de-las-dependencias)                                                          | Revisión del bundle y de las dependencias                                           | Aceptada                          |
+| [—](#casos-límite-considerados)                                                                                     | Casos límite considerados, y dónde está la prueba de cada uno                       | —                                 |
+| [—](#qué-haría-diferente-con-más-tiempo)                                                                            | Qué haría diferente con más tiempo                                                  | —                                 |
 
 ---
 
@@ -1443,3 +1452,77 @@ Se usa el **App Router**.
 ### Descartado
 
 - **`zod/mini`** ahorraría parte de los 30 KB, pero obliga a reescribir todos los contratos al final del reto. Queda en "qué haría diferente".
+
+---
+
+## Casos límite considerados
+
+Cada caso tiene al menos una prueba. Entre paréntesis, dónde está.
+
+### Dinero
+
+- **Centavos enteros, nunca `float`:** `0.1 + 0.2` da exactamente `0.30` (`domain/money`).
+- **Los límites, al centavo:**
+  - gastar exactamente todo el saldo se acepta; un centavo más se rechaza;
+  - el tope por envío ($50,000.00) se acepta exacto; un centavo más se rechaza;
+  - el monto más grande representable se acepta; uno más se rechaza (`domain/money`, `domain/transfer`).
+- **Monto cero o vacío:** se rechaza en el formulario y en la API ("mayor que cero").
+- **Captura del monto:** solo se aceptan dígitos y un punto decimal, con formato es-MX al escribir (`amount-mask`).
+
+### Reglas de negocio
+
+- **Saldo suficiente, verificado dos veces:** al validar y al liquidar. Si otro envío gastó el saldo mientras tanto, se vuelve a revisar (`server/services`).
+- **El cliente no es de fiar:** la API rechaza montos mayores que el saldo aunque el cliente se salte la validación (`app/api/transfers`).
+- **Enviarse dinero a uno mismo:** el servidor lo rechaza, porque es quien conoce la cuenta.
+- **Destinatario obligatorio,** y un contacto nuevo se valida antes de guardarse.
+
+### Envío y red
+
+- **Doble clic o reintento:** la misma idempotency key cobra una sola vez, incluso con peticiones concurrentes. La misma key con otro monto o destinatario se rechaza (ADR-012).
+- **Error de red:** reintentar es seguro y cobra una vez.
+- **Timeout:** no significa que el envío falló. Antes de permitir otro envío, la app verifica si se hizo; si se hizo, muestra el comprobante (ADR-027, `e2e/confirmation`).
+- **Fondos insuficientes en la confirmación:** no se cobra, se muestra el saldo actual y se puede editar el monto.
+- **Error desconocido:** muestra un código de soporte y no cobra nada.
+- **Un escenario forzado que no existe:** la API responde 400 en lugar de fingir éxito.
+- **Sin conexión:** un aviso aparece mientras el navegador está offline (`offline-notice`).
+- **Abuso:** 429 con `Retry-After` después de 30 envíos o 20 contactos nuevos por minuto, antes de cobrar (G2).
+
+### Sesión y datos ajenos
+
+- **Cookie falsificada o malformada:** cuenta como "sin sesión", nunca como un 500 (`proxy`, `session-token`).
+- **Sesión inactiva:** se envía al login con el motivo, se borra la cookie y no se forma un bucle de redirecciones (G4).
+- **Logout:** Atrás o una visita directa terminan en el login; el HTML anterior no queda en el documento (G7, `e2e/auth`).
+- **El login no revela si una cuenta existe.**
+- **Folio de otra persona:** recibe la misma respuesta que un folio inexistente (ADR-022).
+- **Los ids de otra cuenta** no se filtran en los ids de contacto.
+- **El borrador es de quien lo empezó:** al cambiar de cuenta en la misma pestaña empieza vacío, y al salir se borra (`draft`).
+
+### Navegación y estado
+
+- **Recargar a mitad del flujo:** el borrador sobrevive (`sessionStorage`) y el comprobante se vuelve a leer del servidor.
+- **Volver a una página guardada en `<Activity>`:** el saldo y los movimientos se piden de nuevo; el formulario conserva lo escrito (ADR-028).
+- **Llegar sin sesión a una página interna:** se va al login y, después de entrar, de vuelta a donde iba.
+- **Foco:** después de cada navegación queda en el título, no en `<body>` (ADR-031).
+
+---
+
+## Qué haría diferente con más tiempo
+
+### En el producto
+
+- **Backend real con base de datos transaccional** (PostgreSQL): el saldo y el movimiento en una sola transacción, con bloqueo por cuenta. Hoy la DB en memoria lo resuelve en un solo proceso; por eso la demo en Vercel es solo un adelanto (ADR-024).
+- **Estado compartido entre instancias** (Redis): rate limit global, sesiones y llaves de idempotencia con TTL.
+- **Autenticación real:** contraseña o passkey, OTP por SMS y confirmación reforzada de envíos grandes. Además, detección de fraude.
+- **Contract tests** entre la UI y la API: los contratos Zod ya son compartidos, pero un backend separado necesitaría verificarlos en CI.
+- **Observabilidad:** los logs de auditoría ya llevan `requestId`; faltan métricas, trazas (OpenTelemetry) y alertas.
+- **Feature flags** para encender reglas nuevas (por ejemplo, límites diarios) sin desplegar.
+- **i18n:** el texto ya vive en `domain/messages.ts`, así que extraerlo a catálogos sería directo.
+- **Storybook** para el design system, en lugar de la vitrina `/design-system`.
+- **`zod/mini` en el cliente,** para bajar parte de los 30 KB de Zod (ADR-033).
+
+### En el proceso
+
+- **E2E desde el primer flujo, no en la Fase 9.** El `guard` de Playwright encontró errores que llevaban fases ahí sin que nadie los viera: Zod violando la CSP, React #419 en el comprobante inexistente, la cookie `Secure` que Safari descartaba en `localhost`.
+- **Safari antes.** El problema de la cookie solo apareció cuando WebKit corrió en CI. En Windows, Smart App Control no deja correrlo en local (ADR-030).
+- **Accesibilidad del foco desde el diseño.** La pérdida de foco entre pasos (ADR-031) se midió hasta la Fase 10; habría sido más barato resolverla con el primer paso del flujo.
+- **El gate debe impedir el commit, no solo avisar.** Dos veces entró un commit con el gate fallando: un error de lint en la Fase 9 y una prueba en el arreglo del PR #79. Las dos veces se corrigió en el commit siguiente, antes de mergear. Un hook `pre-commit` lo evitaría.
