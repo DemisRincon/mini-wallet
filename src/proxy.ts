@@ -51,7 +51,11 @@ export async function proxy(request: NextRequest) {
 
   const response = withCsp(request);
   if (session && isWalletPath(pathname)) {
-    const { name, value, options } = await renewedSessionCookie(session, now);
+    const { name, value, options } = await renewedSessionCookie(
+      session,
+      now,
+      request.headers.get("host"),
+    );
     response.cookies.set(name, value, options);
   }
   return response;

@@ -1,5 +1,5 @@
 import "server-only";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import type { NextRequest } from "next/server";
 import type { UserId } from "@/domain/shared/ids.types";
 import { getServices } from "@/server/container";
@@ -11,7 +11,8 @@ import type { SessionClaims } from "./session-token.types";
 export async function createSession(userId: UserId, now: Date = new Date()): Promise<void> {
   const { token, claims } = await createSessionToken(userId, { now, secret: sessionSecret() });
   await getServices().auth.startSession(claims.sid, userId, now);
-  (await cookies()).set(SESSION_COOKIE, token, sessionCookieOptions(claims.issuedAt));
+  const host = (await headers()).get("host");
+  (await cookies()).set(SESSION_COOKIE, token, sessionCookieOptions(claims.issuedAt, { host }));
 }
 
 /**

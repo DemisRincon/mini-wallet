@@ -15,6 +15,25 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — fix(auth): el login no se sostenía en Safari con `bun start` en localhost · Fase 9 · rama `feat/e2e-playwright` · #43
+
+**Cómo apareció:** en CI, el proyecto `mobile-safari` (WebKit) falló en todas las pruebas que necesitan sesión. El login llegaba al inicio, pero la siguiente navegación volvía al login.
+
+**Causa:** la cookie de sesión era `Secure` en producción. WebKit descarta una cookie `Secure` en `http://localhost`, mientras que Chrome la acepta. El reto se evalúa con el build de producción en local, así que en Safari no se podía entrar.
+
+**Corrección (ADR-030):**
+
+- **`Secure` en producción, salvo en un host de esta misma máquina** (`localhost`, `*.localhost`, `127.0.0.1`, `[::1]`), que no sale a la red. Los hosts de Vercel nunca lo son.
+- **El host sale del header `Host`,** que se lee igual en el proxy, la API y el login. `request.nextUrl.host` no sirve: en `next start` dice `localhost` aunque el cliente mande otro. Lo comprobé con un log temporal.
+
+**Verificado:**
+
+- **Build de producción:** sin `Secure` con `Host: localhost`, y con `Secure` con otro host, en la API y en las páginas.
+- **Pruebas nuevas:** hosts locales y no locales (incluido `localhost.evil.example`), el host desconocido, que da `Secure`, y la renovación en producción.
+- **Gate:** 785 pruebas unitarias, y 58 de 58 en E2E local.
+
+---
+
 ## 2026-12-16 — ci: E2E en el pipeline, con WebKit · Fase 9 · rama `feat/e2e-playwright` · #43
 
 **Qué:** un job `e2e` en `ci.yml`, en paralelo con `quality`.

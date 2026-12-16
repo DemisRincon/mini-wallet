@@ -1341,6 +1341,12 @@ Se usa el **App Router**.
 ### Consecuencias
 
 - La suite tarda más que en paralelo, pero es determinista.
+- **Hallazgo de WebKit en CI:** el login no se sostenía en Safari al correr el build de producción en `http://localhost`, que es como se evaluará el reto.
+  - **Causa:** la cookie de sesión era `Secure` en producción, y WebKit descarta una cookie `Secure` en `http://localhost`; Chrome la acepta.
+  - **Corrección:** se sigue marcando `Secure` en producción, salvo cuando el `Host` es de esta misma máquina (`localhost`, `*.localhost`, `127.0.0.1`, `[::1]`), que no sale a la red. Los hosts de Vercel nunca lo son.
+  - **El host se lee del header `Host`:** `request.nextUrl.host` en `next start` dice `localhost` aunque el cliente mande otro.
+  - **Un `Host` falsificado no es un riesgo:** solo cambiaría la cookie del propio atacante, porque el navegador de una víctima manda el host real.
+  - **Verificado en el build de producción:** sin `Secure` con `Host: localhost`, y con `Secure` con otro host, tanto en la API como en las páginas.
 - **Hallazgo de accesibilidad:** `a11y.spec` encontró que en escritorio el botón de salir decía "Salir" mientras su `aria-label` era "Cerrar sesión". Eso viola WCAG 2.5.3 (Label in Name): quien usa control por voz y dice lo que ve no lo encuentra.
   - **Corrección:** el texto "Cerrar sesión" es el nombre. Está oculto a la vista en pantallas chicas (solo el ícono), visible desde `sm`, y el botón ya no tiene `aria-label`.
 - Los E2E ya encontraron un error real en su primera corrida: la violación del CSP de Zod (ADR-029).

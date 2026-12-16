@@ -47,7 +47,10 @@ export function withSession<P>(step: Step<AuthedContext<P>>): Step<RequestContex
     const session = await readSession(context.request, now);
     if (!session) return problem("UNAUTHORIZED", { requestId: context.requestId });
     const response = await step({ ...context, userId: session.userId });
-    response.headers.append("set-cookie", await renewedSessionHeader(session, now));
+    response.headers.append(
+      "set-cookie",
+      await renewedSessionHeader(session, now, context.request.headers.get("host")),
+    );
     return response;
   };
 }
