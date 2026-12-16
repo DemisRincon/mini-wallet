@@ -53,3 +53,8 @@ export function dayLabel(date: Date, now: Date): string {
 export function formatTime(date: Date): string {
   return time.format(date);
 }
+
+/** "16 de diciembre de 2026, 18:05": a full timestamp for receipts. */
+export function formatDateTime(date: Date): string {
+  return `${dayMonthYear.format(date)}, ${formatTime(date)}`;
+}

@@ -1,7 +1,7 @@
 import type { Contact } from "@/domain/contact.types";
 import type { Identifier } from "@/domain/identity/identifier.types";
 import type { Cents } from "@/domain/money/money.types";
-import type { ContactId, IdempotencyKey, UserId } from "@/domain/shared/ids.types";
+import type { ContactId, IdempotencyKey, UserId, TransferId } from "@/domain/shared/ids.types";
 import type { Result } from "@/domain/shared/result.types";
 import type { Transaction } from "@/domain/transaction.types";
 import type { User } from "@/domain/user.types";
@@ -37,6 +37,8 @@ export type ContactRepository = {
 
 export type TransferRepository = {
   findByKey(senderId: UserId, key: IdempotencyKey): Promise<TransferRecord | null>;
+  /** Only among the sender's own transfers: someone else's folio is simply not found. */
+  findByTransactionId(senderId: UserId, id: TransferId): Promise<TransferRecord | null>;
   /**
    * Atomic: checks the key, re-checks the balance, debits, credits, records both
    * movements and stores the outcome in one step. A key already used for the same

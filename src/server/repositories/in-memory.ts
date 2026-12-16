@@ -79,6 +79,12 @@ export function inMemoryRepositories(db: MockDb) {
 
   const transfers: TransferRepository = {
     findByKey: async (senderId, key) => db.transfers.get(`${senderId}:${key}`) ?? null,
+    findByTransactionId: async (senderId, id) => {
+      for (const record of db.transfers.values()) {
+        if (record.senderId === senderId && record.transactionId === id) return record;
+      }
+      return null;
+    },
     // No `await` inside: in a single-threaded runtime this block is a transaction.
     settle: async ({ senderId, recipient, amount, key, now }) => {
       const storageKey = `${senderId}:${key}`;

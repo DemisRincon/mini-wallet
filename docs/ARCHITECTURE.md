@@ -21,22 +21,23 @@ shared/ ─▶ domain/
 
 Solo contiene archivos que Next reconoce. Cada página compone componentes de `features/` y `shared/`.
 
-| Archivo                                   | Ruta                                | Tipo de render                 | Qué compone                                                                                                                                |
-| ----------------------------------------- | ----------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `layout.tsx`                              | todas                               | estático                       | `<html lang="es-MX">`, `viewport`, `Toaster`                                                                                               |
-| `page.tsx`                                | `/`                                 | redirect                       | Respaldo del `proxy`: `/home`                                                                                                              |
-| `(public)/login/page.tsx`                 | `/login`                            | shell estático + streaming (◐) | `LoginFormSection` en `Suspense`, `DemoAccounts`                                                                                           |
-| `(wallet)/layout.tsx`                     | área con sesión                     | shell estático + streaming     | `SkipLink`, `AppHeader` con `SignedInUser` y `LogoutButton`                                                                                |
-| `(wallet)/home/page.tsx`                  | `/home`                             | shell estático + streaming (◐) | `Greeting`, `BalanceSection` y `TransactionsSection`, cada uno en su `Suspense`; saldo y movimientos, además, en su `SectionErrorBoundary` |
-| `(wallet)/transfer/page.tsx`              | `/transfer`                         | shell estático + streaming (◐) | Paso 1: `TransferSteps` y `TransferFormSection` en `Suspense` y `SectionErrorBoundary`                                                     |
-| `(wallet)/transfer/review/page.tsx`       | `/transfer/review`                  | shell estático + streaming (◐) | Paso 2: `TransferSteps` y `TransferReviewSection` en `Suspense` y `SectionErrorBoundary`                                                   |
-| `design-system/page.tsx`                  | `/design-system`                    | dinámico; 404 en producción    | Vitrina con `ShowcaseSection` y las demos                                                                                                  |
-| `api/me/route.ts`                         | `GET /api/me`                       | dinámico                       | `wallet.getSummary`                                                                                                                        |
-| `api/transactions/route.ts`               | `GET /api/transactions`             | dinámico                       | `wallet.listTransactions`                                                                                                                  |
-| `api/contacts/route.ts`                   | `GET` y `POST /api/contacts`        | dinámico                       | `contacts.list` y `contacts.add`                                                                                                           |
-| `api/transfers/route.ts`                  | `POST /api/transfers`               | dinámico                       | `transfers.send` y escenarios                                                                                                              |
-| `api/transfers/[idempotencyKey]/route.ts` | `GET /api/transfers/[key]`          | dinámico                       | `transfers.status`                                                                                                                         |
-| `../proxy.ts`                             | `/`, `/login`, `/home`, `/transfer` | antes de renderizar            | Redirecciones optimistas por sesión, renovación por actividad y salida de las sesiones terminadas                                          |
+| Archivo                                           | Ruta                                | Tipo de render                 | Qué compone                                                                                                                                |
+| ------------------------------------------------- | ----------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `layout.tsx`                                      | todas                               | estático                       | `<html lang="es-MX">`, `viewport`, `Toaster`                                                                                               |
+| `page.tsx`                                        | `/`                                 | redirect                       | Respaldo del `proxy`: `/home`                                                                                                              |
+| `(public)/login/page.tsx`                         | `/login`                            | shell estático + streaming (◐) | `LoginFormSection` en `Suspense`, `DemoAccounts`                                                                                           |
+| `(wallet)/layout.tsx`                             | área con sesión                     | shell estático + streaming     | `SkipLink`, `AppHeader` con `SignedInUser` y `LogoutButton`                                                                                |
+| `(wallet)/home/page.tsx`                          | `/home`                             | shell estático + streaming (◐) | `Greeting`, `BalanceSection` y `TransactionsSection`, cada uno en su `Suspense`; saldo y movimientos, además, en su `SectionErrorBoundary` |
+| `(wallet)/transfer/page.tsx`                      | `/transfer`                         | shell estático + streaming (◐) | Paso 1: `TransferSteps` y `TransferFormSection` en `Suspense` y `SectionErrorBoundary`                                                     |
+| `(wallet)/transfer/review/page.tsx`               | `/transfer/review`                  | shell estático + streaming (◐) | Paso 2: `TransferSteps` y `TransferReviewSection` en `Suspense` y `SectionErrorBoundary`                                                   |
+| `(wallet)/transfer/receipt/[transferId]/page.tsx` | `/transfer/receipt/[id]`            | shell estático + streaming (◐) | Paso 3: el comprobante. Los `params` se esperan dentro del `Suspense` (`TransferReceiptSection`)                                           |
+| `design-system/page.tsx`                          | `/design-system`                    | dinámico; 404 en producción    | Vitrina con `ShowcaseSection` y las demos                                                                                                  |
+| `api/me/route.ts`                                 | `GET /api/me`                       | dinámico                       | `wallet.getSummary`                                                                                                                        |
+| `api/transactions/route.ts`                       | `GET /api/transactions`             | dinámico                       | `wallet.listTransactions`                                                                                                                  |
+| `api/contacts/route.ts`                           | `GET` y `POST /api/contacts`        | dinámico                       | `contacts.list` y `contacts.add`                                                                                                           |
+| `api/transfers/route.ts`                          | `POST /api/transfers`               | dinámico                       | `transfers.send` y escenarios                                                                                                              |
+| `api/transfers/[idempotencyKey]/route.ts`         | `GET /api/transfers/[key]`          | dinámico                       | `transfers.status`                                                                                                                         |
+| `../proxy.ts`                                     | `/`, `/login`, `/home`, `/transfer` | antes de renderizar            | Redirecciones optimistas por sesión, renovación por actividad y salida de las sesiones terminadas                                          |
 
 ## Componentes
 
@@ -112,26 +113,31 @@ Un componente por archivo; el nombre del archivo es el del componente en kebab-c
 
 ### `features/transfers/`
 
-| Módulo                                    | S/C | Qué es                                                                                                                                     |
-| ----------------------------------------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `contracts.ts`                            | —   | Schemas Zod de `/api/transfers`                                                                                                            |
-| `transfer-form.ts`                        | —   | `checkTransferForm`: reglas del dominio por campo; `shouldShowAmountProblem`: en vivo o al salir del campo (ADR-026)                       |
-| `review.ts`                               | —   | `buildReview`: resumen validado, o `null` si no hay borrador, el contacto ya no existe o el saldo cambió                                   |
-| `api.ts`                                  | —   | `sendTransfer` (clave en el header `Idempotency-Key`) y `getTransferStatus`                                                                |
-| `submission.ts`                           | —   | `submissionReducer`: máquina de estados del envío; `classifySubmissionFailure`: qué puede hacer la persona después de cada fallo (ADR-027) |
-| `use-transfer-submission.ts`              | C   | `useTransferSubmission`: envía, reintenta con la misma clave y verifica después de un timeout                                              |
-| `draft/transfer-draft-store.ts`           | —   | `createTransferDraftStore`: Zustand con `persist(sessionStorage)` y `skipHydration` (ADR-025)                                              |
-| `draft/transfer-draft-provider.tsx`       | C   | `TransferDraftProvider ownerId`: uno por paso; rehidrata, reclama el borrador y luego marca `hydrated`                                     |
-| `draft/transfer-draft-context.ts`         | C   | Contexto que lleva el store y si ya se rehidrató                                                                                           |
-| `draft/use-transfer-draft.ts`             | C   | `useTransferDraft(selector)`, `useTransferDraftHydrated()`                                                                                 |
-| `components/transfer-steps.tsx`           | S   | `Stepper` con los tres pasos: Datos, Revisar, Comprobante                                                                                  |
-| `components/transfer-form-section.tsx`    | S   | Lee sesión, saldo y contactos; monta provider y formulario                                                                                 |
-| `components/transfer-form.tsx`            | C   | Paso 1: monto, destinatario y contacto nuevo. "Continuar" siempre activo (ADR-026); "Cancelar" olvida el borrador                          |
-| `components/transfer-form-skeleton.tsx`   | S   | Esqueleto del formulario                                                                                                                   |
-| `components/transfer-review-section.tsx`  | S   | Lee saldo y contactos frescos; monta provider y resumen                                                                                    |
-| `components/transfer-review.tsx`          | C   | Paso 2: espera el borrador; muestra el resumen o regresa al paso 1 con `replace`                                                           |
-| `components/transfer-summary.tsx`         | S   | Monto, destinatario, comisión y saldo después del envío, en una `dl`                                                                       |
-| `components/transfer-review-skeleton.tsx` | S   | Esqueleto del resumen                                                                                                                      |
+| Módulo                                     | S/C | Qué es                                                                                                                                     |
+| ------------------------------------------ | --- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `contracts.ts`                             | —   | Schemas Zod de `/api/transfers`                                                                                                            |
+| `transfer-form.ts`                         | —   | `checkTransferForm`: reglas del dominio por campo; `shouldShowAmountProblem`: en vivo o al salir del campo (ADR-026)                       |
+| `review.ts`                                | —   | `buildReview`: resumen validado, o `null` si no hay borrador, el contacto ya no existe o el saldo cambió                                   |
+| `api.ts`                                   | —   | `sendTransfer` (clave en el header `Idempotency-Key`) y `getTransferStatus`                                                                |
+| `submission.ts`                            | —   | `submissionReducer`: máquina de estados del envío; `classifySubmissionFailure`: qué puede hacer la persona después de cada fallo (ADR-027) |
+| `use-transfer-submission.ts`               | C   | `useTransferSubmission`: envía, reintenta con la misma clave y verifica después de un timeout                                              |
+| `receipt.ts`                               | —   | `receiptShareText`: texto para compartir, con el identificador enmascarado y sin el saldo (G6)                                             |
+| `draft/transfer-draft-store.ts`            | —   | `createTransferDraftStore`: Zustand con `persist(sessionStorage)` y `skipHydration` (ADR-025)                                              |
+| `draft/transfer-draft-provider.tsx`        | C   | `TransferDraftProvider ownerId`: uno por paso; rehidrata, reclama el borrador y luego marca `hydrated`                                     |
+| `draft/transfer-draft-context.ts`          | C   | Contexto que lleva el store y si ya se rehidrató                                                                                           |
+| `draft/use-transfer-draft.ts`              | C   | `useTransferDraft(selector)`, `useTransferDraftHydrated()`                                                                                 |
+| `components/transfer-steps.tsx`            | S   | `Stepper` con los tres pasos: Datos, Revisar, Comprobante                                                                                  |
+| `components/transfer-form-section.tsx`     | S   | Lee sesión, saldo y contactos; monta provider y formulario                                                                                 |
+| `components/transfer-form.tsx`             | C   | Paso 1: monto, destinatario y contacto nuevo. "Continuar" siempre activo (ADR-026); "Cancelar" olvida el borrador                          |
+| `components/transfer-form-skeleton.tsx`    | S   | Esqueleto del formulario                                                                                                                   |
+| `components/transfer-review-section.tsx`   | S   | Lee saldo y contactos frescos; monta provider y resumen                                                                                    |
+| `components/transfer-review.tsx`           | C   | Paso 2: espera el borrador; muestra el resumen o regresa al paso 1 con `replace`                                                           |
+| `components/transfer-summary.tsx`          | S   | Monto, destinatario, comisión y saldo después del envío, en una `dl`                                                                       |
+| `components/transfer-review-skeleton.tsx`  | S   | Esqueleto del resumen                                                                                                                      |
+| `components/transfer-receipt-section.tsx`  | S   | Espera los `params`, lee el comprobante; folio desconocido o ajeno → `notFound()`                                                          |
+| `components/transfer-receipt.tsx`          | S   | Paso 3: monto, destinatario enmascarado, fecha y hora, folio, estado y saldo después; "Volver al inicio"                                   |
+| `components/share-receipt-button.tsx`      | C   | Web Share API; si no existe o la niega, copia al portapapeles con un toast                                                                 |
+| `components/transfer-receipt-skeleton.tsx` | S   | Esqueleto del comprobante                                                                                                                  |
 
 ### `features/contacts/`
 
@@ -174,6 +180,7 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<mód
 | `features/transfers/transfer-form.types.ts`                          | `TransferFormInput`, `AmountProblem`, `FieldProblem`, `TransferFormCheck`, `TransferReview`                                      |
 | `features/transfers/submission.types.ts`                             | `TransferRequest`, `SubmissionFailure`, `SubmissionState`, `SubmissionAction`                                                    |
 | `server/queries/transfer.types.ts`                                   | `TransferFormData`                                                                                                               |
+| `server/queries/receipt.types.ts`                                    | `TransferReceiptData`                                                                                                            |
 | `features/transfers/draft/transfer-draft.types.ts`                   | `TransferDraftData`, `TransferDraftActions`, `TransferDraftState`                                                                |
 | `features/wallet/wallet.types.ts`                                    | `TransactionGroup`                                                                                                               |
 | `server/db/mock-db.types.ts`                                         | `UserRecord`, `MockDb`, `TransferRecord`, `SessionRecord`                                                                        |
@@ -218,6 +225,7 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<mód
 | `dal.ts`                                        | `verifySession` (con `await io()` antes de leer el reloj), `getCurrentUser`: la autorización real (ADR-006)                                                    |
 | `queries/wallet.ts`                             | `getBalance`, `getRecentTransactions`: datos para Server Components; convierten el `Result` en valor o excepción para el error boundary (precisión de ADR-021) |
 | `queries/transfer.ts`                           | `getTransferFormData`: id de quien envía y saldo para el formulario de transferencia                                                                           |
+| `queries/receipt.ts`                            | `getTransferReceipt`: el comprobante de una transferencia propia; mal formado, desconocido o ajeno dan el mismo `null`                                         |
 | `auth/session-token.ts`                         | Token HMAC puro (Web Crypto): `userId.sid.issuedAt.expiresAt.firma`, expiración por inactividad y tope absoluto (ADR-022, G4)                                  |
 | `auth/session-cookie.ts`                        | Opciones de la cookie, `peekSession` (firma y expiración, para el proxy) y renovación; no carga la DB                                                          |
 | `auth/session.ts`                               | Crear (registra el `sid`), cerrar (lo revoca) y leer la sesión con el chequeo completo: firma, expiración y que no esté revocada (ADR-022, G5)                 |

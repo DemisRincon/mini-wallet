@@ -66,7 +66,7 @@ Auditoría del 2026-12-16, al cerrar la Fase 6. Se revisa en cada PR: ningún re
 | Transacción: contacto favorito o nuevo, guardado (mock)                            | Fase 7 · `RecipientPicker` + `NewContactForm` (S20)                                  | ✅                  |
 | Transacción: resumen antes de confirmar                                            | Fase 7 · `/transfer/review`                                                          | ✅                  |
 | Transacción: confirmar con respuesta mockeada                                      | Fase 8 · API `/api/transfers` lista desde la Fase 4                                  | ⏳ UI               |
-| Transacción: comprobante o pantalla de éxito                                       | Fase 8                                                                               | ⏳                  |
+| Transacción: comprobante o pantalla de éxito                                       | Fase 8 · `/transfer/receipt/[transferId]`, renderizado en el servidor                | ✅                  |
 | **Reglas:** monto > 0, saldo suficiente, destinatario obligatorio                  | Fase 2 (dominio) + Fase 4 (servidor, autoridad) + Fase 7 (UI, `checkTransferForm`)   | ✅                  |
 | **Confirmación aleatoria:** éxito, red con reintento, fondos, timeout, desconocido | Fase 4 (servidor, ADR-014) · en la UI, Fase 8                                        | ✅ servidor · ⏳ UI |
 | Next.js + TypeScript                                                               | Fase 1                                                                               | ✅                  |
@@ -401,7 +401,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
   - fondos → mensaje + saldo actual + "Editar monto"
   - timeout → "Verificar estado" → éxito o permitir reintento
   - desconocido → genérico + código de soporte
-- [ ] Comprobante SSR: folio, fecha/hora, monto, destinatario, saldo resultante, estado; "Volver al inicio", compartir (Web Share API con fallback a copiar)
+- [x] Comprobante SSR (`/transfer/receipt/[transferId]`): folio, fecha/hora, monto, destinatario, saldo resultante, estado; "Volver al inicio", compartir (Web Share API con fallback a copiar)
 - [ ] Al éxito: limpiar borrador, `router.refresh()`; el botón atrás no permite re-enviar
 - [ ] Indicador offline (`navigator.onLine`) que deshabilita "Confirmar"
 
@@ -424,7 +424,7 @@ Va después de la Fase 8, para que existan todos los endpoints, y antes de la Fa
 - [x] G3 · Mensaje de login que no revela si la cuenta existe
 - [x] G4 · Expiración por inactividad de 15 minutos (sesión deslizante) más el tope de 2 horas; aviso antes de cerrar (pendiente); actualizar S14 ✅
 - [x] G5 · Revocación de la sesión en el servidor al hacer logout (`sid` y un registro de sesiones)
-- [ ] G6 · Enmascarar teléfonos y correos en las listas y el comprobante (hecho en el selector de destinatario; falta el comprobante)
+- [x] G6 · Enmascarar teléfonos y correos en las listas y el comprobante: selector de destinatario, comprobante y texto compartido (los movimientos del Home solo muestran el nombre)
 - [ ] G7 · `Cache-Control: no-store` en el HTML con sesión, verificado en el build; el botón "atrás" tras el logout no muestra datos
 - [ ] G8 · Logs de auditoría estructurados con `requestId`, sin datos personales
 - [ ] G9 · `bun audit` en CI

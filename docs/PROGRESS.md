@@ -15,6 +15,33 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(transfer): comprobante renderizado en el servidor · Fase 8 · rama `feat/transfer-submit` · #39
+
+**Qué:**
+
+- **`/transfer/receipt/[transferId]`** (paso 3):
+  - el encabezado y el `Stepper` son parte del shell estático;
+  - los `params` se esperan dentro del `Suspense`, como recomienda la guía de Cache Components.
+- **`getTransferReceipt` (server/queries):**
+  - busca el comprobante solo entre las transferencias propias, con el nuevo `findByTransactionId` del repositorio y `transfers.receipt` del servicio;
+  - un folio mal formado, desconocido o de otra persona da el mismo `null`, que termina en `notFound()`. Así la página no sirve para averiguar qué folios existen.
+- **`TransferReceipt`:**
+  - muestra el monto, el destinatario con el identificador enmascarado, la fecha y la hora de la Ciudad de México (`formatDateTime`, S16), el folio, el estado y el saldo después del envío;
+  - tiene "Compartir comprobante" y "Volver al inicio".
+- **`ShareReceiptButton`:**
+  - usa la hoja de compartir del sistema (Web Share API);
+  - si no existe o la niega, copia el texto con un toast;
+  - si la persona cierra la hoja, no muestra ningún error.
+- **`receiptShareText`:** el texto compartido lleva el identificador enmascarado y **no** lleva el saldo, que es información privada de quien envía. Con esto G6 queda completo.
+
+**Por qué:** el comprobante se renderiza desde el registro guardado en el servidor. Recargarlo o abrirlo más tarde muestra siempre lo mismo, y no depende de lo que el navegador recuerde.
+
+**Estado actual:** el comprobante funciona para cualquier transferencia propia. Falta el botón "Enviar", que lleva aquí al terminar con éxito (siguiente commit). El orden cambió respecto al PLAN: el comprobante va antes de la pantalla de resultado para que la navegación tipada (`typedRoutes`) ya tenga su ruta.
+
+**Cómo verificar:** `bun run test -- receipt dates services`.
+
+---
+
 ## 2026-12-16 — feat(transfer): hook de envío con reintento e idempotencia · Fase 8 · rama `feat/transfer-submit` · #37
 
 **Qué:**
