@@ -331,6 +331,12 @@ En una wallet, un error de redondeo es un error de dinero. En JavaScript, `0.1 +
 
 ---
 
+### Precisiones de la implementación (2026-12-15, #14)
+
+- **Formato aceptado (es-MX):** `$` opcional, separador de miles con coma en grupos de tres y punto decimal con máximo dos decimales (`1,000.50`, `$250`, `10.5`). Se **rechaza** en vez de adivinar: el formato europeo `1.000,50`, signos, exponentes y `10.`. Un monto mal escrito nunca se interpreta como otro.
+- **Sin flotantes ni siquiera al parsear:** los dígitos se convierten con `BigInt`; el máximo es `Number.MAX_SAFE_INTEGER` centavos. Al formatear, `Intl` recibe un decimal exacto en texto, no `cents / 100`: con la división, el máximo se mostraba con un centavo de menos.
+- **`0` es un número válido para `Cents`:** que el monto de una transferencia sea mayor que cero es una regla de negocio y vive en las reglas de transferencia (#16), no en el tipo.
+
 ## ADR-010 — Errores esperados como valores (`Result<T, E>`)
 
 **Fecha:** 2026-12-15

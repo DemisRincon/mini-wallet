@@ -15,6 +15,100 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — feat(domain): reglas de negocio de la transferencia · Fase 2 · rama `feat/domain` · #16
+
+**Qué cambió:**
+
+- **Modelos** (solo tipos, en archivos `.types.ts`):
+  - `User`;
+  - `Contact`: su `userId` es la cuenta a la que llega el dinero;
+  - `Transaction`: una unión discriminada por `direction` (`incoming | outgoing`), con `status` (`completed | pending | failed`) y montos siempre positivos.
+- `transfer/rules.ts`: `validateTransfer(draft, rules?)` devuelve `Result<ValidTransfer, TransferRuleViolation[]>`.
+  - Las reglas son una **lista de funciones**: agregar una regla nueva, como un límite diario o una comisión, es una línea.
+  - Hay un test que lo demuestra.
+  - Devuelve **todas** las violaciones a la vez, en un orden estable, para que el formulario las muestre juntas.
+- **Reglas del reto:**
+  - el monto debe ser mayor que cero;
+  - el saldo debe alcanzar (gastar exactamente el saldo es válido; un centavo más no);
+  - el destinatario es obligatorio.
+- **Reglas extra:**
+  - no enviarse dinero a uno mismo;
+  - tope de **$50,000.00** por envío.
+- `ValidTransfer` tiene tipo de marca: un objeto armado a mano no compila. Además, una transferencia sin destinatario nunca es válida, aunque se use una lista de reglas propia.
+- `transfer/errors.ts`: los 4 fallos del servidor que pide el reto, con `recoveryFor`, que indica qué puede hacer la persona después:
+
+  | Fallo                | Qué hace la persona después                                             |
+  | -------------------- | ----------------------------------------------------------------------- |
+  | Red                  | Reintentar, con la misma idempotency key                                |
+  | Fondos insuficientes | Editar el monto                                                         |
+  | Timeout              | **Verificar el estado** antes de reintentar, para evitar un doble cargo |
+  | Desconocido          | Soporte, con su código                                                  |
+
+- `messages.ts`: textos en español para errores de monto, violaciones de reglas y fallos del servidor. El tope se escribe con `formatMXN`, así que el texto no puede desincronizarse del valor.
+- **Cambio de nombre respecto del plan:** la violación del tope se llama `AMOUNT_ABOVE_LIMIT`, porque `AMOUNT_TOO_LARGE` ya existe en `money` con otro significado (fuera del rango seguro).
+- Tests escritos antes de la implementación: 19 casos nuevos.
+
+**Por qué:** es una función pura que comparten el formulario y la API (ADR-003). El cliente avisa al instante y el servidor vuelve a validar, porque con dinero nunca se confía en el cliente. Qué hacer ante cada fallo es una decisión de negocio y vive en el dominio, para que todas las pantallas reaccionen igual.
+
+**Estado actual:** 133 tests en verde y 100 % de cobertura en `domain/`. Se probó cambiar `amount > balance` por `>=`: fallaron 2 tests (gastar exactamente el saldo y enviar exactamente el tope). El archivo se restauró. Con esto quedan completos los cuatro issues de la Fase 2 (#13–#16).
+
+**Cómo verificar:** `bun run test:coverage`.
+
+---
+
+## 2026-12-15 — feat(domain): validación del identificador de login · Fase 2 · rama `feat/domain` · #15
+
+**Qué cambió:**
+
+- `src/domain/identity/identifier.ts`:
+  - `parseIdentifier` devuelve `Result<Identifier, IdentifierError>`, donde `Identifier` es una unión discriminada: `{ kind: "email", value: Email }` o `{ kind: "phone", value: MxPhone }`, ambos con tipo de marca.
+  - Hay tres errores, para que la interfaz pueda decir exactamente qué está mal: `IDENTIFIER_REQUIRED`, `INVALID_EMAIL` e `INVALID_PHONE`.
+  - `identifierSchema` es un schema de Zod construido sobre la misma función. Lo usarán el formulario y la API (ADR-008).
+- **Correo:** se recorta y se pasa a minúsculas; se valida con `z.email()` y un máximo de 254 caracteres (RFC 5321).
+- **Celular mexicano:** acepta espacios, guiones, puntos, paréntesis y `+52`, y lo normaliza a 10 dígitos (`"+52 (55) 1234-5678"` → `"5512345678"`). Rechaza números que empiezan con 0 o 1 (en México no existen), otros países y `52` sin `+` (ambiguo).
+- **Cómo se decide el tipo:** si el texto tiene solo dígitos y separadores es un celular; si no, se trata como correo. Así, alguien que escribe `ana` recibe el mensaje del correo y no el del celular.
+- `src/domain/messages.ts`: textos para la persona usuaria en español, centralizados y mapeados por código. Por ahora tiene los del identificador; los de transferencias llegan con #16.
+- Tests escritos antes de la implementación: 32 casos nuevos. Incluyen los mensajes exactos en español que produce el schema de Zod.
+
+**Por qué:** en México la gente entra a las wallets con su correo o con su celular, y escribe el celular de muchas formas. Normalizar en el dominio hace que `55-1234-5678` y `+52 55 1234 5678` sean la misma cuenta. Los mensajes se guardan aparte de la lógica: el dominio devuelve códigos y un solo archivo los convierte en texto, así que el contenido se revisa en un solo lugar.
+
+**Estado actual:** 114 tests en verde y 100 % de cobertura en `domain/`. Para confirmar que los tests protegen la regla del celular, se aceptó temporalmente cualquier número de 10 dígitos: fallaron 2 tests (`0512345678` y `1512345678`). El archivo se restauró.
+
+**Cómo verificar:** `bun run test:coverage`.
+
+---
+
+## 2026-12-15 — feat(domain): dinero en centavos · Fase 2 · rama `feat/domain` · #14
+
+**Qué cambió:** nuevo archivo `src/domain/money/money.ts`.
+
+| Función           | Qué hace                                                                                                                                                                          |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Cents`           | Entero seguro y no negativo, con tipo de marca                                                                                                                                    |
+| `toCents`         | Valida un número que llega de datos                                                                                                                                               |
+| `parseAmount`     | Convierte lo que la persona escribe en el campo de monto a un `Result` con uno de 4 errores: `AMOUNT_REQUIRED`, `AMOUNT_INVALID_FORMAT`, `AMOUNT_TOO_PRECISE`, `AMOUNT_TOO_LARGE` |
+| `add`, `subtract` | Devuelven un `Result`: no permiten salir del rango seguro ni bajar de cero                                                                                                        |
+| `compare`         | Compara dos montos                                                                                                                                                                |
+| `formatMXN`       | Formatea como `"$1,000.50"`                                                                                                                                                       |
+
+Los tests se escribieron antes de la implementación: 52 casos nuevos, entre ellos todos los casos límite del plan:
+
+- `0`, `-5`, `"0.001"`, `"1,000.50"`, `"1.000,50"`, `"abc"`, `""`, `"  10 "`;
+- `0.1 + 0.2`;
+- gastar exactamente el saldo, y un centavo más;
+- `MAX_SAFE_INTEGER` y un centavo más;
+- ida y vuelta entre `formatMXN` y `parseAmount`.
+
+ADR-009 tiene ahora una sección _Precisiones de la implementación_.
+
+**Por qué:** el dinero es el corazón de una wallet y un error de redondeo es un error de dinero. El parseo trabaja sobre los dígitos con `BigInt`, nunca con flotantes. Los formatos ambiguos (como el europeo `1.000,50`) se rechazan en lugar de adivinarse, para que un monto mal escrito nunca se interprete como otro. Que el monto sea mayor que cero es una regla de negocio y queda para #16.
+
+**Estado actual:** 82 tests en verde y 100 % de cobertura en `domain/`. Para confirmar que los tests realmente protegen el formato, se cambió temporalmente `formatMXN` por la versión ingenua `cents / 100`. Mostró `$90,071,992,547,409.90` en vez de `…409.91` (un centavo perdido) y el test falló. El archivo se restauró.
+
+**Cómo verificar:** `bun run test:coverage`.
+
+---
+
 ## 2026-12-15 — ci: Dependabot ignora versiones mayores incompatibles · Fase 2 · rama `chore/dependabot-ignores` · #55
 
 **Qué cambió:**
@@ -37,6 +131,28 @@ Se verificó en `node_modules` que `eslint-config-next` 16.5.2, `typescript-esli
 **Estado actual:** el archivo se validó contra el JSON Schema de SchemaStore (`VALID`). Se aplica cuando se integra a `main`. Este cambio va en su propio PR, separado de la rama `feat/domain`, porque es configuración de infraestructura y no del dominio.
 
 **Cómo verificar:** _Insights → Dependency graph → Dependabot_ en GitHub. Los PRs #53 y #54 tienen un comentario que explica el cierre.
+
+---
+
+## 2026-12-15 — feat(domain): `Result` y tipos de marca · Fase 2 · rama `feat/domain` · #13
+
+**Qué cambió:**
+
+- `src/domain/shared/result.ts`: `Result<T, E> = Ok<T> | Err<E>` con `ok()` y `err()` (ADR-010). Propiedades `readonly`.
+- `src/domain/shared/brand.types.ts`: `Brand<T, Name>`, el tipo nominal sobre el que se construyen ids y dinero (ADR-009).
+- `src/domain/shared/ids.ts`: `UserId`, `ContactId`, `TransferId` e `IdempotencyKey`, cada uno con su función `parse…` que devuelve un `Result`. Los ids aceptan letras, dígitos, `_` y `-` (1–64 caracteres, seguros en URLs, logs y claves de caché). La idempotency key debe ser un UUID v4, el formato de `crypto.randomUUID()` (ADR-012), y se normaliza a minúsculas.
+- **Tests escritos antes de la implementación (TDD):** 20 casos nuevos, incluidos **tests de tipos** con `@ts-expect-error`. El compilador debe rechazar asignar un `ContactId` a un `UserId` o un `string` cualquiera a un `UserId`.
+- `jest.config.ts`: **umbral de cobertura del 100 % para `src/domain/`**. `bun run check` ahora corre `test:coverage` (igual que la CI), así que el umbral también se aplica en local. Los módulos que solo contienen tipos terminan en `.types.ts` y quedan fuera de la cobertura, porque no tienen código ejecutable.
+- La rama arranca corrigiendo la fila "En curso" del README, que quedó desactualizada tras integrar la Fase 1.
+
+**Por qué:** son las piezas sobre las que se construye todo el dominio. `Result` hace que los fallos esperados (monto inválido, saldo insuficiente…) aparezcan en la firma de las funciones, y que TypeScript obligue a manejarlos. Los tipos de marca hacen imposible, por construcción, pasar el id de un contacto donde se espera el de un usuario, o usar un string sin validar.
+
+**Estado actual:** 30 tests en verde y 100 % de cobertura en `domain/`. Dos comprobaciones de que el sistema funciona:
+
+- **El umbral:** la primera ejecución falló por debajo del 100 %. La causa era `brand.ts`, un archivo sin código ejecutable que v8 contaba como 0 %, y de ahí salió la convención `.types.ts`.
+- **Los tests de tipos:** al debilitar temporalmente la marca, TypeScript reportó `Unused '@ts-expect-error' directive`. Los tests de tipos detectan si se rompe la protección. El archivo se restauró.
+
+**Cómo verificar:** `bun run test:coverage` · `bun run typecheck`.
 
 ---
 

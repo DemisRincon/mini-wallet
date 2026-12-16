@@ -14,7 +14,7 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "check": "bun run lint && bun run typecheck && bun run format:check && bun run test && bun run build"
+    "check": "bun run lint && bun run typecheck && bun run format:check && bun run test:coverage && bun run build"
   },
   "dependencies": {
     "next": "16.5.2",
