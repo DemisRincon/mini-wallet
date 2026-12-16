@@ -47,6 +47,13 @@ describe("auth", () => {
     expect(byPhone.ok && byPhone.value.id).toBe("usr_demo");
   });
 
+  it("simulates a failing sign-in for down@wallet.test", async () => {
+    expect(await services.auth.authenticate(ident("down@wallet.test"))).toEqual({
+      ok: false,
+      error: "SERVICE_UNAVAILABLE",
+    });
+  });
+
   it("rejects an identifier that has no account", async () => {
     expect(await services.auth.authenticate(ident("nadie@wallet.test"))).toEqual({
       ok: false,

@@ -295,8 +295,8 @@ bun run lint && bun run typecheck && bun run test && bun run build
 ### Fase 5 — Login y sesión
 
 - [x] Cookie de sesión (escribir y borrar; el token firmado y su lectura ya existen desde #23: `server/auth/session-token.ts`) y `dal.ts` (`verifySession`, `getCurrentUser` con `'use cache: private'`)
-- [ ] Server Action `login` (Zod → servicio → cookie → `redirect(returnTo ?? '/home')`), `logout`
-- [ ] `LoginForm` (Client): `useActionState`, validación en cliente con el mismo schema (al blur y al submit), estado de carga (`useFormStatus`), error simulado mostrado en `Alert`, foco al primer campo con error
+- [x] Server Action `login` (Zod → servicio → cookie → `redirect(returnTo ?? '/home')`), `logout`
+- [x] `LoginForm` (Client): `useActionState`, validación en cliente con el mismo schema (al blur y al submit), estado de carga (`useFormStatus`), error simulado mostrado en `Alert`, foco al primer campo con error
 - [ ] `proxy.ts`: sin cookie en rutas `(wallet)` → `/login?returnTo=…`; con cookie en `/login` → `/home`
 - [ ] Persistencia: recargar mantiene sesión; logout la elimina
 

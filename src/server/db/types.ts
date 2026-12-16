@@ -11,7 +11,7 @@ export type UserRecord = {
   loginIdentifiers: Identifier[];
   balance: Cents;
   /** Demo switches to reach states that are hard to provoke (plan §Fase 4). */
-  simulate: { homeFailure: boolean };
+  simulate: { homeFailure: boolean; loginFailure: boolean };
 };
 
 export type MockDb = {

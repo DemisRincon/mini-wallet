@@ -12,6 +12,7 @@ describe("seed data", () => {
     for (const email of [
       "demo@wallet.test",
       "empty@wallet.test",
+      "down@wallet.test",
       "broke@wallet.test",
       "error@wallet.test",
     ]) {
@@ -54,6 +55,7 @@ describe("seed data", () => {
     expect(broke?.balance).toBeLessThan(10_000);
     expect(error?.simulate.homeFailure).toBe(true);
     expect(byEmail("demo@wallet.test")?.simulate.homeFailure).toBe(false);
+    expect(byEmail("down@wallet.test")?.simulate.loginFailure).toBe(true);
   });
 
   it("only has contacts that point to existing accounts other than the owner", () => {

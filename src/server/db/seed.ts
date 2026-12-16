@@ -23,6 +23,7 @@ type SeedAccount = {
   phone: string;
   balance: number;
   homeFailure?: boolean;
+  loginFailure?: boolean;
 };
 
 /**
@@ -58,6 +59,14 @@ const ACCOUNTS: SeedAccount[] = [
     phone: "5589012345",
     balance: 300_000,
     homeFailure: true,
+  },
+  {
+    id: "usr_down",
+    name: "Jorge Salas",
+    email: "down@wallet.test",
+    phone: "5590123456",
+    balance: 100_000,
+    loginFailure: true,
   },
   // Recipients: real accounts, because transfers are internal (ADR-020, S8).
   {
@@ -162,7 +171,10 @@ export function seed(now: Date): MockDb {
       user: { id: id(account.id), name: account.name, identifier: identifier(account.email) },
       loginIdentifiers: [identifier(account.email), identifier(account.phone)],
       balance: cents(account.balance),
-      simulate: { homeFailure: account.homeFailure ?? false },
+      simulate: {
+        homeFailure: account.homeFailure ?? false,
+        loginFailure: account.loginFailure ?? false,
+      },
     };
     db.users.set(record.user.id, record);
 

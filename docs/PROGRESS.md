@@ -15,6 +15,52 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(auth): Server Action de login y formulario · Fase 5 · rama `feat/auth` · #27
+
+**Qué cambió:**
+
+- **`features/auth/actions.ts`:**
+  - `login`: valida con Zod (el mismo schema del dominio que usa el formulario), autentica, escribe la cookie y redirige a `returnTo` o a `/home`;
+  - un fallo inesperado responde un error genérico y se registra en el servidor;
+  - `logout` borra la cookie y lleva a `/login`;
+  - Next rechaza llamadas a Server Actions desde otro origen.
+- **`features/auth/return-to.ts`:** solo acepta rutas del mismo sitio. Rechaza URLs absolutas, `//host`, `/\host`, caracteres de control, `/login` y `/api`. Tiene 17 casos de prueba.
+- **`LoginForm`:**
+  - valida al perder el foco (si se escribió algo) y al enviar, con el mismo schema;
+  - usa `useActionState` y `useFormStatus` ("Entrando…" con `aria-busy`);
+  - muestra los errores del servidor en un `Alert`;
+  - conserva lo escrito tras cada respuesta, con un contador de intentos como `key`, porque React reinicia el formulario después de una acción;
+  - devuelve el foco al campo.
+- **Errores de login simulados:**
+  - cuenta no registrada: "No encontramos tu cuenta";
+  - `down@wallet.test`, cuenta nueva: "No pudimos iniciar sesión" (servicio no disponible).
+- **`/login`:** lee `?returnTo=` detrás de `Suspense` (Cache Components) y muestra las cuentas de prueba (ADR-020, S15).
+- **`/home` provisional:** saludo con `getCurrentUser()` y botón "Cerrar sesión". La Fase 6 la reemplaza.
+
+**Por qué:** el reto pide login con teléfono o email, validación, carga, error simulado, sesión persistente y navegación al Home.
+
+**Estado actual:** 480 tests en verde. **Revisión en Chrome:**
+
+| Prueba                          | Resultado                                      |
+| ------------------------------- | ---------------------------------------------- |
+| Enviar vacío                    | Error en español y foco en el campo            |
+| Cuenta no registrada            | `Alert`, conserva lo escrito y regresa el foco |
+| `down@`                         | Error de servicio                              |
+| Celular `55 1234 5678`          | Entra a `/home` ("Hola, Ana")                  |
+| Cookie                          | Invisible para JavaScript (`httpOnly`)         |
+| Recargar                        | La sesión se mantiene                          |
+| "Cerrar sesión"                 | Lleva a `/login`                               |
+| `returnTo=https://evil.example` | Se descarta                                    |
+| `returnTo=/home?from=link`      | Se respeta                                     |
+| Consola                         | Sin errores                                    |
+
+- **Hallazgo:** sin sesión, `/home` sí termina en `/login`, pero el redirect llega en el streaming, después del shell estático. No se exponen datos, porque el saludo está detrás de `Suspense`. Lo corrige el `proxy` (#28), que redirige antes de renderizar.
+- **No verificado:** el envío sin JavaScript (progressive enhancement). Queda para las pruebas E2E.
+
+**Cómo verificar:** `bun dev`, abrir `/login` y entrar con `demo@wallet.test`.
+
+---
+
 ## 2026-12-16 — feat(auth): sesión y Data Access Layer · Fase 5 · rama `feat/auth` · #26
 
 **Qué cambió:**
