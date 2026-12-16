@@ -10,11 +10,11 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 |                             |                                                                                                                                                        |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Fase**                    | 3 — Design system (en curso): tokens ✅ · `Button`, `TextField`, `AmountInput` ✅ · feedback ✅ · datos ✅                                             |
+| **Fase**                    | 3 — Design system (en curso): tokens ✅ · primitivas de formulario ✅ · feedback, datos y toasts ✅                                                    |
 | **Qué se puede probar hoy** | La portada temporal en español, en producción (https://mini-wallet-zeta.vercel.app) y con `bun dev`. El dominio se prueba con `bun run test:coverage`. |
 | **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.           |
 | **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                    |
-| **En curso**                | Rama `feat/design-system` · siguiente: toasts (#19) y la página `/design-system` (#20)                                                                 |
+| **En curso**                | Rama `feat/design-system` · siguiente: página `/design-system` (#20)                                                                                   |
 
 ### ¿Por qué en español?
 

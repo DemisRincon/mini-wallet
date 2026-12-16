@@ -244,7 +244,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [x] `Card`, `ListItem`, `Avatar` (iniciales + color determinista), `Badge`/`StatusPill`
 - [x] `Skeleton`, `Spinner`, `EmptyState`, `ErrorState` (con `onRetry`), `Alert` (`role="alert"` para danger/warning, `role="status"` para info/success)
 - [x] `Money` (formato, signo, color por dirección), `Stepper`
-- [ ] `Toast` (sonner) e íconos (`lucide-react`)
+- [x] `Toast` (sonner) e íconos (`lucide-react`)
 - [ ] Ruta `/design-system` (solo dev) que muestra todas las piezas y estados
 
 **Tests:** Button (loading deshabilita, variantes), TextField (error accesible), AmountInput (máscara, pegar texto), axe sin violaciones (`jest-axe`).

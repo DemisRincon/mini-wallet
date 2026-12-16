@@ -551,6 +551,7 @@ Una app financiera transmite confianza a través de la consistencia visual: el m
 - **Escala tipográfica de cuatro roles:** `display` (saldo y títulos grandes), `title`, `body` y `caption`. El tamaño, el interlineado y el peso viajan juntos en el token.
 - **Contraste verificado por un test:** `src/app/theme.test.ts` lee `globals.css` y comprueba en los dos modos que cada combinación de texto y fondo alcance 4.5:1 (WCAG 1.4.3) y que los bordes de controles y el foco alcancen 3:1 (WCAG 1.4.11). Si un cambio de color rompe el contraste, la CI falla. El mismo test asegura que el `theme-color` del navegador coincida con `--bg`.
 - **Duraciones y capas con nombre:** `--transition-duration-fast`/`-normal` y `--z-index-header`/`-overlay`/`-toast` generan `duration-fast` y `z-toast`. Son namespaces de Tailwind v4 que no aparecen en su `theme.css`: se confirmó en el código fuente (`themeKeys`) y en un build. Así no hay números mágicos de `z-index` dispersos.
+- **Toasts solo para confirmar** (#19): un único `<Toaster />` de sonner en el layout, con sus variables de color apuntando a los tokens (el modo oscuro funciona sin `!important`) y etiquetas en español. Un toast desaparece solo, así que **nunca** se usa para errores que requieren una decisión (fondos insuficientes, timeout, error de red): esos se muestran en la página con `Alert` o `ErrorState` y su acción de recuperación (`recoveryFor`).
 
 ---
 

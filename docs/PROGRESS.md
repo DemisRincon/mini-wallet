@@ -15,6 +15,30 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — feat(ui): toasts con sonner · Fase 3 · rama `feat/design-system` · #19 (3/3)
+
+**Qué cambió:**
+
+- `shared/ui/toaster.tsx`: un único `<Toaster />` de sonner 2.0.8, montado en el layout raíz.
+  - **Colores:** las variables de sonner (`--normal-bg`, `--success-text`…) apuntan a los tokens del sistema, así que los toasts siguen el tema, incluido el modo oscuro, sin `!important`.
+  - **Comportamiento:** `theme="system"` (por defecto sonner usa `light` y no sigue al sistema), `richColors` y `position="top-center"`, para que el teclado del celular no los tape.
+  - **Accesibilidad en español:** botón para cerrar con la etiqueta "Cerrar notificación" y región "Notificaciones".
+- ADR-016: **los toasts solo confirman**. Un toast desaparece solo, así que los errores que exigen una decisión (fondos insuficientes, timeout, error de red) se muestran en la página con `Alert` o `ErrorState` y su acción de recuperación.
+- `src/test/setup.ts`: un stub de `window.matchMedia`, que jsdom no implementa y que sonner necesita con `theme="system"`. Siempre responde "no coincide".
+- Antes de configurar se revisó la guía de sonner, y se verificaron en `node_modules/sonner` los nombres de sus variables y de sus props de accesibilidad.
+
+**Por qué:** las confirmaciones breves ("Enviaste $250.00 a Luis") no deben interrumpir el flujo. Un error que requiere actuar no debe desaparecer solo.
+
+**Estado actual:** 312 tests en verde; con esto #19 está completo.
+
+- **Dos problemas de prueba resueltos:**
+  - sonner guarda los toasts en un estado global, así que cada test ahora los descarta;
+  - la lista de toasts se crea de forma asíncrona, así que los tests esperan a que aparezca el primer toast.
+
+**Cómo verificar:** `bun run test -- toaster`.
+
+---
+
 ## 2026-12-15 — feat(ui): componentes de datos · Fase 3 · rama `feat/design-system` · #19 (2/3)
 
 **Qué cambió:**
