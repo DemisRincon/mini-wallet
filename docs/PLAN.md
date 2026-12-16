@@ -62,17 +62,17 @@ Auditoría del 2026-12-16, al cerrar la Fase 6. Se revisa en cada PR: ningún re
 | Home: estados de carga, vacío y error                                              | Fase 6 · skeletons, `TransactionsEmpty`, `SectionErrorBoundary`                       | ✅                  |
 | Home: botón para iniciar una transacción                                           | Fase 6 · "Enviar dinero"                                                              | ✅                  |
 | Home: diseño responsivo                                                            | Fase 6 (layout móvil primero) · se verifica en la Fase 9 (E2E en iPhone)              | ⚠️ pendiente de E2E |
-| **Transacción:** ingresar monto                                                    | Fase 7                                                                                | ⏳                  |
-| Transacción: contacto favorito o nuevo, guardado (mock)                            | Fase 7 · API `/api/contacts` lista desde la Fase 4                                    | ⏳ UI               |
-| Transacción: resumen antes de confirmar                                            | Fase 7                                                                                | ⏳                  |
+| **Transacción:** ingresar monto                                                    | Fase 7 · `TransferForm`                                                               | ✅                  |
+| Transacción: contacto favorito o nuevo, guardado (mock)                            | Fase 7 · `RecipientPicker` + `NewContactForm` (S20)                                   | ✅                  |
+| Transacción: resumen antes de confirmar                                            | Fase 7 · `/transfer/review`                                                           | ✅                  |
 | Transacción: confirmar con respuesta mockeada                                      | Fase 8 · API `/api/transfers` lista desde la Fase 4                                   | ⏳ UI               |
 | Transacción: comprobante o pantalla de éxito                                       | Fase 8                                                                                | ⏳                  |
-| **Reglas:** monto > 0, saldo suficiente, destinatario obligatorio                  | Fase 2 (dominio) + Fase 4 (servidor, autoridad) · en la UI, Fase 7                    | ✅ servidor · ⏳ UI |
+| **Reglas:** monto > 0, saldo suficiente, destinatario obligatorio                  | Fase 2 (dominio) + Fase 4 (servidor, autoridad) + Fase 7 (UI, `checkTransferForm`)    | ✅                  |
 | **Confirmación aleatoria:** éxito, red con reintento, fondos, timeout, desconocido | Fase 4 (servidor, ADR-014) · en la UI, Fase 8                                         | ✅ servidor · ⏳ UI |
 | Next.js + TypeScript                                                               | Fase 1                                                                                | ✅                  |
 | Rendering SSR, CSR o mixto, justificado                                            | ADR-015                                                                               | ✅                  |
 | Pages o App Router, justificado                                                    | ADR-023                                                                               | ✅                  |
-| Estado a elección, justificado                                                     | ADR-015 (servidor) · el borrador con Zustand se justifica en la Fase 7 (ADR nuevo)    | ⏳                  |
+| Estado a elección, justificado                                                     | ADR-015 (servidor) · ADR-025 (borrador con Zustand, un store por provider)            | ✅                  |
 | Servicios con API Routes y datos mock                                              | Fase 4 · ADR-007                                                                      | ✅                  |
 | Tests unitarios de validaciones, hooks y componentes críticos                      | Validaciones y componentes ✅ · hooks en la Fase 8 (`useTransferSubmission`, con MSW) | ⏳ hooks            |
 | E2E con Playwright, justificado                                                    | Fase 9 · se justifica en un ADR de la Fase 9                                          | ⏳                  |
@@ -373,13 +373,13 @@ bun run lint && bun run typecheck && bun run test && bun run build
 
 ### Fase 7 — Nueva transferencia (monto + destinatario + resumen)
 
-- [ ] Store Zustand del borrador (`amount`, `recipient`, `idempotencyKey`) con provider por layout + `persist(sessionStorage)`
-- [ ] Paso 1 `/transfer`: `AmountInput` con saldo disponible visible; validación en vivo con `validateTransfer`
-- [ ] `RecipientPicker`: lista de favoritos (RSC → props), búsqueda, selección accesible (radiogroup)
-- [ ] `NewContactForm`: nombre + teléfono/email, checkbox "Guardar en favoritos" → `POST /api/contacts` (mock), manejo de duplicados
-- [ ] Botón "Continuar" deshabilitado + mensajes por regla incumplida
-- [ ] Paso 2 `/transfer/review`: `TransferSummary` (monto, destinatario, saldo resultante); guard: sin borrador → redirect a `/transfer`
-- [ ] `Stepper` de progreso; botón atrás conserva datos
+- [x] Store Zustand del borrador (`amount`, `contactId`, `idempotencyKey`, `ownerId`) con provider por layout + `persist(sessionStorage)` (ADR-025)
+- [x] Paso 1 `/transfer`: `AmountInput` con saldo disponible visible; validación en vivo con `validateTransfer` (`checkTransferForm`)
+- [x] `RecipientPicker`: lista de favoritos (RSC → props), búsqueda sin acentos y por dígitos, selección accesible (radios nativos en `fieldset`), identificadores enmascarados (G6)
+- [x] `NewContactForm`: teléfono/email + nombre opcional → `POST /api/contacts` (mock), duplicados y cuentas inexistentes en el campo; siempre se guarda (S20)
+- [x] Botón "Continuar" **siempre activo** (ADR-026): muestra los mensajes por regla incumplida y enfoca el primer error; "Cancelar" olvida el borrador
+- [x] Paso 2 `/transfer/review`: `TransferSummary` (monto, destinatario, comisión $0, saldo resultante); guard: sin borrador válido → `replace` a `/transfer`
+- [x] `Stepper` de progreso; botón atrás conserva datos (borrador en `sessionStorage`)
 
 **Tests:** store (set/reset/persist), `RecipientPicker`, `NewContactForm` (validación, guardar), cada regla de negocio visible en UI.
 **Commits:**
@@ -393,7 +393,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 
 ### Fase 8 — Confirmación y comprobante (los 5 escenarios)
 
-- [ ] `shared/lib/api-client.ts`: `fetch` tipado que **nunca lanza** → `Result<T, ApiError>`; timeout con `AbortSignal.timeout`; mapea `TypeError` → `NETWORK_ERROR`, `AbortError` → `TIMEOUT`, problem+json → código de dominio, resto → `UNKNOWN`
+- [x] `shared/api/client.ts` (adelantado a la Fase 7 para guardar contactos): `fetch` tipado que **nunca lanza** → `Result<T, ApiError>`; timeout con `AbortSignal.timeout`; mapea `TypeError` → `NETWORK_ERROR`, `AbortError` → `TIMEOUT`, problem+json → código de dominio, resto → `UNKNOWN`
 - [ ] `useTransferSubmission`: reducer `idle | submitting | slow | success | failed{kind}`; evita doble envío; reutiliza idempotency key en reintentos; acción `verifyStatus` para timeout
 - [ ] `TransferResult`: `switch` exhaustivo por estado (TS falla si falta un caso):
   - éxito → navegar a `/transfer/receipt/[id]`
@@ -424,7 +424,7 @@ Va después de la Fase 8, para que existan todos los endpoints, y antes de la Fa
 - [x] G3 · Mensaje de login que no revela si la cuenta existe
 - [x] G4 · Expiración por inactividad de 15 minutos (sesión deslizante) más el tope de 2 horas; aviso antes de cerrar (pendiente); actualizar S14 ✅
 - [x] G5 · Revocación de la sesión en el servidor al hacer logout (`sid` y un registro de sesiones)
-- [ ] G6 · Enmascarar teléfonos y correos en las listas y el comprobante
+- [ ] G6 · Enmascarar teléfonos y correos en las listas y el comprobante (hecho en el selector de destinatario; falta el comprobante)
 - [ ] G7 · `Cache-Control: no-store` en el HTML con sesión, verificado en el build; el botón "atrás" tras el logout no muestra datos
 - [ ] G8 · Logs de auditoría estructurados con `requestId`, sin datos personales
 - [ ] G9 · `bun audit` en CI

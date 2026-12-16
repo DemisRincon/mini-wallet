@@ -15,6 +15,123 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(transfer): "Continuar" y resumen antes de confirmar · rama `feat/transfer-form` · #35
+
+**Qué:**
+
+- **"Continuar" siempre activo (ADR-026):** al presionarlo muestra todos los problemas, uno por campo, y enfoca el primero. Con datos válidos (también con Enter) lleva a `/transfer/review`.
+- **"Cancelar"** olvida el borrador y vuelve al Home.
+- **`/transfer/review`:**
+  - el `Stepper` en el paso 2;
+  - `TransferSummary`: monto, destinatario con el identificador enmascarado, comisión $0.00 (S10) y saldo después del envío, en una `dl`;
+  - "Editar datos" regresa al paso 1.
+- **Guarda:** `buildReview` exige un borrador válido contra el saldo y los contactos **frescos** del servidor. Sin borrador, con un contacto que ya no existe o con un saldo que ya no alcanza, la pantalla regresa al paso 1 con `replace`, así que "atrás" no rebota.
+- **"Atrás" conserva los datos:** el borrador vive en `sessionStorage`.
+
+**Por qué el botón no se deshabilita (ADR-026):**
+
+- un botón deshabilitado no recibe el foco, no explica qué falta y se lee mal;
+- los errores siguen el criterio del login: en vivo solo los que empeoran, al salir del campo los de formato y al enviar los de campos que no se tocaron.
+
+**Verificado en Chrome:**
+
+- monto $1,250.50 a Carlos: el resumen muestra un saldo final de $11,230.00 (= $12,480.50 − $1,250.50);
+- "atrás" conserva el monto y el destinatario;
+- "Cancelar" deja el formulario vacío;
+- abrir `/transfer/review` directo regresa al paso 1;
+- sin errores en la consola.
+
+**Pendiente (Fase 8):** el botón "Enviar" del resumen, con los cinco escenarios y el comprobante.
+
+**Estado actual:** 646 tests en verde.
+
+---
+
+## 2026-12-16 — feat(transfer): selección de destinatario y contacto nuevo · rama `feat/transfer-form` · #34
+
+**Qué:**
+
+- **`RecipientPicker`:** radios nativos en un `fieldset` con leyenda. Las flechas y el espacio funcionan como en cualquier grupo de radios, y toda la fila es el área de toque.
+  - Búsqueda sin acentos y por dígitos ("55 6789" encuentra el celular); aparece con más de 3 contactos.
+  - El contacto elegido nunca desaparece al buscar.
+- **Identificadores enmascarados (G6):** `55 •••• 7890` y `lu•••@wallet.test`. El avatar es decorativo dentro de la opción, así que el nombre accesible queda "Luis Pérez 55 •••• 7890".
+- **`NewContactForm`:**
+  - es un disclosure con formulario propio: Enter ahí nunca envía la transferencia;
+  - valida con el dominio antes de llamar al servidor;
+  - al guardar, agrega a la persona, la elige, muestra un toast y devuelve el foco al botón;
+  - duplicados y cuentas inexistentes se muestran en el campo; un fallo de conexión, como alerta conservando lo escrito; una sesión vencida lleva al login.
+- **`requestJson`** (`shared/api/client.ts`), adelantado de la Fase 8: `fetch` tipado que nunca lanza.
+  - Devuelve `Result` y valida la respuesta con Zod.
+  - Conserva el código y el título del problema del servidor y lee `Retry-After`.
+  - Distingue red, timeout y respuesta inesperada.
+- **`getTransferFormData`:** también devuelve los contactos como DTO, sin la cuenta que hay detrás.
+- **Un borrador que apunta a un contacto que ya no existe** (datos reiniciados) se ignora.
+
+**Supuesto S20:** agregar a alguien nuevo siempre lo guarda. El reto pide "ingresar uno nuevo y guardarlo", y S8 ya fija que solo se envía a contactos guardados.
+
+**Verificado en Chrome:**
+
+- la búsqueda "sofia" encuentra a "Sofía";
+- broke@ se agregó, quedó elegido, apareció el toast y el foco volvió al botón;
+- su celular, al intentar agregarlo de nuevo, muestra "Ese contacto ya está en tu lista";
+- sin errores en la consola.
+
+**Estado actual:** 634 tests en verde.
+
+---
+
+## 2026-12-16 — feat(transfer): paso de monto con validación en vivo · rama `feat/transfer-form` · #33
+
+**Qué:**
+
+- **`/transfer`:** título, `Stepper` (Datos → Revisar → Comprobante) y el formulario detrás de `Suspense` y de su propio error boundary.
+- **`TransferForm`:** muestra el monto y el saldo disponible como descripción accesible del campo. El monto se guarda en el borrador, así que sobrevive a una recarga.
+- **`checkTransferForm`:** corre `validateTransfer` del dominio y separa los mensajes por campo (monto o destinatario). Es la misma regla que aplica el servidor (ADR-003).
+- **Dominio:** `TransferDraft.sender` se redujo a `Pick<User, "id">`, que es lo único que leen las reglas.
+- **Provider:** recibe `ownerId` y reclama el borrador antes de marcarse como hidratado.
+
+**Por qué:**
+
+- **Cuándo se muestra cada error:**
+  - "mayor al saldo" y "sobre el tope" aparecen mientras se escribe, porque solo empeoran si se sigue escribiendo;
+  - "ingresa el monto" y "mayor a $0" esperan a que la persona salga del campo;
+  - es el mismo criterio del login: no regañar un campo que la persona no ha terminado.
+- **El saldo del formulario solo sirve para avisar rápido:** el servidor lo vuelve a comprobar de forma atómica.
+
+**Verificado en Chrome:** el aviso de saldo insuficiente aparece en vivo y el monto sigue ahí al recargar. Sin errores en la consola.
+
+**Estado actual:** 590 tests en verde.
+
+---
+
+## 2026-12-16 — feat(transfer): borrador de la transferencia con Zustand (ADR-025) · rama `feat/transfer-form` · #32
+
+**Qué:**
+
+- **Store del borrador** (`features/transfers/draft/`):
+  - guarda el monto tal como se escribió, el id del contacto, la idempotency key y el dueño;
+  - un store por provider, persistido en `sessionStorage` con `skipHydration`;
+  - hook `useTransferDraft(selector)` y `useTransferDraftHydrated()` para las guardas.
+- **Dominio:** `TransferDraft<R>` es genérico sobre `RecipientRef`. El navegador valida con el id opaco del contacto, porque la cuenta detrás no sale del servidor (ADR-007). La regla de "no a ti mismo" la decide el servidor, que conoce la cuenta.
+
+**Por qué (ADR-025):**
+
+- Cada tipo de estado tiene su lugar:
+  - el del servidor, en Server Components;
+  - el local, en `useState`;
+  - el del flujo, en Zustand;
+  - el del envío, en `useReducer` (Fase 8).
+- **Zustand** por las suscripciones por selector, el `persist` integrado y porque se prueba sin React.
+- **Un store por provider:** un store global en el servidor lo compartirían personas distintas.
+- **`sessionStorage`:** el borrador muere al cerrar la pestaña.
+- **Solo datos mínimos:** ningún dato personal ni saldo en el navegador.
+- **Montos fuera de la URL:** no quedan en el historial ni en los logs.
+- **Idempotency key:** cambia solo si cambian el monto o el destinatario, así que un reintento reusa la misma.
+
+**Estado actual:** 570 tests en verde.
+
+---
+
 ## 2026-12-16 — docs: datos mock en memoria, el proyecto se evalúa en local (ADR-024) · rama `docs/mock-persistence` · #71
 
 **Decisión:** el proyecto se evalúa en local, sin base de datos. El enunciado pide datos mock y un README para levantar el proyecto, así que no se usa Redis ni se escribe a un archivo.

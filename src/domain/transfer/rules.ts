@@ -2,6 +2,7 @@ import type { Cents } from "../money/money.types";
 import { err, ok } from "../shared/result";
 import type { Result } from "../shared/result.types";
 import type {
+  RecipientRef,
   TransferDraft,
   TransferRule,
   TransferRuleViolation,
@@ -14,8 +15,9 @@ export const TRANSFER_LIMIT = 5_000_000 as Cents;
 const recipientRequired: TransferRule = ({ recipient }) =>
   recipient === null ? "RECIPIENT_REQUIRED" : null;
 
+// Only decidable where the recipient's account is known (the server); see RecipientRef.
 const notToYourself: TransferRule = ({ sender, recipient }) =>
-  recipient?.userId === sender.id ? "SELF_TRANSFER" : null;
+  recipient?.userId !== undefined && recipient.userId === sender.id ? "SELF_TRANSFER" : null;
 
 const amountPositive: TransferRule = ({ amount }) => (amount > 0 ? null : "AMOUNT_NOT_POSITIVE");
 
@@ -42,10 +44,10 @@ export const transferRules: readonly TransferRule[] = [
  * and the server re-checks, because the client can never be trusted with money.
  * Returns every violation at once so the form can show them all.
  */
-export function validateTransfer(
-  draft: TransferDraft,
+export function validateTransfer<R extends RecipientRef>(
+  draft: TransferDraft<R>,
   rules: readonly TransferRule[] = transferRules,
-): Result<ValidTransfer, TransferRuleViolation[]> {
+): Result<ValidTransfer<R>, TransferRuleViolation[]> {
   const violations = rules
     .map((rule) => rule(draft))
     .filter((violation): violation is TransferRuleViolation => violation !== null);
@@ -58,5 +60,5 @@ export function validateTransfer(
     senderId: draft.sender.id,
     recipient: draft.recipient,
     amount: draft.amount,
-  } as ValidTransfer);
+  } as ValidTransfer<R>);
 }

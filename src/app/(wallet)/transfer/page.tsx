@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
-import { ButtonLink } from "@/shared/ui/button-link";
-import { EmptyState } from "@/shared/ui/empty-state";
+import { Suspense } from "react";
+import { TransferFormSection } from "@/features/transfers/components/transfer-form-section";
+import { TransferFormSkeleton } from "@/features/transfers/components/transfer-form-skeleton";
+import { TransferSteps } from "@/features/transfers/components/transfer-steps";
+import { SectionErrorBoundary } from "@/shared/ui/section-error-boundary";
 
 export const metadata: Metadata = { title: "Enviar dinero" };
 
-// Placeholder so the Home CTA has a typed route (typedRoutes); Phase 7 builds the flow.
+/** Step 1: amount and recipient. The static shell paints at once; the form streams in. */
 export default function TransferPage() {
   return (
-    <EmptyState
-      title="Enviar dinero"
-      description="El flujo de transferencia llega en la siguiente fase."
-      action={
-        <ButtonLink href="/home" variant="secondary">
-          Volver al inicio
-        </ButtonLink>
-      }
-    />
+    <>
+      <h1 className="text-title">Enviar dinero</h1>
+      <TransferSteps current={0} />
+      <SectionErrorBoundary title="No pudimos preparar el envío">
+        <Suspense fallback={<TransferFormSkeleton />}>
+          <TransferFormSection />
+        </Suspense>
+      </SectionErrorBoundary>
+    </>
   );
 }
