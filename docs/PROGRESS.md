@@ -15,6 +15,45 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — docs: AI_USAGE.md · Fase 11 · rama `docs/final` · #50
+
+**Qué:** cómo se usó la IA, a partir de datos registrados y no de memoria:
+
+- **Herramientas:** Claude Code y sus skills de revisión, y Claude in Chrome. Se dice claro que el código lo escribió la IA.
+- **Decisiones mías:** el proceso por fases con ramas y PRs, la documentación en cada commit, el español, la estructura de Next (ADR-021), justificar los supuestos, la seguridad de banco (Fase 8.5) y correr sin DB (ADR-024).
+- **Correcciones mías,** y diez errores de la IA que detectaron las pruebas, la CI o la revisión, cada uno con su corrección. Incluye los dos commits que entraron con el gate fallando.
+
+**Revisado antes del commit:** dos afirmaciones del borrador eran imprecisas y se corrigieron. Lo de la DB: propuse un archivo, y el análisis mostró que la memoria bastaba. Y el borrador atribuía al autor los permisos del tablero, algo que no está registrado.
+
+---
+
+## 2026-12-16 — docs: DECISIONS final: casos límite y qué haría diferente · Fase 11 · rama `docs/final` · #49
+
+**Qué:**
+
+- **El índice se regeneró a partir de los encabezados.** Le faltaban los ADR 027 a 033, y del 021 al 026 no tenían estado. Ahora tiene los 33, con estado, y un script comprobó que ningún enlace interno quede roto, tampoco los del README.
+- **Casos límite considerados:** dinero, reglas, envío y red, sesión y datos ajenos, navegación. Cada uno con dónde está su prueba; se listaron a partir de los nombres reales de las pruebas, no de memoria.
+- **Qué haría diferente con más tiempo:**
+  - **Producto:** BD transaccional, Redis, autenticación real, contract tests, observabilidad, feature flags, i18n, Storybook, `zod/mini`.
+  - **Proceso:** E2E y Safari desde el principio, el foco desde el diseño, y un hook `pre-commit` para que el gate impida el commit. Dos veces entró un commit con el gate fallando.
+
+---
+
+## 2026-12-16 — docs: README final · Fase 11 · rama `docs/final` · #48
+
+**Qué:** el README pasa de "en construcción" a entregable.
+
+- **Qué hace la app,** con los cinco escenarios.
+- **Cuentas de prueba** en una tabla, con lo que muestra cada una.
+- **Cómo ver los escenarios:** sorteo 60/10 o el header `x-mock-scenario`. Se corrigió una promesa vieja del README: decía que la interfaz para elegir el escenario "llega con la pantalla de confirmación". No llegó, a propósito: un producto real no tiene ese control.
+- **Diagrama de arquitectura** (Mermaid) y **manejo de estado**, con el porqué de Zustand.
+- **Librerías y por qué; pruebas** (794 unitarias, 114 E2E en CI); **seguridad.**
+- **Limitaciones conocidas; tiempo invertido,** medido por la actividad en Git.
+
+**Verificado contra el código:** la primera versión decía `SameSite=Strict` y que `empty@` no tenía contactos. La cookie es `Lax` y la cuenta tiene dos contactos; se corrigió antes del commit.
+
+---
+
 ## 2026-12-16 — fix(ui): un solo título en la página 404 · Fase 10 · rama `fix/not-found-title` · #45
 
 **Hallazgo al verificar producción (después del PR #78):**
