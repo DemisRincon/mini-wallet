@@ -1,4 +1,3 @@
-import { CircleCheck } from "lucide-react";
 import type { TransferReceiptData } from "@/server/queries/receipt.types";
 import { formatDateTime } from "@/shared/lib/dates";
 import { maskIdentifier } from "@/shared/lib/identifier-mask";
@@ -6,6 +5,7 @@ import { ButtonLink } from "@/shared/ui/button-link";
 import { Card } from "@/shared/ui/card";
 import { Money } from "@/shared/ui/money";
 import { StatusPill } from "@/shared/ui/status-pill";
+import { SuccessCheck } from "@/shared/ui/success-check";
 import { receiptShareText } from "../receipt";
 import { ShareReceiptButton } from "./share-receipt-button";
 
@@ -20,7 +20,7 @@ export function TransferReceipt(receipt: TransferReceiptData) {
     <div className="flex flex-col gap-6">
       <Card className="flex flex-col gap-5 p-5">
         <div className="flex flex-col items-center gap-2 text-center">
-          <CircleCheck aria-hidden="true" className="size-12 text-success" />
+          <SuccessCheck className="size-12" />
           <h2 className="text-caption font-medium text-text-muted">Enviaste</h2>
           <Money amount={amount} className="text-display" />
           <p>

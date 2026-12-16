@@ -4,6 +4,7 @@ import { TransferReceiptSection } from "@/features/transfers/components/transfer
 import { TransferReceiptSkeleton } from "@/features/transfers/components/transfer-receipt-skeleton";
 import { TransferSteps } from "@/features/transfers/components/transfer-steps";
 import { SectionErrorBoundary } from "@/shared/ui/section-error-boundary";
+import { PageHeading } from "@/shared/ui/page-heading";
 
 export const metadata: Metadata = { title: "Comprobante" };
 
@@ -16,13 +17,16 @@ export default function TransferReceiptPage({
 }: PageProps<"/transfer/receipt/[transferId]">) {
   return (
     <>
-      <h1 className="text-title">Comprobante</h1>
+      <PageHeading className="text-title">Comprobante</PageHeading>
       <TransferSteps current={2} />
-      <SectionErrorBoundary title="No pudimos cargar el comprobante">
-        <Suspense fallback={<TransferReceiptSkeleton />}>
-          <TransferReceiptSection params={params} />
-        </Suspense>
-      </SectionErrorBoundary>
+      {/* The step's content enters; the title and the steps stay put (Phase 10). */}
+      <div className="animate-step-in">
+        <SectionErrorBoundary title="No pudimos cargar el comprobante">
+          <Suspense fallback={<TransferReceiptSkeleton />}>
+            <TransferReceiptSection params={params} />
+          </Suspense>
+        </SectionErrorBoundary>
+      </div>
     </>
   );
 }

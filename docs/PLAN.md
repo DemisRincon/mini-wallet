@@ -463,13 +463,13 @@ Va después de la Fase 8, para que existan todos los endpoints, y antes de la Fa
 
 ### Fase 10 — Hardening y pulido
 
-- [ ] Revisión de a11y: orden de foco, foco al cambiar de paso, mensajes anunciados, contraste
-- [ ] Metadata por página, `not-found`, `global-error`
-- [ ] Microinteracciones sobrias (transición entre pasos, check de éxito) con `prefers-reduced-motion`
-- [ ] Revisar bundle (`next build` output), eliminar dependencias no usadas
+- [x] Revisión de a11y: orden de foco, foco al cambiar de paso, mensajes anunciados, contraste. El foco caía en `<body>` tras cada paso; ahora va al título (ADR-031). Los anuncios y el contraste ya estaban cubiertos (axe en modo claro y oscuro, `theme.test.ts`)
+- [x] Metadata por página, `not-found`, `global-error`. Títulos únicos; 404 en español; `error.tsx` y `global-error.tsx` con código de soporte; el comprobante inexistente se muestra sin `notFound()` (React #419)
+- [x] Microinteracciones sobrias (transición entre pasos, check de éxito) con `prefers-reduced-motion`. Solo CSS, `opacity` y `transform`; con movimiento reducido quedan como un fundido corto (ADR-032)
+- [x] Revisar bundle (`next build` output), eliminar dependencias no usadas. Sobraba `ts-node`: Node 24 carga `jest.config.ts` solo. Unos 200 KB gzip de base por ruta (React DOM 72, router de Next 51, Zod 30, que valida las respuestas en el cliente); cada ruta suma 18 KB o menos. Ningún código del servidor llega al cliente
 - [ ] ~~Logs estructurados con `requestId`~~ → pasó a la Fase 8.5 (G8)
 - [ ] Verificar el deploy de producción (ya automático desde la Fase 1) y documentar en README la limitación de la mock DB en memoria entre instancias serverless ✅ (ADR-024)
-- [ ] Pasada final de `/code-review` sobre todo el diff
+- [x] Pasada final de `/code-review` (nivel high) sobre todo el diff de la fase: sin hallazgos importantes
 
 **Commits:** `fix:`/`refactor:`/`chore:` pequeños y específicos.
 

@@ -15,6 +15,104 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — test(e2e): axe espera a que terminen las animaciones · Fase 10 · rama `feat/hardening` · #46
+
+**Hallazgo en la CI del PR #78:** axe midió el contraste del estado "Completada" del comprobante a mitad del fundido (ADR-032), todavía semitransparente, y falló en modo claro. En reposo el contraste pasa: en modo oscuro y en local sí pasó.
+
+**Qué:** `expectAccessible` espera a que terminen las animaciones finitas antes de correr axe. Las infinitas (spinner, skeleton) no se esperan, y una animación cancelada cuenta como terminada; esto último lo encontró la primera versión del arreglo (`AbortError`).
+
+**Verificado:** 34 de 34 en local (a11y, motion, focus).
+
+---
+
+## 2026-12-16 — docs: revisión final de código de la Fase 10 · rama `feat/hardening` · #47
+
+**Qué:** `/code-review` en nivel high sobre todo el diff de la fase (`main...feat/hardening`): el foco en el título, las páginas de error, las microinteracciones y la revisión del bundle. **Sin hallazgos importantes.**
+
+**Falta de la fase:** verificar producción después del merge.
+
+---
+
+## 2026-12-16 — chore(deps): revisión del bundle; se quita `ts-node` · Fase 10 · rama `feat/hardening` · #47 · ADR-033
+
+**Medido (gzip, primera carga):** de 199 KB (`/`, 404) a 217 KB (`/transfer`). La base común es casi todo: React DOM 72 KB, el router de Next 51 KB, Zod 30 KB y Sonner 9 KB. Lo propio de cada ruta suma 18 KB o menos.
+
+**Hallazgos:**
+
+- **`ts-node` sobraba.** Jest 30 carga `jest.config.ts` con el TypeScript nativo de Node 24. Se probó corriendo Jest sin el paquete, y se quitó.
+- **Las demás dependencias se usan,** directa o indirectamente (peers, configuración, scripts).
+- **Zod se queda en el cliente:** valida cada respuesta de la API y el formulario de login.
+- **Ningún código del servidor en los chunks:** ni secretos, ni HMAC, ni scrypt, ni la mock DB.
+
+**Descartado:** `zod/mini` obligaría a reescribir los contratos al final; queda en "qué haría diferente".
+
+---
+
+## 2026-12-16 — feat(ui): microinteracciones sobrias con `prefers-reduced-motion` · Fase 10 · rama `feat/hardening` · #46 · ADR-032
+
+**Qué:**
+
+- **Transición entre pasos:** el contenido del formulario, del resumen y del comprobante entra con un fundido y 6 px de desplazamiento (250 ms, `--ease-out`). El título y los pasos no se mueven.
+- **Marca de éxito (`SuccessCheck`):** reemplaza el ícono del comprobante. El círculo entra desde `scale(0.95)` y la palomita se dibuja.
+- **Solo CSS** (tokens `--animate-*` en `@theme`), solo `opacity` y `transform`. Sin librería y sin JavaScript.
+- **Con movimiento reducido:** las dos quedan como un fundido de 150 ms, sin moverse ni dibujarse.
+
+**Qué no se anima, a propósito:** saldos, montos y movimientos (datos que se leen), ni botones y listas que se usan decenas de veces.
+
+**Verificado:**
+
+- **`e2e/motion.spec.ts`:** con y sin `reduce`, lee la animación calculada de cada elemento.
+- **76 de 76 en E2E,** axe incluido.
+- **Captura del comprobante:** el estado final es igual al ícono anterior.
+
+---
+
+## 2026-12-16 — feat(ui): páginas de error y "no encontrado" en español · Fase 10 · rama `feat/hardening` · #45
+
+**Qué:**
+
+- **`app/not-found.tsx`:** "No encontramos esta página", con su título y enlace al inicio. Antes salía la página de Next en inglés ("404 This page could not be found"). La página de diseño en producción usa la misma.
+- **`app/error.tsx` y `app/global-error.tsx`:** "Algo salió mal", con Reintentar e Ir al inicio. Nunca muestran el mensaje del error; el `digest` del servidor se vuelve un código de soporte. `global-error` trae su propio `<html lang="es-MX">`, estilos y título.
+- **Las vistas viven en `shared/ui`** (ADR-021): `StatusPage` y `PageError`. `supportCode` pasó a `shared/lib`, para usarlo fuera de las transferencias.
+- **Un comprobante inexistente o ajeno** muestra `ReceiptNotFound`, la misma respuesta para los dos casos.
+
+**Hallazgo:** el `guard` de los E2E detectó React #419 en el comprobante inexistente. `notFound()`, lanzado dentro de un `Suspense` en streaming, hacía que React abandonara el boundary y lo volviera a pintar en el cliente, con un error en la consola. Ya pasaba antes, pero nadie lo veía. Ahora la sección pinta el mensaje sin lanzar nada. El código HTTP sigue en 200, como antes, porque el streaming ya empezó.
+
+**Metadata:** los títulos ya eran únicos por página: Inicia sesión, Inicio, Enviar dinero, Revisa tu envío y Comprobante.
+
+**Verificado:**
+
+- **E2E nuevos (`not-found.spec`):** la dirección inexistente, la página de diseño en producción y el comprobante ajeno, más axe en ambas páginas de "no encontrado".
+- **4 pruebas unitarias,** entre ellas que el mensaje del error nunca aparece.
+
+---
+
+## 2026-12-16 — fix(a11y): el foco va al título de cada página · Fase 10 · rama `feat/hardening` · #44 · ADR-031
+
+**Problema, medido con Playwright:** tras cada paso del envío (inicio → formulario → resumen → comprobante), el foco quedaba en `<body>`. Quien usa teclado o lector de pantalla volvía al principio del documento (WCAG 2.4.3). Next anuncia el título nuevo, pero no mueve el foco.
+
+**Qué:**
+
+- **`PageHeading`** es el `<h1>` de cada página. Al llegar por navegación toma el foco, solo si estaba perdido:
+  - en `<body>`;
+  - o en un elemento que ya no es visible, como el botón de la página que quedó oculta en `<Activity>`.
+- **No actúa en la primera carga** de un documento.
+- **Se usa en** el login, el inicio, el formulario, el resumen y el comprobante.
+
+**Hallazgo al implementarlo:** la primera versión solo revisaba `<body>` y no funcionaba. Al correr el efecto, el foco seguía en el botón "Continuar", oculto en `<Activity>`: el navegador lo quita de ahí después.
+
+**Ya estaba cubierto (revisado):**
+
+- **Anuncios:** errores con `role="alert"` y foco en el campo, estados con `role="status"`, `aria-busy` en los botones.
+- **Contraste:** `theme.test.ts` y axe en modo claro y oscuro.
+
+**Verificado:**
+
+- **`e2e/focus.spec.ts`:** el foco está en el título en cada paso, también después de Atrás, y no se mueve en un documento nuevo.
+- **790 pruebas unitarias, 62 de 62 en E2E.**
+
+---
+
 ## 2026-12-16 — Fase 9 completa: E2E en escritorio, Android e iPhone · rama `feat/e2e-playwright` · PR #77
 
 **Último ajuste:** en CI, WebKit corrió axe una vez en el instante entre el cambio de URL y el momento en que Next pone el `<title>` tras una navegación de cliente (`document-title`). La prueba pasó al reintentar, pero era inestable. Ahora `expectAccessible` espera el título antes de analizar.

@@ -7,6 +7,17 @@ async function expectAccessible(page: Page, screen: string) {
   // After a client navigation Next sets the <title> a moment after the URL changes;
   // WebKit in CI once ran axe in between ("document-title"). Every page has a title.
   await expect(page).toHaveTitle(/Mini Wallet/);
+  // axe judges the resting page: mid-fade (ADR-032) a semi-transparent text fails
+  // contrast it passes at rest. CI once measured the receipt's status pill mid-way.
+  // Infinite ones (spinner, skeleton pulse) never finish; a cancelled one is done too.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
@@ -60,6 +71,15 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.getByRole("button", { name: /^Enviar \$/ }).click();
       await expect(page.getByRole("heading", { name: "Comprobante" })).toBeVisible();
       await expectAccessible(page, "receipt");
+    });
+
+    test("the not-found pages", async ({ page, signIn }) => {
+      await page.goto("/no-existe");
+      await expectAccessible(page, "not found");
+      await signIn();
+      await page.goto("/transfer/receipt/tr_00000000000000000000000000000000");
+      await expect(page.getByText("No encontramos este comprobante")).toBeVisible();
+      await expectAccessible(page, "receipt not found");
     });
 
     test("home without movements", async ({ page, signIn }) => {

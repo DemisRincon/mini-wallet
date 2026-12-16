@@ -816,6 +816,9 @@ _Por qué:_ es la recomendación de Next (`server-and-client-components.md`). En
 
 - **Route groups** `(public)` y `(wallet)`: layouts distintos sin cambiar la URL.
 - **Archivos especiales por segmento** cuando aportan (`not-found`, y en la Fase 6 el manejo de errores con `catchError`).
+  - **Fase 10:** `not-found.tsx`, `error.tsx` y `global-error.tsx` en la raíz, en español. Sus vistas (`StatusPage`, `PageError`) viven en `shared/ui`.
+  - **`PageError` nunca muestra el mensaje del error:** convierte el `digest` en un código de soporte.
+  - **El comprobante de un folio desconocido no llama a `notFound()`:** lanzado dentro del streaming, React abandonaba el boundary y lo volvía a pintar en el cliente, con un error en la consola (React #419, encontrado por el `guard` de los E2E).
 - **`proxy.ts`** en la raíz de `src`.
 - **`server-only`** en `server/` para evitar el "environment poisoning" que describe la guía.
 - **Sin carpetas `_private` dentro de `app/`:** con la estrategia elegida no hace falta colocar código en `app/`.
@@ -1350,3 +1353,93 @@ Se usa el **App Router**.
 - **Hallazgo de accesibilidad:** `a11y.spec` encontró que en escritorio el botón de salir decía "Salir" mientras su `aria-label` era "Cerrar sesión". Eso viola WCAG 2.5.3 (Label in Name): quien usa control por voz y dice lo que ve no lo encuentra.
   - **Corrección:** el texto "Cerrar sesión" es el nombre. Está oculto a la vista en pantallas chicas (solo el ícono), visible desde `sm`, y el botón ya no tiene `aria-label`.
 - Los E2E ya encontraron un error real en su primera corrida: la violación del CSP de Zod (ADR-029).
+
+---
+
+## ADR-031 — El foco va al título de la página después de cada navegación
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** revisión de accesibilidad de la Fase 10 (#44).
+
+### Problema, medido
+
+- **Una prueba E2E midió dónde queda el foco** al pasar del inicio al formulario, de ahí al resumen y luego al comprobante: siempre en `<body>`.
+- **Por qué:** el elemento que se activó, como "Continuar" o "Enviar", desaparece de la vista. La página anterior queda oculta en `<Activity>` (ADR-028).
+- **Efecto:** quien usa teclado o lector de pantalla vuelve al principio del documento y pierde su lugar (WCAG 2.4.3, orden del foco).
+- **Lo que ya hace Next:** anuncia el título de la nueva página (route announcer), pero no mueve el foco.
+
+### Decisión
+
+`PageHeading` (`shared/ui/page-heading.tsx`) es el `<h1>` de cada página. Al llegar por una navegación de cliente (un paso, un enlace, Atrás), toma el foco con `tabIndex={-1}`. Reglas:
+
+- **No en la primera carga de un documento:** el navegador empieza arriba, como se espera.
+- **Nunca roba el foco:** solo lo toma si estaba perdido, es decir en `<body>` o en un elemento que ya no es visible. Ese segundo caso es el botón de la página que quedó oculta en `<Activity>`, del que el navegador mueve el foco después.
+- **Atrás queda cubierto:** las páginas guardadas en `<Activity>` vuelven a correr el efecto al mostrarse.
+
+### Alternativas descartadas
+
+- **Enfocar `<main>`:** se lee todo el contenido en lugar del título.
+- **Solo el anuncio de Next:** anuncia la página, pero el foco queda al principio del documento.
+
+### Verificado
+
+- **`e2e/focus.spec.ts`:** el título tiene el foco en cada paso, también después de Atrás, y un documento nuevo conserva el punto de inicio del navegador.
+- **5 pruebas unitarias.**
+
+---
+
+## ADR-032 — Dos microinteracciones, solo con CSS, y un fundido con movimiento reducido
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** Fase 10 (#46). El plan pide "microinteracciones sobrias".
+
+### Qué se anima y por qué
+
+| Dónde                                                            | Para qué                                                                                                    | Cómo                                                                                                  |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **El contenido de cada paso** (formulario, resumen, comprobante) | Evitar un cambio brusco: el contenido nuevo entra; el título y los pasos no se mueven, así se ve qué cambió | `opacity` 0 → 1 y `translateY(6px)` → 0, 250 ms, `--ease-out`                                         |
+| **La marca de éxito del comprobante**                            | Confirmar que el envío terminó. Ocurre una vez por envío, así que admite algo de gusto                      | El círculo entra desde `scale(0.95)` (nunca desde 0); la palomita se dibuja en 300 ms, 150 ms después |
+
+### Qué no se anima, a propósito
+
+- **Saldo, montos y movimientos:** son datos que la persona lee; no se mueven por estilo.
+- **Botones, enlaces y la lista de contactos:** se usan decenas de veces; basta el cambio de color que ya tienen.
+- **Toasts y avisos:** Sonner ya trae su propia transición.
+
+### Cómo
+
+- **Solo CSS:** `@keyframes` y tokens `--animate-*` en el `@theme` de `globals.css`, con las curvas y duraciones que ya existían. Sin librería y sin JavaScript: corre fuera del hilo principal y no choca con la CSP.
+- **Solo `opacity` y `transform`** (y `stroke-dashoffset` en el trazo del SVG): ninguna propiedad provoca reflujo.
+- **Con `prefers-reduced-motion: reduce`:** el contenido y la marca solo aparecen con un fundido de 150 ms, sin moverse, escalar ni dibujarse. Es "menos movimiento", no "ninguna señal": el cambio sigue siendo legible.
+
+### Verificado
+
+- **`e2e/motion.spec.ts`** emula ambas preferencias y lee la animación calculada: `step-in` y `check-draw` sin preferencia; `fade-in` de 150 ms y ningún trazo con `reduce`.
+- **axe** sigue sin hallazgos. **Hallazgo en CI:** la primera corrida midió el contraste del estado "Completada" del comprobante a mitad del fundido, todavía semitransparente, y falló. En reposo ese contraste pasa. Ahora `expectAccessible` espera a que terminen las animaciones finitas antes de correr axe; las infinitas (spinner, skeleton) no se esperan.
+- **Captura del comprobante:** el estado final es idéntico al ícono anterior.
+
+---
+
+## ADR-033 — Revisión del bundle y de las dependencias
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** Fase 10 (#47).
+
+### Medido (`next build`, `.next/diagnostics/route-bundle-stats.json`, gzip)
+
+| Ruta                            | JS de primera carga |
+| ------------------------------- | ------------------- |
+| `/`, 404                        | 199 KB              |
+| `/login`                        | 205 KB              |
+| `/home`, comprobante            | 210 KB              |
+| `/transfer`, `/transfer/review` | 217 KB              |
+
+- **La base común (~199 KB) es casi todo el total:** React DOM (72 KB), el router de Next (segmentos y prefetch, 51 KB), Zod (30 KB) y Sonner (9 KB). Lo propio de cada ruta suma 18 KB o menos.
+- **Zod se queda en el cliente a propósito:** `shared/api/client.ts` valida cada respuesta contra los contratos y el login valida su formulario. Quitarlo dejaría pasar respuestas mal formadas a la UI.
+- **Ningún código del servidor llega al cliente:** se buscó en los chunks `SESSION_SECRET`, `createHmac`, `scrypt`, `timingSafeEqual`, la mock DB, las cuentas y los escenarios. Cero coincidencias; `server-only` hace su trabajo.
+
+### Dependencias
+
+- **Cada una se buscó en el código.** Las que no aparecen en un `import` tienen un uso indirecto: los peers de Testing Library, `jest-environment-jsdom` (`testEnvironment`), `@tailwindcss/turbopack` (`next.config.ts`), `prettier` (scripts) y los `@types/*`.
+- **Sobraba `ts-node`, y se quitó.** Jest 30 carga `jest.config.ts` con el soporte nativo de TypeScript de Node (`process.features.typescript`) y solo recurre a `ts-node` si falla. Se comprobó corriendo Jest sin el paquete. El README ya pide Node 24.15+, y la CI usa Node 24.
+
+### Descartado
+
+- **`zod/mini`** ahorraría parte de los 30 KB, pero obliga a reescribir todos los contratos al final del reto. Queda en "qué haría diferente".
