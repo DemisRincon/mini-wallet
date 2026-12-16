@@ -1384,3 +1384,34 @@ Se usa el **App Router**.
 
 - **`e2e/focus.spec.ts`:** el título tiene el foco en cada paso, también después de Atrás, y un documento nuevo conserva el punto de inicio del navegador.
 - **5 pruebas unitarias.**
+
+---
+
+## ADR-032 — Dos microinteracciones, solo con CSS, y un fundido con movimiento reducido
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** Fase 10 (#46). El plan pide "microinteracciones sobrias".
+
+### Qué se anima y por qué
+
+| Dónde                                                            | Para qué                                                                                                    | Cómo                                                                                                  |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **El contenido de cada paso** (formulario, resumen, comprobante) | Evitar un cambio brusco: el contenido nuevo entra; el título y los pasos no se mueven, así se ve qué cambió | `opacity` 0 → 1 y `translateY(6px)` → 0, 250 ms, `--ease-out`                                         |
+| **La marca de éxito del comprobante**                            | Confirmar que el envío terminó. Ocurre una vez por envío, así que admite algo de gusto                      | El círculo entra desde `scale(0.95)` (nunca desde 0); la palomita se dibuja en 300 ms, 150 ms después |
+
+### Qué no se anima, a propósito
+
+- **Saldo, montos y movimientos:** son datos que la persona lee; no se mueven por estilo.
+- **Botones, enlaces y la lista de contactos:** se usan decenas de veces; basta el cambio de color que ya tienen.
+- **Toasts y avisos:** Sonner ya trae su propia transición.
+
+### Cómo
+
+- **Solo CSS:** `@keyframes` y tokens `--animate-*` en el `@theme` de `globals.css`, con las curvas y duraciones que ya existían. Sin librería y sin JavaScript: corre fuera del hilo principal y no choca con la CSP.
+- **Solo `opacity` y `transform`** (y `stroke-dashoffset` en el trazo del SVG): ninguna propiedad provoca reflujo.
+- **Con `prefers-reduced-motion: reduce`:** el contenido y la marca solo aparecen con un fundido de 150 ms, sin moverse, escalar ni dibujarse. Es "menos movimiento", no "ninguna señal": el cambio sigue siendo legible.
+
+### Verificado
+
+- **`e2e/motion.spec.ts`** emula ambas preferencias y lee la animación calculada: `step-in` y `check-draw` sin preferencia; `fade-in` de 150 ms y ningún trazo con `reduce`.
+- **axe** sigue sin hallazgos (las pruebas de a11y corren sobre las páginas animadas).
+- **Captura del comprobante:** el estado final es idéntico al ícono anterior.

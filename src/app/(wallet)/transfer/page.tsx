@@ -16,11 +16,14 @@ export default function TransferPage() {
       <RefreshOnReturn />
       <PageHeading className="text-title">Enviar dinero</PageHeading>
       <TransferSteps current={0} />
-      <SectionErrorBoundary title="No pudimos preparar el envío">
-        <Suspense fallback={<TransferFormSkeleton />}>
-          <TransferFormSection />
-        </Suspense>
-      </SectionErrorBoundary>
+      {/* The step's content enters; the title and the steps stay put (Phase 10). */}
+      <div className="animate-step-in">
+        <SectionErrorBoundary title="No pudimos preparar el envío">
+          <Suspense fallback={<TransferFormSkeleton />}>
+            <TransferFormSection />
+          </Suspense>
+        </SectionErrorBoundary>
+      </div>
     </>
   );
 }

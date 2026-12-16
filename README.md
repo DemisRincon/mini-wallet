@@ -8,13 +8,13 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 ## Estado actual
 
-|                             |                                                                                                                                                                                |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Fase**                    | 6 — Home (en curso): AppShell ✅ · Fase 5 integrada en el PR #63                                                                                                               |
-| **Qué se puede probar hoy** | Login y logout; Home con saldo, movimientos por día y estados de carga, vacío (empty@) y error con reintento (error@); `/design-system` en local                               |
-| **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                                   |
-| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                            |
-| **En curso**                | Fase 10 en `feat/hardening`: foco al título tras navegar (ADR-031), páginas de error y "no encontrado" en español · siguiente: microinteracciones con `prefers-reduced-motion` |
+|                             |                                                                                                                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fase**                    | 6 — Home (en curso): AppShell ✅ · Fase 5 integrada en el PR #63                                                                                                                            |
+| **Qué se puede probar hoy** | Login y logout; Home con saldo, movimientos por día y estados de carga, vacío (empty@) y error con reintento (error@); `/design-system` en local                                            |
+| **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                                                |
+| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                                         |
+| **En curso**                | Fase 10 en `feat/hardening`: foco al título (ADR-031), páginas de error en español, microinteracciones con movimiento reducido (ADR-032) · siguiente: bundle, dependencias y revisión final |
 
 ### ¿Por qué en español?
 

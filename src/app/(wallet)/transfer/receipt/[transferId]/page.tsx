@@ -19,11 +19,14 @@ export default function TransferReceiptPage({
     <>
       <PageHeading className="text-title">Comprobante</PageHeading>
       <TransferSteps current={2} />
-      <SectionErrorBoundary title="No pudimos cargar el comprobante">
-        <Suspense fallback={<TransferReceiptSkeleton />}>
-          <TransferReceiptSection params={params} />
-        </Suspense>
-      </SectionErrorBoundary>
+      {/* The step's content enters; the title and the steps stay put (Phase 10). */}
+      <div className="animate-step-in">
+        <SectionErrorBoundary title="No pudimos cargar el comprobante">
+          <Suspense fallback={<TransferReceiptSkeleton />}>
+            <TransferReceiptSection params={params} />
+          </Suspense>
+        </SectionErrorBoundary>
+      </div>
     </>
   );
 }

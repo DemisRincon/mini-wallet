@@ -16,11 +16,14 @@ export default function TransferReviewPage() {
       <RefreshOnReturn />
       <PageHeading className="text-title">Revisa tu envío</PageHeading>
       <TransferSteps current={1} />
-      <SectionErrorBoundary title="No pudimos preparar el resumen">
-        <Suspense fallback={<TransferReviewSkeleton />}>
-          <TransferReviewSection />
-        </Suspense>
-      </SectionErrorBoundary>
+      {/* The step's content enters; the title and the steps stay put (Phase 10). */}
+      <div className="animate-step-in">
+        <SectionErrorBoundary title="No pudimos preparar el resumen">
+          <Suspense fallback={<TransferReviewSkeleton />}>
+            <TransferReviewSection />
+          </Suspense>
+        </SectionErrorBoundary>
+      </div>
     </>
   );
 }

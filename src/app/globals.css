@@ -138,6 +138,34 @@
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 
+  /*
+   * Microinteractions (Phase 10). Only opacity and transform. Never from scale(0).
+   * - step-in: the content of a transfer step enters (form, review, receipt).
+   * - check-pop / check-draw: the success mark of the receipt; the check draws itself
+   *   once the circle is in.
+   */
+  --animate-step-in: step-in var(--transition-duration-normal) var(--ease-out) both;
+  --animate-check-pop: check-pop var(--transition-duration-normal) var(--ease-out) both;
+  --animate-check-draw: check-draw 300ms var(--ease-out) 150ms both;
+
+  @keyframes step-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes check-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+  @keyframes check-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
   /* Named layers instead of magic numbers: z-header, z-overlay, z-toast. */
   --z-index-header: 10;
   --z-index-overlay: 40;
@@ -165,6 +193,13 @@
   }
 }
 
+/* Used only by the reduced-motion fallback below, so it lives outside @theme. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -173,5 +208,19 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /*
+   * Gentler, not none: the step content and the success mark still fade in, so the
+   * change is legible, but nothing moves, scales or draws. A class beats the
+   * universal selector above, both being !important.
+   */
+  .animate-step-in,
+  .animate-check-pop {
+    animation-name: fade-in !important;
+    animation-duration: var(--transition-duration-fast) !important;
+  }
+  .animate-check-draw {
+    animation: none !important;
   }
 }

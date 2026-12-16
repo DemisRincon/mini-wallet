@@ -465,7 +465,7 @@ Va después de la Fase 8, para que existan todos los endpoints, y antes de la Fa
 
 - [x] Revisión de a11y: orden de foco, foco al cambiar de paso, mensajes anunciados, contraste. El foco caía en `<body>` tras cada paso; ahora va al título (ADR-031). Los anuncios y el contraste ya estaban cubiertos (axe en modo claro y oscuro, `theme.test.ts`)
 - [x] Metadata por página, `not-found`, `global-error`. Títulos únicos; 404 en español; `error.tsx` y `global-error.tsx` con código de soporte; el comprobante inexistente se muestra sin `notFound()` (React #419)
-- [ ] Microinteracciones sobrias (transición entre pasos, check de éxito) con `prefers-reduced-motion`
+- [x] Microinteracciones sobrias (transición entre pasos, check de éxito) con `prefers-reduced-motion`. Solo CSS, `opacity` y `transform`; con movimiento reducido quedan como un fundido corto (ADR-032)
 - [ ] Revisar bundle (`next build` output), eliminar dependencias no usadas
 - [ ] ~~Logs estructurados con `requestId`~~ → pasó a la Fase 8.5 (G8)
 - [ ] Verificar el deploy de producción (ya automático desde la Fase 1) y documentar en README la limitación de la mock DB en memoria entre instancias serverless ✅ (ADR-024)

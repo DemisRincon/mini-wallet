@@ -15,6 +15,25 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(ui): microinteracciones sobrias con `prefers-reduced-motion` · Fase 10 · rama `feat/hardening` · #46 · ADR-032
+
+**Qué:**
+
+- **Transición entre pasos:** el contenido del formulario, del resumen y del comprobante entra con un fundido y 6 px de desplazamiento (250 ms, `--ease-out`). El título y los pasos no se mueven.
+- **Marca de éxito (`SuccessCheck`):** reemplaza el ícono del comprobante. El círculo entra desde `scale(0.95)` y la palomita se dibuja.
+- **Solo CSS** (tokens `--animate-*` en `@theme`), solo `opacity` y `transform`. Sin librería y sin JavaScript.
+- **Con movimiento reducido:** las dos quedan como un fundido de 150 ms, sin moverse ni dibujarse.
+
+**Qué no se anima, a propósito:** saldos, montos y movimientos (datos que se leen), ni botones y listas que se usan decenas de veces.
+
+**Verificado:**
+
+- **`e2e/motion.spec.ts`:** con y sin `reduce`, lee la animación calculada de cada elemento.
+- **76 de 76 en E2E,** axe incluido.
+- **Captura del comprobante:** el estado final es igual al ícono anterior.
+
+---
+
 ## 2026-12-16 — feat(ui): páginas de error y "no encontrado" en español · Fase 10 · rama `feat/hardening` · #45
 
 **Qué:**

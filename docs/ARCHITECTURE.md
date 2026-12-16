@@ -62,6 +62,7 @@ Un componente por archivo; el nombre del archivo es el del componente en kebab-c
 | `Spinner`              | `spinner.tsx`                | S   | Indicador de carga                                                                                                                          |
 | `ZodJitless`           | `zod-jitless.tsx`            | C   | Apaga el JIT de Zod en el navegador para que nunca llame a `Function()` bajo la CSP (ADR-029); no pinta nada                                |
 | `PageHeading`          | `page-heading.tsx`           | C   | El `<h1>` de cada página: toma el foco al llegar por navegación si estaba perdido (ADR-031)                                                 |
+| `SuccessCheck`         | `success-check.tsx`          | S   | La marca de éxito del comprobante: el círculo entra y la palomita se dibuja; con movimiento reducido solo aparece (ADR-032)                 |
 | `StatusPage`           | `status-page.tsx`            | S   | Página completa de "no encontrado" o error: ícono, `<h1>` (`PageHeading`), descripción y salidas                                            |
 | `PageError`            | `page-error.tsx`             | C   | Lo que muestran `error.tsx` y `global-error.tsx`: nunca el mensaje del error; el `digest` como código de soporte; Reintentar e Ir al inicio |
 | `Skeleton`             | `skeleton.tsx`               | S   | Espacio reservado mientras llega el contenido                                                                                               |
