@@ -15,6 +15,32 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — docs: datos mock en memoria, el proyecto se evalúa en local (ADR-024) · rama `docs/mock-persistence` · #71
+
+**Decisión:** el proyecto se evalúa en local, sin base de datos. El enunciado pide datos mock y un README para levantar el proyecto, así que no se usa Redis ni se escribe a un archivo.
+
+**Por qué funciona:**
+
+- En local (`bun dev` o `bun run build && bun start`) hay un solo proceso.
+- Páginas, Server Actions y API comparten la misma DB en memoria.
+- Saldo, movimientos, contactos, transferencias y sesiones son coherentes.
+- No hay nada que instalar aparte de Bun.
+
+Escribir a un archivo JSON no aporta en local, porque la memoria ya se comparte. Tampoco arreglaría Vercel, donde el disco de cada instancia es propio y temporal.
+
+**Qué se documentó:**
+
+- **ADR-024:** contexto, decisión, alternativa con Redis y consecuencias.
+- **Supuesto S19** en ADR-020.
+- **README:**
+  - "Cómo levantar el proyecto": solo Bun, cómo probar el build de producción y la nota de que los datos viven en memoria;
+  - advertencia de que la URL de Vercel es un adelanto: los flujos que cambian datos pueden verse incoherentes entre instancias.
+- **PLAN:** matriz de trazabilidad y Fase 10.
+
+**Estado actual:** sin cambios de código; 560 tests en verde.
+
+---
+
 ## 2026-12-16 — fix(security): el registro de sesiones pasa a ser una lista de revocados · rama `feat/session-security` · #67
 
 **Qué pasó:** al probar el PR en el preview de Vercel, el Home funcionaba, pero `/api/me` y `/api/transactions` respondían 401. En Vercel, los Route Handlers corren en otra instancia, cuya memoria no tiene el `sid` que registró el login. La versión anterior rechazaba los `sid` desconocidos.

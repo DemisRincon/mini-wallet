@@ -80,6 +80,7 @@ Auditoría del 2026-12-16, al cerrar la Fase 6. Se revisa en cada PR: ningún re
 | DECISIONS: estructura, UI vs. lógica, edge cases, qué haría diferente              | ADR-001 a ADR-023 · las secciones de edge cases y "con más tiempo", en la Fase 11     | ⏳                  |
 | AI_USAGE.md                                                                        | Fase 11 (la bitácora se lleva en PROGRESS)                                            | ⏳                  |
 | Tiempo real invertido, en el README                                                | Fase 11                                                                               | ⏳                  |
+| Datos mock que funcionan al levantar el proyecto en local                          | ADR-024: un solo proceso, sin base de datos                                           | ✅                  |
 | **Contexto de app financiera con millones de usuarios:** seguridad y escalabilidad | ADR-022 (modelo de seguridad) · Fase 8.5                                              | ⏳                  |
 
 ---
@@ -466,7 +467,7 @@ Va después de la Fase 8, para que existan todos los endpoints, y antes de la Fa
 - [ ] Microinteracciones sobrias (transición entre pasos, check de éxito) con `prefers-reduced-motion`
 - [ ] Revisar bundle (`next build` output), eliminar dependencias no usadas
 - [ ] ~~Logs estructurados con `requestId`~~ → pasó a la Fase 8.5 (G8)
-- [ ] Verificar el deploy de producción (ya automático desde la Fase 1) y documentar en README la limitación de la mock DB en memoria entre instancias serverless
+- [ ] Verificar el deploy de producción (ya automático desde la Fase 1) y documentar en README la limitación de la mock DB en memoria entre instancias serverless ✅ (ADR-024)
 - [ ] Pasada final de `/code-review` sobre todo el diff
 
 **Commits:** `fix:`/`refactor:`/`chore:` pequeños y específicos.
