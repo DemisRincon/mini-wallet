@@ -15,6 +15,108 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(auth): proteger rutas con `proxy.ts` · Fase 5 · rama `feat/auth` · #28
+
+**Qué cambió:**
+
+- **`src/proxy.ts`:** redirección optimista **antes de renderizar**. Revisa la firma y la vigencia de la cookie, sin consultar la base:
+
+  | Visita                            | Destino                  |
+  | --------------------------------- | ------------------------ |
+  | `/home` o `/transfer…` sin sesión | `/login?returnTo=<ruta>` |
+  | `/login` con sesión               | `/home`                  |
+  | `/`                               | `/home` o `/login`       |
+
+- **El matcher** solo cubre esas páginas. La API responde sus propios 401, y los assets no pasan por el `proxy`. Lo verifica `unstable_doesMiddlewareMatch`.
+- **`src/app/page.tsx`:** la portada provisional se reemplaza por un `redirect("/home")` de respaldo. Con ella se va la leyenda "Reto técnico · Spin by OXXO", a pedido.
+
+**Por qué:** cierra el hallazgo de #27. Sin sesión, `/home` mostraba primero el shell y redirigía en el streaming; ahora responde un 307 directo. La autorización sigue en el DAL (ADR-006), así que un error en el matcher no expone datos.
+
+**Estado actual:** 497 tests en verde, con `proxy.ts` al 100 %. **Verificación:**
+
+| Prueba                                            | Resultado                                 |
+| ------------------------------------------------- | ----------------------------------------- |
+| `curl` sin sesión a `/`, `/home`, `/transfer?x=1` | 307 a `/login` con el `returnTo` correcto |
+| `curl` sin sesión a `/login`                      | 200                                       |
+| Chrome con sesión: `/login` y `/`                 | Llevan a `/home`                          |
+| Chrome tras cerrar sesión: `/home`                | Lleva directo a `/login?returnTo=%2Fhome` |
+| Consola                                           | Sin errores                               |
+
+**Cómo verificar:** `bun dev` y abrir `/home` sin sesión.
+
+---
+
+## 2026-12-16 — feat(auth): Server Action de login y formulario · Fase 5 · rama `feat/auth` · #27
+
+**Qué cambió:**
+
+- **`features/auth/actions.ts`:**
+  - `login`: valida con Zod (el mismo schema del dominio que usa el formulario), autentica, escribe la cookie y redirige a `returnTo` o a `/home`;
+  - un fallo inesperado responde un error genérico y se registra en el servidor;
+  - `logout` borra la cookie y lleva a `/login`;
+  - Next rechaza llamadas a Server Actions desde otro origen.
+- **`features/auth/return-to.ts`:** solo acepta rutas del mismo sitio. Rechaza URLs absolutas, `//host`, `/\host`, caracteres de control, `/login` y `/api`. Tiene 17 casos de prueba.
+- **`LoginForm`:**
+  - valida al perder el foco (si se escribió algo) y al enviar, con el mismo schema;
+  - usa `useActionState` y `useFormStatus` ("Entrando…" con `aria-busy`);
+  - muestra los errores del servidor en un `Alert`;
+  - conserva lo escrito tras cada respuesta, con un contador de intentos como `key`, porque React reinicia el formulario después de una acción;
+  - devuelve el foco al campo.
+- **Errores de login simulados:**
+  - cuenta no registrada: "No encontramos tu cuenta";
+  - `down@wallet.test`, cuenta nueva: "No pudimos iniciar sesión" (servicio no disponible).
+- **`/login`:** lee `?returnTo=` detrás de `Suspense` (Cache Components) y muestra las cuentas de prueba (ADR-020, S15).
+- **`/home` provisional:** saludo con `getCurrentUser()` y botón "Cerrar sesión". La Fase 6 la reemplaza.
+
+**Por qué:** el reto pide login con teléfono o email, validación, carga, error simulado, sesión persistente y navegación al Home.
+
+**Estado actual:** 480 tests en verde. **Revisión en Chrome:**
+
+| Prueba                          | Resultado                                      |
+| ------------------------------- | ---------------------------------------------- |
+| Enviar vacío                    | Error en español y foco en el campo            |
+| Cuenta no registrada            | `Alert`, conserva lo escrito y regresa el foco |
+| `down@`                         | Error de servicio                              |
+| Celular `55 1234 5678`          | Entra a `/home` ("Hola, Ana")                  |
+| Cookie                          | Invisible para JavaScript (`httpOnly`)         |
+| Recargar                        | La sesión se mantiene                          |
+| "Cerrar sesión"                 | Lleva a `/login`                               |
+| `returnTo=https://evil.example` | Se descarta                                    |
+| `returnTo=/home?from=link`      | Se respeta                                     |
+| Consola                         | Sin errores                                    |
+
+- **Hallazgo:** sin sesión, `/home` sí termina en `/login`, pero el redirect llega en el streaming, después del shell estático. No se exponen datos, porque el saludo está detrás de `Suspense`. Lo corrige el `proxy` (#28), que redirige antes de renderizar.
+- **No verificado:** el envío sin JavaScript (progressive enhancement). Queda para las pruebas E2E.
+
+**Cómo verificar:** `bun dev`, abrir `/login` y entrar con `demo@wallet.test`.
+
+---
+
+## 2026-12-16 — feat(auth): sesión y Data Access Layer · Fase 5 · rama `feat/auth` · #26
+
+**Qué cambió:**
+
+- **`server/auth/session.ts`:** `createSession` y `deleteSession` escriben y borran la cookie con `cookies()`. La cookie es `httpOnly`, `SameSite=Lax`, `Secure` en producción, `path=/` y vence junto con el token (2 h). `currentSessionUserId` la lee en Server Components y Server Actions.
+- **`server/dal.ts`** (ADR-006):
+
+  | Función            | Qué hace                                                                                                                                                                                                                                                  |
+  | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `verifySession()`  | La autorización real: sin sesión válida, `redirect("/login")`                                                                                                                                                                                             |
+  | `getCurrentUser()` | Con `'use cache: private'` y `cacheLife({ stale: 60 })`, como indica la guía de autenticación de esta versión de Next. Devuelve solo el nombre y el identificador. Si la cuenta ya no existe (por ejemplo, porque se reinició la demo), redirige al login |
+
+- **`auth.findUser`:** devuelve la cuenta detrás de una sesión.
+- **`/login`:** página mínima, porque `typedRoutes` exige que la ruta exista. El formulario llega en #27.
+
+**Por qué:** el `proxy` (#28) solo redirige de forma optimista. Quien protege los datos es el DAL, en cada página y acción, así que una regla del `proxy` mal escrita nunca expone información.
+
+**Hallazgo de herramientas:** con `injectGlobals: false`, `jest.mock` no se eleva por encima de los imports estáticos. Los tests del DAL cargan los módulos con `import()` después de declarar los mocks de `next/headers` y `next/cache`.
+
+**Estado actual:** 444 tests en verde, con `dal.ts` al 100 %. `createSession` y `deleteSession` se cubren con la acción de login en #27.
+
+**Cómo verificar:** `bun run test -- dal session`.
+
+---
+
 ## 2026-12-16 — test(api): handlers y escenarios · Fase 4 · rama `feat/server` · #25
 
 **Qué cambió:** `src/app/api/scenarios.test.ts` prueba la API por HTTP, con un `Request` real:

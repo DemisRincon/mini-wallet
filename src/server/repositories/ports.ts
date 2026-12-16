@@ -12,7 +12,7 @@ import type { TransferRecord } from "@/server/db/types";
  * intent. Today they are backed by the in-memory mock; a real database would
  * implement the same types without touching services or route handlers.
  */
-export type Account = { user: User; simulate: { homeFailure: boolean } };
+export type Account = { user: User; simulate: { homeFailure: boolean; loginFailure: boolean } };
 
 export type Page<T> = { items: T[]; nextCursor: string | null };
 
