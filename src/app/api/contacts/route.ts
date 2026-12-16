@@ -10,6 +10,7 @@ import {
   sameOrigin,
   validationProblem,
   withSession,
+  withUserRateLimit,
 } from "@/server/http/handler";
 import { problem } from "@/server/http/problem";
 import { toContactDto } from "@/server/http/serialize";
@@ -25,13 +26,15 @@ export const GET = handle(
 /** Saves another wallet account as a contact: `{ identifier, name? }`. */
 export const POST = handle(
   sameOrigin(
-    withSession(async ({ request, userId, requestId }) => {
-      const body = createContactBodySchema.safeParse(await readJson(request));
-      if (!body.success) return validationProblem(body.error, requestId);
+    withSession(
+      withUserRateLimit("contactsPerUser", async ({ request, userId, requestId }) => {
+        const body = createContactBodySchema.safeParse(await readJson(request));
+        if (!body.success) return validationProblem(body.error, requestId);
 
-      const added = await getServices().contacts.add(userId, body.data);
-      if (!added.ok) return problem(added.error, { requestId });
-      return Response.json(toContactDto(added.value) satisfies ContactDto, { status: 201 });
-    }),
+        const added = await getServices().contacts.add(userId, body.data);
+        if (!added.ok) return problem(added.error, { requestId });
+        return Response.json(toContactDto(added.value) satisfies ContactDto, { status: 201 });
+      }),
+    ),
   ),
 );

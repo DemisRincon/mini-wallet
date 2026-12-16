@@ -52,3 +52,17 @@ export type TransferRepository = {
     Result<{ record: TransferRecord; replayed: boolean }, "INSUFFICIENT_FUNDS" | "KEY_REUSED">
   >;
 };
+
+/**
+ * Server-side sessions (ADR-022, G5): what makes a sign-out final. A revocation list,
+ * not an allow list: the token's signature already proves the server issued it, so an
+ * unknown id is fine, and only a revoked one is refused. This also keeps sessions
+ * working on serverless instances that never saw the sign-in.
+ */
+export type SessionRepository = {
+  create(sid: string, session: { userId: UserId; issuedAt: Date }): Promise<void>;
+  /** Whether `sid` was revoked. */
+  isRevoked(sid: string): Promise<boolean>;
+  /** Idempotent: revoking twice, or an unknown id, does nothing. */
+  revoke(sid: string, at: Date): Promise<void>;
+};

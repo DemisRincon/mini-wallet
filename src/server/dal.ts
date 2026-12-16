@@ -3,8 +3,11 @@ import { cacheLife, io } from "next/cache";
 import { redirect } from "next/navigation";
 import type { UserId } from "@/domain/shared/ids.types";
 import type { User } from "@/domain/user.types";
-import { currentSessionUserId } from "@/server/auth/session";
+import { currentSession } from "@/server/auth/session";
 import { getServices } from "@/server/container";
+
+/** Where an ended session goes; the login page explains why (ADR-022, G4/G5). */
+export const SESSION_ENDED_URL = "/login?reason=expired";
 
 /**
  * Data Access Layer (ADR-006): the real authorization check. `proxy.ts` only
@@ -17,9 +20,11 @@ export async function verifySession(): Promise<{ userId: UserId }> {
   // not in session.ts, so client-side tests that import the logout action never
   // load next/cache.
   await io();
-  const userId = await currentSessionUserId(new Date());
-  if (!userId) redirect("/login");
-  return { userId };
+  const { session, ended } = await currentSession(new Date());
+  // A cookie that no longer works (idle, revoked, expired) says so on the login page;
+  // the proxy lets that URL through and clears the cookie, so there is no loop.
+  if (!session) redirect(ended ? SESSION_ENDED_URL : "/login");
+  return { userId: session.userId };
 }
 
 /**
@@ -34,6 +39,6 @@ export async function getCurrentUser(): Promise<Pick<User, "name" | "identifier"
   const { userId } = await verifySession();
   const user = await getServices().auth.findUser(userId);
   // A valid token for an account that no longer exists (the demo data was reset).
-  if (!user) redirect("/login");
+  if (!user) redirect(SESSION_ENDED_URL);
   return { name: user.name, identifier: user.identifier };
 }

@@ -2,54 +2,57 @@ import "server-only";
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 import type { UserId } from "@/domain/shared/ids.types";
-import { env } from "@/server/env";
-import { createSessionToken, readSessionToken, SESSION_COOKIE } from "./session-token";
+import { getServices } from "@/server/container";
+import { sessionCookieOptions, sessionSecret } from "./session-cookie";
+import { createSessionToken, isLive, SESSION_COOKIE, verifySessionToken } from "./session-token";
+import type { SessionClaims } from "./session-token.types";
 
-/** Public on purpose: only used when SESSION_SECRET is missing outside production. */
-const DEVELOPMENT_SECRET = "mini-wallet-development-only-session-key";
+/** Signs in: registers the session on the server and writes the cookie. */
+export async function createSession(userId: UserId, now: Date = new Date()): Promise<void> {
+  const { token, claims } = await createSessionToken(userId, { now, secret: sessionSecret() });
+  await getServices().auth.startSession(claims.sid, userId, now);
+  (await cookies()).set(SESSION_COOKIE, token, sessionCookieOptions(claims.issuedAt));
+}
 
-export function sessionSecret(): string {
-  if (env.SESSION_SECRET) return env.SESSION_SECRET;
-  // Checked per request, not at startup, so `next build` works without the secret.
-  if (env.NODE_ENV === "production") throw new Error("SESSION_SECRET is required in production");
-  return DEVELOPMENT_SECRET;
+/** Signs out: revokes the session on the server, then removes the cookie (ADR-022, G5). */
+export async function deleteSession(now: Date = new Date()): Promise<void> {
+  const jar = await cookies();
+  const claims = await verifySessionToken(jar.get(SESSION_COOKIE)?.value, sessionSecret());
+  if (claims) await getServices().auth.endSession(claims.sid, now);
+  jar.delete(SESSION_COOKIE);
+}
+
+/** Authentic, live and not revoked: the full check (DAL and Route Handlers). */
+async function active(claims: SessionClaims | null, now: Date): Promise<SessionClaims | null> {
+  if (!claims || !isLive(claims, now)) return null;
+  return (await getServices().auth.isSessionActive(claims.sid)) ? claims : null;
 }
 
 /**
- * Cookie flags (ADR-006, PLAN §2.6): unreadable from JavaScript, not sent on
- * cross-site POSTs, HTTPS-only in production, and gone when the token expires.
+ * The session of the current request (Server Components, Server Actions).
+ * `ended` is true when an authentic token is there but no longer works (idle,
+ * revoked, past its limit): the app then says so instead of a bare login page. A
+ * forged or missing cookie is simply "signed out".
  */
-export function sessionCookieOptions(expiresAt: Date, nodeEnv: string = env.NODE_ENV) {
-  return {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: nodeEnv === "production",
-    path: "/",
-    expires: expiresAt,
-  } as const;
+export async function currentSession(
+  now: Date,
+): Promise<{ session: SessionClaims | null; ended: boolean }> {
+  const claims = await verifySessionToken(
+    (await cookies()).get(SESSION_COOKIE)?.value,
+    sessionSecret(),
+  );
+  const session = await active(claims, now);
+  return { session, ended: claims !== null && session === null };
 }
 
-/** Signs in: writes the session cookie. Only from a Server Action or Route Handler. */
-export async function createSession(userId: UserId, now: Date = new Date()): Promise<void> {
-  const { token, expiresAt } = await createSessionToken(userId, { now, secret: sessionSecret() });
-  (await cookies()).set(SESSION_COOKIE, token, sessionCookieOptions(expiresAt));
-}
-
-/** Signs out: removes the session cookie. Only from a Server Action or Route Handler. */
-export async function deleteSession(): Promise<void> {
-  (await cookies()).delete(SESSION_COOKIE);
-}
-
-/** The signed-in user of the current request (Server Components, Server Actions), or `null`. */
-export async function currentSessionUserId(now: Date): Promise<UserId | null> {
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  return readSessionToken(token, { now, secret: sessionSecret() });
-}
-
-/** Same check for Route Handlers, which receive the request explicitly. */
-export function readSession(request: NextRequest, now: Date = new Date()): Promise<UserId | null> {
-  return readSessionToken(request.cookies.get(SESSION_COOKIE)?.value, {
-    now,
-    secret: sessionSecret(),
-  });
+/** Same full check for Route Handlers, which receive the request explicitly. */
+export async function readSession(
+  request: NextRequest,
+  now: Date = new Date(),
+): Promise<SessionClaims | null> {
+  const claims = await verifySessionToken(
+    request.cookies.get(SESSION_COOKIE)?.value,
+    sessionSecret(),
+  );
+  return active(claims, now);
 }

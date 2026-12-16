@@ -35,7 +35,7 @@ Solo contiene archivos que Next reconoce. Cada página compone componentes de `f
 | `api/contacts/route.ts`                   | `GET` y `POST /api/contacts`        | dinámico                       | `contacts.list` y `contacts.add`                                                                                                           |
 | `api/transfers/route.ts`                  | `POST /api/transfers`               | dinámico                       | `transfers.send` y escenarios                                                                                                              |
 | `api/transfers/[idempotencyKey]/route.ts` | `GET /api/transfers/[key]`          | dinámico                       | `transfers.status`                                                                                                                         |
-| `../proxy.ts`                             | `/`, `/login`, `/home`, `/transfer` | antes de renderizar            | Redirecciones optimistas por sesión                                                                                                        |
+| `../proxy.ts`                             | `/`, `/login`, `/home`, `/transfer` | antes de renderizar            | Redirecciones optimistas por sesión, renovación por actividad y salida de las sesiones terminadas                                          |
 
 ## Componentes
 
@@ -68,14 +68,15 @@ Un componente por archivo; el nombre del archivo es el del componente en kebab-c
 
 ### `features/auth/`
 
-| Componente          | Archivo                              | S/C | Para qué                                                   |
-| ------------------- | ------------------------------------ | --- | ---------------------------------------------------------- |
-| `LoginFormSection`  | `components/login-form-section.tsx`  | S   | Lee `?returnTo=`, lo valida y renderiza el formulario      |
-| `LoginForm`         | `components/login-form.tsx`          | C   | `useActionState`, validación en el navegador y errores     |
-| `LoginSubmitButton` | `components/login-submit-button.tsx` | C   | Botón "Entrar" con el estado pendiente de `useFormStatus`  |
-| `LoginFormSkeleton` | `components/login-form-skeleton.tsx` | S   | Mismo tamaño que el formulario mientras se lee `returnTo`  |
-| `DemoAccounts`      | `components/demo-accounts.tsx`       | S   | Cuentas de prueba para quien revisa el reto (ADR-020, S15) |
-| `LogoutButton`      | `components/logout-button.tsx`       | S   | Formulario con la Server Action `logout`                   |
+| Componente           | Archivo                               | S/C | Para qué                                                             |
+| -------------------- | ------------------------------------- | --- | -------------------------------------------------------------------- |
+| `LoginFormSection`   | `components/login-form-section.tsx`   | S   | Lee `?returnTo=`, lo valida y renderiza el formulario                |
+| `LoginForm`          | `components/login-form.tsx`           | C   | `useActionState`, validación en el navegador y errores               |
+| `LoginSubmitButton`  | `components/login-submit-button.tsx`  | C   | Botón "Entrar" con el estado pendiente de `useFormStatus`            |
+| `LoginFormSkeleton`  | `components/login-form-skeleton.tsx`  | S   | Mismo tamaño que el formulario mientras se lee `returnTo`            |
+| `DemoAccounts`       | `components/demo-accounts.tsx`        | S   | Cuentas de prueba para quien revisa el reto (ADR-020, S15)           |
+| `LogoutButton`       | `components/logout-button.tsx`        | S   | Formulario con la Server Action `logout`                             |
+| `SessionEndedNotice` | `components/session-ended-notice.tsx` | S   | "Tu sesión terminó" en el login, cuando la URL trae `reason=expired` |
 
 | Módulo          | Qué es                                               |
 | --------------- | ---------------------------------------------------- |
@@ -126,22 +127,24 @@ Por ahora solo `contracts.ts` (schemas de la API). Sus componentes llegan en las
 
 Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<módulo>.types.ts`. Los derivados de un valor (`typeof`, `z.infer`, `ReturnType`) se quedan junto al valor, y las props, en su componente.
 
-| Archivo                                                              | Tipos                                                                                                            |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `domain/shared/brand.types.ts`                                       | `Brand<T, Name>`                                                                                                 |
-| `domain/shared/result.types.ts`                                      | `Ok`, `Err`, `Result`                                                                                            |
-| `domain/shared/ids.types.ts`                                         | `UserId`, `ContactId`, `TransferId`, `IdempotencyKey`, `InvalidId`, `InvalidIdempotencyKey`                      |
-| `domain/money/money.types.ts`                                        | `Cents`, `AmountError`                                                                                           |
-| `domain/identity/identifier.types.ts`                                | `Email`, `MxPhone`, `Identifier`, `IdentifierError`                                                              |
-| `domain/transfer/transfer.types.ts`                                  | `TransferRuleViolation`, `Recovery`, `TransferDraft`, `ValidTransfer`, `TransferRule`                            |
-| `domain/user.types.ts` · `contact.types.ts` · `transaction.types.ts` | `User` · `Contact` · `Transaction` y `TransactionStatus`                                                         |
-| `features/auth/auth.types.ts`                                        | `LoginState`                                                                                                     |
-| `features/wallet/wallet.types.ts`                                    | `TransactionGroup`                                                                                               |
-| `server/db/mock-db.types.ts`                                         | `UserRecord`, `MockDb`, `TransferRecord`                                                                         |
-| `server/repositories/ports.types.ts`                                 | Puertos: `UserRepository`, `WalletRepository`, `ContactRepository`, `TransferRepository`, `Account`, `Page`      |
-| `server/services/*.types.ts`                                         | `LoginError`, `WalletUnavailable`, `AddContactError`, `SendTransferInput`, `SendTransferError`, `SendTransferOk` |
-| `server/http/handler.types.ts`                                       | `RequestContext`, `AuthedContext`, `Step`                                                                        |
-| `server/mock/latency.types.ts` · `scenarios.types.ts`                | `Delay` · `ScenarioPicker`                                                                                       |
+| Archivo                                                              | Tipos                                                                                                                            |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `domain/shared/brand.types.ts`                                       | `Brand<T, Name>`                                                                                                                 |
+| `domain/shared/result.types.ts`                                      | `Ok`, `Err`, `Result`                                                                                                            |
+| `domain/shared/ids.types.ts`                                         | `UserId`, `ContactId`, `TransferId`, `IdempotencyKey`, `InvalidId`, `InvalidIdempotencyKey`                                      |
+| `domain/money/money.types.ts`                                        | `Cents`, `AmountError`                                                                                                           |
+| `domain/identity/identifier.types.ts`                                | `Email`, `MxPhone`, `Identifier`, `IdentifierError`                                                                              |
+| `domain/transfer/transfer.types.ts`                                  | `TransferRuleViolation`, `Recovery`, `TransferDraft`, `ValidTransfer`, `TransferRule`                                            |
+| `domain/user.types.ts` · `contact.types.ts` · `transaction.types.ts` | `User` · `Contact` · `Transaction` y `TransactionStatus`                                                                         |
+| `features/auth/auth.types.ts`                                        | `LoginState`                                                                                                                     |
+| `features/wallet/wallet.types.ts`                                    | `TransactionGroup`                                                                                                               |
+| `server/db/mock-db.types.ts`                                         | `UserRecord`, `MockDb`, `TransferRecord`, `SessionRecord`                                                                        |
+| `server/repositories/ports.types.ts`                                 | Puertos: `UserRepository`, `SessionRepository`, `WalletRepository`, `ContactRepository`, `TransferRepository`, `Account`, `Page` |
+| `server/services/*.types.ts`                                         | `LoginError`, `WalletUnavailable`, `AddContactError`, `SendTransferInput`, `SendTransferError`, `SendTransferOk`                 |
+| `server/auth/session-token.types.ts`                                 | `SessionClaims`                                                                                                                  |
+| `server/security/rate-limit.types.ts`                                | `RateLimiter`, `RateLimitResult`                                                                                                 |
+| `server/http/handler.types.ts`                                       | `RequestContext`, `AuthedContext`, `Step`                                                                                        |
+| `server/mock/latency.types.ts` · `scenarios.types.ts`                | `Delay` · `ScenarioPicker`                                                                                                       |
 
 **Tipos derivados que se quedan junto a su valor:**
 
@@ -163,18 +166,20 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<mód
 
 ## Servidor (`src/server/`)
 
-| Módulo                                  | Responsabilidad                                                                                                                                                |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `env.ts`                                | Variables de entorno validadas con Zod (ADR-008)                                                                                                               |
-| `dal.ts`                                | `verifySession` (con `await io()` antes de leer el reloj), `getCurrentUser`: la autorización real (ADR-006)                                                    |
-| `queries/wallet.ts`                     | `getBalance`, `getRecentTransactions`: datos para Server Components; convierten el `Result` en valor o excepción para el error boundary (precisión de ADR-021) |
-| `auth/session-token.ts`                 | Token HMAC puro (Web Crypto), sin dependencias de Next                                                                                                         |
-| `auth/session.ts`                       | Cookie de sesión: crear, borrar y leer                                                                                                                         |
-| `container.ts`                          | Raíz de composición: conecta repositorios y servicios (ADR-005)                                                                                                |
-| `services/*.ts`                         | Casos de uso: `auth`, `wallet`, `contacts`, `transfers`                                                                                                        |
-| `repositories/in-memory.ts`             | Adaptador en memoria de los puertos (`ports.types.ts`)                                                                                                         |
-| `db/mock-db.ts` · `db/seed.ts`          | Base de datos mock en `globalThis` y datos de demostración                                                                                                     |
-| `http/handler.ts`                       | `handle`, `withSession`, `sameOrigin`, `validationProblem`, `readJson`                                                                                         |
-| `http/problem.ts`                       | Respuestas RFC 9457 (ADR-013)                                                                                                                                  |
-| `http/serialize.ts`                     | Dominio → DTO                                                                                                                                                  |
-| `mock/latency.ts` · `mock/scenarios.ts` | Latencia simulada y sorteo de escenarios (ADR-014)                                                                                                             |
+| Módulo                                          | Responsabilidad                                                                                                                                                |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `env.ts`                                        | Variables de entorno validadas con Zod (ADR-008)                                                                                                               |
+| `dal.ts`                                        | `verifySession` (con `await io()` antes de leer el reloj), `getCurrentUser`: la autorización real (ADR-006)                                                    |
+| `queries/wallet.ts`                             | `getBalance`, `getRecentTransactions`: datos para Server Components; convierten el `Result` en valor o excepción para el error boundary (precisión de ADR-021) |
+| `auth/session-token.ts`                         | Token HMAC puro (Web Crypto): `userId.sid.issuedAt.expiresAt.firma`, expiración por inactividad y tope absoluto (ADR-022, G4)                                  |
+| `auth/session-cookie.ts`                        | Opciones de la cookie, `peekSession` (firma y expiración, para el proxy) y renovación; no carga la DB                                                          |
+| `auth/session.ts`                               | Crear (registra el `sid`), cerrar (lo revoca) y leer la sesión con el chequeo completo: firma, expiración y que no esté revocada (ADR-022, G5)                 |
+| `container.ts`                                  | Raíz de composición: conecta repositorios y servicios (ADR-005)                                                                                                |
+| `services/*.ts`                                 | Casos de uso: `auth`, `wallet`, `contacts`, `transfers`                                                                                                        |
+| `repositories/in-memory.ts`                     | Adaptador en memoria de los puertos (`ports.types.ts`)                                                                                                         |
+| `db/mock-db.ts` · `db/seed.ts`                  | Base de datos mock en `globalThis` y datos de demostración                                                                                                     |
+| `http/handler.ts`                               | `handle`, `withSession`, `withUserRateLimit` (429 con `Retry-After`), `sameOrigin`, `validationProblem`, `readJson`                                            |
+| `security/rate-limit.ts` · `security/limits.ts` | Ventana deslizante con reloj inyectable; los límites del login, las transferencias y los contactos (ADR-022, G2; S18)                                          |
+| `http/problem.ts`                               | Respuestas RFC 9457 (ADR-013)                                                                                                                                  |
+| `http/serialize.ts`                             | Dominio → DTO                                                                                                                                                  |
+| `mock/latency.ts` · `mock/scenarios.ts`         | Latencia simulada y sorteo de escenarios (ADR-014)                                                                                                             |

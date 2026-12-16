@@ -17,7 +17,7 @@ type Dependencies = { db: MockDb; delay: Delay; now: () => Date; pickScenario?: 
 export function createServices({ db, delay, now, pickScenario = alwaysSucceed }: Dependencies) {
   const repos = inMemoryRepositories(db);
   return {
-    auth: createAuthService({ users: repos.users, delay }),
+    auth: createAuthService({ users: repos.users, sessions: repos.sessions, delay }),
     wallet: createWalletService({ users: repos.users, wallet: repos.wallet, delay }),
     contacts: createContactsService({ users: repos.users, contacts: repos.contacts, delay }),
     transfers: createTransfersService({ ...repos, delay, now, pickScenario }),

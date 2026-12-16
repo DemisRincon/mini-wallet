@@ -15,6 +15,80 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — fix(security): el registro de sesiones pasa a ser una lista de revocados · rama `feat/session-security` · #67
+
+**Qué pasó:** al probar el PR en el preview de Vercel, el Home funcionaba, pero `/api/me` y `/api/transactions` respondían 401. En Vercel, los Route Handlers corren en otra instancia, cuya memoria no tiene el `sid` que registró el login. La versión anterior rechazaba los `sid` desconocidos.
+
+**Corrección:**
+
+- El registro pasa a ser una **lista de revocados**: la firma HMAC prueba que el token es auténtico, y el registro solo responde si la sesión fue revocada.
+- El puerto `SessionRepository.isActive` pasa a `isRevoked`.
+- Las pruebas cubren las dos caras: una sesión que otra instancia abrió se acepta, y una revocada se rechaza.
+
+**Limitación documentada (ADR-022):** con la DB mock en memoria, la revocación solo vale en la instancia que la registró. La cookie sí se borra siempre. En producción, el registro iría en un almacén compartido como Redis.
+
+**Por qué importa:** las pruebas unitarias y `next dev` usan un solo proceso y no podían ver este fallo; solo un deploy real lo mostró. Por eso cada PR se verifica en el preview antes del merge.
+
+**Estado actual:** 560 tests en verde.
+
+---
+
+## 2026-12-16 — feat(security): expiración por inactividad y revocación de sesiones · rama `feat/session-security` · #67
+
+**Qué cambió (ADR-022, G4 y G5):**
+
+- **Expiración por inactividad (G4):** la sesión termina tras 15 minutos sin actividad y, como máximo, 2 horas después del login (S14 actualizado). Cada página (`proxy.ts`) y cada llamada a la API (`withSession`) la renuevan.
+- **Revocación (G5):** registro de sesiones en el servidor (`SessionRepository`). El logout revoca la sesión, y una cookie copiada deja de funcionar aunque su firma sea válida. El DAL y la API también rechazan un `sid` que el servidor nunca registró.
+- **Aviso en el login:** "Tu sesión terminó" (`SessionEndedNotice`), sin decir si fue por inactividad, por el tope o por revocación.
+- **Bug corregido:** una sesión con firma válida pero inútil rebotaba entre el DAL y el proxy en un bucle de redirecciones. Ahora el DAL envía a `/login?reason=expired`, y el proxy deja pasar esa URL y borra la cookie.
+- **`session-cookie.ts`:** el proxy solo carga la verificación de firma, sin servicios ni DB.
+
+**Verificado en Chrome:**
+
+- el login y el Home funcionan con el token nuevo;
+- `/login?reason=expired` muestra el aviso y borra la cookie;
+- al volver a `/home` se pide login, sin bucle;
+- consola sin errores.
+
+La espera de 15 minutos y la revocación se prueban con reloj inyectado en las pruebas unitarias: token, DAL, API, proxy y logout.
+
+**Estado actual:** 560 tests en verde.
+
+**Pendiente (#67):**
+
+- aviso antes de que cierre la sesión, con opción de seguir conectado;
+- G7: `no-store` en el HTML y el botón "atrás" tras el logout.
+
+**Cómo verificar:** `bun run check`; entrar, abrir `/login?reason=expired` y luego `/home`.
+
+---
+
+## 2026-12-16 — feat(security): límite de intentos y login que no revela cuentas · rama `feat/session-security` · #66
+
+**Qué cambió (ADR-022, G2 y G3):**
+
+- **Limitador con ventana deslizante** (`server/security/`): reloj inyectable, memoria acotada por llave y probado en sus bordes; un intento bloqueado no cuenta.
+- **Login:**
+  - límite de 20 intentos por minuto por IP y de 5 fallidos cada 15 minutos por identificador;
+  - se revisa antes de buscar la cuenta, y un login exitoso borra los fallos;
+  - mensaje: "Demasiados intentos. Por seguridad, espera N minutos…".
+- **API:** el paso `withUserRateLimit` responde 429 `RATE_LIMITED` con `Retry-After` en `POST /api/transfers` (30 por minuto) y `POST /api/contacts` (20 por minuto), antes de cualquier cargo.
+- **Mensaje neutro en el login:** "No pudimos iniciar sesión con esos datos", sin decir si la cuenta existe.
+- **Supuesto S18:** los valores de los límites, justificados.
+
+**Por qué:** frena la fuerza bruta y los barridos de cuentas.
+
+- Sin un segundo factor, un login exitoso sigue revelando que la cuenta existe. El control efectivo es el límite de intentos, y así queda documentado en ADR-022.
+- El límite en contactos existe porque agregar uno revela si hay una cuenta con ese identificador.
+
+**Estado actual:** 539 tests en verde.
+
+- Los contadores viven en memoria; en producción irían en Redis (limitación documentada).
+
+**Cómo verificar:** `bun run check`. Para probar el límite, intenta entrar 6 veces seguidas con `nadie@wallet.test`.
+
+---
+
 ## 2026-12-16 — docs: trazabilidad con el enunciado y modelo de seguridad bancaria · rama `feat/home`
 
 **Pedido:** asegurar que se siguen los lineamientos del enunciado al pie de la letra y que, por ser una app de banco, se cumplan todos los lineamientos de seguridad.

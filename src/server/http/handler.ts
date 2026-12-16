@@ -2,6 +2,8 @@ import "server-only";
 import type { NextRequest } from "next/server";
 import type { z } from "zod";
 import { readSession } from "@/server/auth/session";
+import { renewedSessionHeader } from "@/server/auth/session-cookie";
+import { getLimits, minutesText, type Limits } from "@/server/security/limits";
 import { problem } from "./problem";
 import type { AuthedContext, RequestContext, Step } from "./handler.types";
 
@@ -33,12 +35,38 @@ export function handle<P = Record<string, never>>(step: Step<RequestContext<P>>)
   };
 }
 
-/** 401 problem unless the request carries a valid session (ADR-006: checked on every call). */
+/**
+ * 401 problem unless the request carries a live, unrevoked session (ADR-006: checked
+ * on every call). An authorized call is activity, so the idle expiry is renewed
+ * (ADR-022, G4).
+ */
 export function withSession<P>(step: Step<AuthedContext<P>>): Step<RequestContext<P>> {
   return async (context) => {
-    const userId = await readSession(context.request);
-    if (!userId) return problem("UNAUTHORIZED", { requestId: context.requestId });
-    return step({ ...context, userId });
+    const now = new Date();
+    const session = await readSession(context.request, now);
+    if (!session) return problem("UNAUTHORIZED", { requestId: context.requestId });
+    const response = await step({ ...context, userId: session.userId });
+    response.headers.append("set-cookie", await renewedSessionHeader(session, now));
+    return response;
+  };
+}
+
+/**
+ * 429 problem with Retry-After when the signed-in user exceeds a limit (ADR-022, G2).
+ * Runs before the step, so a flood is turned away before any work or charge.
+ */
+export function withUserRateLimit<P>(
+  limit: keyof Pick<Limits, "transfersPerUser" | "contactsPerUser">,
+  step: Step<AuthedContext<P>>,
+): Step<AuthedContext<P>> {
+  return async (context) => {
+    const result = getLimits()[limit].hit(context.userId, Date.now());
+    if (result.allowed) return step(context);
+    return problem("RATE_LIMITED", {
+      requestId: context.requestId,
+      detail: `Espera ${minutesText(result.retryAfterMs)} antes de intentarlo de nuevo.`,
+      retryAfterSeconds: result.retryAfterMs / 1000,
+    });
   };
 }
 

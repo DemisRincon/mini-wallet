@@ -1,18 +1,34 @@
 /** @jest-environment node */
-import { describe, expect, it } from "@jest/globals";
+import { beforeEach, describe, expect, it } from "@jest/globals";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { NextRequest } from "next/server";
+import { SESSION_IDLE_MS, verifySessionToken } from "@/server/auth/session-token";
+import { sessionSecret } from "@/server/auth/session-cookie";
+import { resetDb } from "@/server/db/mock-db";
 import { sessionFor } from "@/test/api";
 import { config, proxy } from "./proxy";
 
 const ORIGIN = "http://localhost:3000";
 
-async function visit(path: string, signedIn: boolean) {
+beforeEach(() => {
+  resetDb();
+});
+
+async function visit(path: string, signedIn: boolean | "idle") {
   const headers = new Headers();
-  if (signedIn) headers.set("cookie", await sessionFor("usr_demo"));
+  if (signedIn === "idle") {
+    const idleSince = new Date(Date.now() - SESSION_IDLE_MS);
+    headers.set("cookie", await sessionFor("usr_demo", { now: idleSince }));
+  } else if (signedIn) {
+    headers.set("cookie", await sessionFor("usr_demo"));
+  }
   const response = await proxy(new NextRequest(new URL(path, ORIGIN), { headers }));
   const location = response.headers.get("location");
-  return { status: response.status, location: location ? location.replace(ORIGIN, "") : null };
+  return {
+    status: response.status,
+    location: location ? location.replace(ORIGIN, "") : null,
+    cookie: response.cookies.get("mw_session"),
+  };
 }
 
 describe("proxy", () => {
@@ -21,14 +37,14 @@ describe("proxy", () => {
     ["/transfer/review?step=2", "/login?returnTo=%2Ftransfer%2Freview%3Fstep%3D2"],
     ["/", "/login"],
   ])("sends a signed-out visit to %s to %s", async (path, location) => {
-    expect(await visit(path, false)).toEqual({ status: 307, location });
+    expect(await visit(path, false)).toMatchObject({ status: 307, location });
   });
 
   it.each([
     ["/login", "/home"],
     ["/", "/home"],
   ])("sends a signed-in visit to %s to %s", async (path, location) => {
-    expect(await visit(path, true)).toEqual({ status: 307, location });
+    expect(await visit(path, true)).toMatchObject({ status: 307, location });
   });
 
   it.each([
@@ -36,7 +52,29 @@ describe("proxy", () => {
     ["/login", false],
     ["/login?returnTo=/home", false],
   ])("lets %s through (signed in: %s)", async (path, signedIn) => {
-    expect(await visit(path, signedIn)).toEqual({ status: 200, location: null });
+    expect(await visit(path, signedIn)).toMatchObject({ status: 200, location: null });
+  });
+
+  it("renews the idle expiry of a live session on every page visit (G4)", async () => {
+    const { cookie } = await visit("/home", true);
+    const claims = await verifySessionToken(cookie?.value, sessionSecret());
+    expect(claims?.expiresAt).toBeGreaterThan(Date.now() + SESSION_IDLE_MS - 5_000);
+    expect(cookie).toMatchObject({ httpOnly: true, sameSite: "lax", path: "/" });
+  });
+
+  it("sends an idle session to login, says why and clears the cookie (G4)", async () => {
+    const result = await visit("/home", "idle");
+    expect(result).toMatchObject({
+      status: 307,
+      location: "/login?returnTo=%2Fhome&reason=expired",
+    });
+    expect(result.cookie?.value).toBe("");
+  });
+
+  it("lets /login?reason=expired through even with a live cookie, and clears it (no loop)", async () => {
+    const result = await visit("/login?reason=expired", true);
+    expect(result).toMatchObject({ status: 200, location: null });
+    expect(result.cookie?.value).toBe("");
   });
 
   it("treats a forged cookie as signed out", async () => {

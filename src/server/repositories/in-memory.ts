@@ -13,6 +13,7 @@ import type {
   TransferRepository,
   UserRepository,
   WalletRepository,
+  SessionRepository,
 } from "./ports.types";
 
 const sameIdentifier = (a: Identifier, b: Identifier) => a.kind === b.kind && a.value === b.value;
@@ -135,7 +136,20 @@ export function inMemoryRepositories(db: MockDb) {
     },
   };
 
-  return { users, wallet, contacts, transfers };
+  const sessions: SessionRepository = {
+    async create(sid, { userId, issuedAt }) {
+      db.sessions.set(sid, { userId, issuedAt: issuedAt.toISOString(), revokedAt: null });
+    },
+    async isRevoked(sid) {
+      return (db.sessions.get(sid)?.revokedAt ?? null) !== null;
+    },
+    async revoke(sid, at) {
+      const session = db.sessions.get(sid);
+      if (session && session.revokedAt === null) session.revokedAt = at.toISOString();
+    },
+  };
+
+  return { users, wallet, contacts, transfers, sessions };
 }
 
 export type Repositories = ReturnType<typeof inMemoryRepositories>;

@@ -10,28 +10,24 @@ jest.mock("next/headers", () => ({
 // During a request io() resolves at once (Next docs: functions/io).
 jest.mock("next/cache", () => ({ cacheLife: () => {}, io: async () => {} }));
 
-import { parseUserId } from "@/domain/shared/ids";
-import { createSessionToken, SESSION_COOKIE } from "@/server/auth/session-token";
+import { sessionSecret } from "@/server/auth/session-cookie";
+import { SESSION_COOKIE, SESSION_IDLE_MS, verifySessionToken } from "@/server/auth/session-token";
+import { getServices } from "@/server/container";
+import { sessionFor } from "@/test/api";
 import { resetDb } from "@/server/db/mock-db";
 import type * as Dal from "./dal";
 
 // Loaded after the mocks above: with explicit @jest/globals imports, jest.mock is
 // not hoisted above static imports, so modules that use next/headers come in here.
 let dal: typeof Dal;
-let sessionSecret: () => string;
 beforeAll(async () => {
   dal = await import("./dal");
-  ({ sessionSecret } = await import("@/server/auth/session"));
 });
 
-async function signIn(rawUserId: string) {
-  const userId = parseUserId(rawUserId);
-  if (!userId.ok) throw new Error("fixture");
-  const { token } = await createSessionToken(userId.value, {
-    now: new Date(),
-    secret: sessionSecret(),
-  });
-  cookieJar.set(SESSION_COOKIE, token);
+/** Signs in like the login action: a registered session, unless `register` is false. */
+async function signIn(rawUserId: string, options: { now?: Date; register?: boolean } = {}) {
+  const cookie = await sessionFor(rawUserId, options);
+  cookieJar.set(SESSION_COOKIE, cookie.slice(SESSION_COOKIE.length + 1));
 }
 
 /** `redirect()` throws a special error; this reads where it was going. */
@@ -72,8 +68,25 @@ describe("data access layer", () => {
     });
   });
 
-  it("getCurrentUser redirects when the account behind the session is gone", async () => {
+  it("getCurrentUser sends a session whose account is gone to the session-ended page", async () => {
     await signIn("usr_gone");
-    expect(await redirectOf(dal.getCurrentUser())).toBe("/login");
+    expect(await redirectOf(dal.getCurrentUser())).toBe(dal.SESSION_ENDED_URL);
+  });
+
+  it("ends a session after 15 idle minutes (G4)", async () => {
+    await signIn("usr_demo", { now: new Date(Date.now() - SESSION_IDLE_MS) });
+    expect(await redirectOf(dal.verifySession())).toBe(dal.SESSION_ENDED_URL);
+  });
+
+  it("rejects a revoked session even though its token is still valid (G5)", async () => {
+    await signIn("usr_demo");
+    const claims = await verifySessionToken(cookieJar.get(SESSION_COOKIE), sessionSecret());
+    await getServices().auth.endSession(claims?.sid ?? "", new Date());
+    expect(await redirectOf(dal.verifySession())).toBe(dal.SESSION_ENDED_URL);
+  });
+
+  it("accepts an authentic session this instance never saw (serverless), unless revoked", async () => {
+    await signIn("usr_demo", { register: false });
+    expect(await dal.verifySession()).toEqual({ userId: "usr_demo" });
   });
 });

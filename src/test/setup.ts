@@ -1,10 +1,16 @@
 import "@testing-library/jest-dom/jest-globals";
-import { afterEach } from "@jest/globals";
+import { afterEach, beforeEach } from "@jest/globals";
 import { cleanup } from "@testing-library/react";
 
 // Testing Library only auto-cleans when Jest injects globals; this project imports
 // them explicitly (injectGlobals: false), so the DOM is unmounted here after each test.
 afterEach(cleanup);
+
+// Every test starts with empty rate-limit counters (server/security/limits.ts keeps
+// them on globalThis); cleared by key so jsdom tests do not load server modules.
+beforeEach(() => {
+  delete (globalThis as { __miniWalletLimits?: unknown }).__miniWalletLimits;
+});
 
 // Mock services answer instantly in tests; set before src/server/env.ts is imported.
 process.env.MOCK_LATENCY_MS ??= "0";
