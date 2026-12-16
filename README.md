@@ -14,7 +14,7 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 | **Qué se puede probar hoy** | Login y logout; Home con saldo, movimientos por día y estados de carga, vacío (empty@) y error con reintento (error@); `/design-system` en local                                             |
 | **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                                                 |
 | **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                                          |
-| **En curso**                | Fase 8.5 en `feat/session-hardening`: G7 hecho (el login descarta el documento con datos de la sesión anterior) · siguiente: aviso antes de que expire la sesión (G4) y `autocomplete` (G10) |
+| **En curso**                | Fase 8.5 en `feat/session-hardening`: G7 (el login descarta el documento con datos de la sesión anterior) y G4 (aviso antes de que venza la sesión) hechos · siguiente: `autocomplete` (G10) |
 
 ### ¿Por qué en español?
 

@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
 import { z } from "zod";
 import { requestJson } from "./client";
+import { lastSessionActivity, touchSession } from "./session-activity";
 
 const schema = z.object({ id: z.string() });
 const fetchMock = jest.fn<typeof fetch>();
@@ -101,5 +102,23 @@ describe("requestJson", () => {
     fetchMock.mockResolvedValue(Response.json({ nope: 1 }));
     const result = await requestJson("/api/x", schema);
     expect(!result.ok && result.error).toMatchObject({ code: "UNEXPECTED", status: 200 });
+  });
+});
+
+describe("requestJson and the session's idle expiry", () => {
+  it("records contact on any answer but 401, which did not renew the session", async () => {
+    touchSession(0);
+    fetchMock.mockResolvedValue(problem(422));
+    await requestJson("/api/x", schema);
+    expect(lastSessionActivity()).toBeGreaterThan(0);
+
+    touchSession(0);
+    fetchMock.mockResolvedValue(problem(401, { code: "UNAUTHORIZED" }));
+    await requestJson("/api/x", schema);
+    expect(lastSessionActivity()).toBe(0);
+
+    fetchMock.mockRejectedValue(new TypeError("offline"));
+    await requestJson("/api/x", schema);
+    expect(lastSessionActivity()).toBe(0);
   });
 });

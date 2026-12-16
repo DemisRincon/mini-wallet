@@ -991,7 +991,18 @@ Se usa el **App Router**.
 >   - El proxy solo revisa la firma y la expiración: es optimista, y en serverless puede correr donde el registro no está compartido.
 >   - El módulo `session-cookie.ts` no carga los servicios, para que el proxy no dependa de la DB.
 > - **Bug corregido.** Antes, una sesión con firma válida pero inútil (cuenta borrada y, con G5, sesión revocada) rebotaba entre el DAL (`/login`) y el proxy (`/home`) en un bucle de redirecciones. Ahora el DAL envía a `/login?reason=expired`; el proxy deja pasar esa URL, borra la cookie y el login muestra el aviso.
-> - **Pendiente de G4:** un aviso antes de cerrar la sesión, con opción de seguir conectado. Queda en el issue #67.
+> - **Aviso de G4 (2026-12-16, Fase 8.5):** dos minutos antes de que la sesión venza por inactividad aparece "Tu sesión está por terminar". Muestra una cuenta regresiva y dos botones: "Seguir en la sesión" y "Salir". Cumple WCAG 2.2.1 (Timing Adjustable).
+>   - **Cómo estima el navegador el vencimiento:** desde su último contacto con el servidor. Cada navegación (el proxy) y cada respuesta de la API que no sea 401 (`withSession`) renuevan la sesión allá. `requestJson` y los cambios de ruta registran ese contacto (`shared/api/session-activity.ts`).
+>   - **"Seguir"** llama a `GET /api/me`, que renueva la sesión. Si responde 401, la sesión ya terminó.
+>   - **Al llegar a cero**, el navegador carga `/login?reason=expired` como documento nuevo, para no dejar nada en `<Activity>`.
+>   - **El número es el mismo del servidor:** el layout le pasa `SESSION_IDLE_MS` al componente.
+>   - **Límites:**
+>     - no considera el tope absoluto de 2 horas; al llegar a ese tope, el servidor manda al login en la siguiente petición, con "Tu sesión terminó";
+>     - no sincroniza varias pestañas.
+>       En los dos casos se equivoca hacia "avisar de más", nunca hacia una sesión más larga: el servidor siempre decide.
+>   - **Cache Components:**
+>     - el reloj se lee solo en efectos, porque leerlo en el render rompía el prerender;
+>     - el componente va en su propio `Suspense`, porque `usePathname` en una ruta con parámetros es información de la petición.
 >
 > **Implementación de G7 (2026-12-16, Fase 8.5):**
 >

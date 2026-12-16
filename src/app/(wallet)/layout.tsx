@@ -1,6 +1,8 @@
 import { Suspense, type ReactNode } from "react";
+import { SessionTimeoutWarning } from "@/features/auth/components/session-timeout-warning";
 import { SignedInMarker } from "@/features/auth/components/signed-in-marker";
 import { LogoutButton } from "@/features/auth/components/logout-button";
+import { SESSION_IDLE_MS } from "@/server/auth/session-token";
 import { AppHeader } from "@/features/wallet/components/app-header";
 import { SignedInUser } from "@/features/wallet/components/signed-in-user";
 import { SkipLink } from "@/shared/ui/skip-link";
@@ -13,6 +15,10 @@ export default function WalletLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <SignedInMarker />
+      {/* Its pathname is request data: it streams in, and has nothing to show at first. */}
+      <Suspense fallback={null}>
+        <SessionTimeoutWarning idleMs={SESSION_IDLE_MS} />
+      </Suspense>
       <SkipLink targetId={CONTENT_ID} />
       <AppHeader
         user={

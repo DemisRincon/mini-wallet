@@ -423,7 +423,7 @@ Va después de la Fase 8, para que existan todos los endpoints, y antes de la Fa
 - [ ] G1 · CSP estricta con nonce en `proxy.ts` (más `frame-ancestors 'none'`, `form-action 'self'`, `base-uri 'none'`); probar que no hay violaciones en ninguna pantalla
 - [x] G2 · Rate limiting en el login, en `POST /api/transfers` y en `POST /api/contacts` (429 con `Retry-After`; mensaje en español)
 - [x] G3 · Mensaje de login que no revela si la cuenta existe
-- [x] G4 · Expiración por inactividad de 15 minutos (sesión deslizante) más el tope de 2 horas; aviso antes de cerrar (pendiente); actualizar S14 ✅
+- [x] G4 · Expiración por inactividad de 15 minutos (sesión deslizante) más el tope de 2 horas; aviso antes de cerrar (`SessionTimeoutWarning`, dos minutos antes) ✅; actualizar S14 ✅
 - [x] G5 · Revocación de la sesión en el servidor al hacer logout (`sid` y un registro de sesiones)
 - [x] G6 · Enmascarar teléfonos y correos en las listas y el comprobante: selector de destinatario, comprobante y texto compartido (los movimientos del Home solo muestran el nombre)
 - [x] G7 · `Cache-Control: no-store` en el HTML con sesión, verificado en el build; el botón "atrás" tras el logout no muestra datos. Además, al llegar al login se descarta el documento que mostró datos privados (`FreshDocument`, ADR-022)

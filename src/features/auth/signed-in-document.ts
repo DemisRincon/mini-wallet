@@ -16,3 +16,10 @@ export function wasSignedIn(): boolean {
 export function reloadDocument(): void {
   window.location.replace(window.location.href);
 }
+
+/** Ends the session in the browser: a new document on the login page, which explains why. */
+export function goToSessionEnded(): void {
+  // A full load on purpose: a client navigation would keep the private pages in <Activity>.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  window.location.assign("/login?reason=expired");
+}
