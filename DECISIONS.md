@@ -1413,7 +1413,7 @@ Se usa el **App Router**.
 ### Verificado
 
 - **`e2e/motion.spec.ts`** emula ambas preferencias y lee la animación calculada: `step-in` y `check-draw` sin preferencia; `fade-in` de 150 ms y ningún trazo con `reduce`.
-- **axe** sigue sin hallazgos (las pruebas de a11y corren sobre las páginas animadas).
+- **axe** sigue sin hallazgos. **Hallazgo en CI:** la primera corrida midió el contraste del estado "Completada" del comprobante a mitad del fundido, todavía semitransparente, y falló. En reposo ese contraste pasa. Ahora `expectAccessible` espera a que terminen las animaciones finitas antes de correr axe; las infinitas (spinner, skeleton) no se esperan.
 - **Captura del comprobante:** el estado final es idéntico al ícono anterior.
 
 ---

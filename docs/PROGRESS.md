@@ -15,6 +15,16 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — test(e2e): axe espera a que terminen las animaciones · Fase 10 · rama `feat/hardening` · #46
+
+**Hallazgo en la CI del PR #78:** axe midió el contraste del estado "Completada" del comprobante a mitad del fundido (ADR-032), todavía semitransparente, y falló en modo claro. En reposo el contraste pasa: en modo oscuro y en local sí pasó.
+
+**Qué:** `expectAccessible` espera a que terminen las animaciones finitas antes de correr axe. Las infinitas (spinner, skeleton) no se esperan, y una animación cancelada cuenta como terminada; esto último lo encontró la primera versión del arreglo (`AbortError`).
+
+**Verificado:** 34 de 34 en local (a11y, motion, focus).
+
+---
+
 ## 2026-12-16 — docs: revisión final de código de la Fase 10 · rama `feat/hardening` · #47
 
 **Qué:** `/code-review` en nivel high sobre todo el diff de la fase (`main...feat/hardening`): el foco en el título, las páginas de error, las microinteracciones y la revisión del bundle. **Sin hallazgos importantes.**

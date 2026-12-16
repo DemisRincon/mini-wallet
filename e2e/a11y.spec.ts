@@ -7,6 +7,17 @@ async function expectAccessible(page: Page, screen: string) {
   // After a client navigation Next sets the <title> a moment after the URL changes;
   // WebKit in CI once ran axe in between ("document-title"). Every page has a title.
   await expect(page).toHaveTitle(/Mini Wallet/);
+  // axe judges the resting page: mid-fade (ADR-032) a semi-transparent text fails
+  // contrast it passes at rest. CI once measured the receipt's status pill mid-way.
+  // Infinite ones (spinner, skeleton pulse) never finish; a cancelled one is done too.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
