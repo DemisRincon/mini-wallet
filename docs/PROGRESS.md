@@ -15,6 +15,49 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(api): endpoint de transferencias idempotente con escenarios · Fase 4 · rama `feat/server` · #24
+
+**Qué cambió:**
+
+- `POST /api/transfers`:
+  - exige `Idempotency-Key` (UUID v4) y valida `Origin` y la sesión;
+  - recibe el monto en centavos y vuelve a validar las reglas de dominio;
+  - responde 201, o 200 con `Idempotent-Replayed: true` si la clave ya estaba resuelta.
+- Los errores siguen ADR-013, y la tabla completa está en las precisiones de ADR-014 (#24):
+
+  | Caso                                | Respuesta                                        |
+  | ----------------------------------- | ------------------------------------------------ |
+  | Reglas de dominio                   | 422 `BUSINESS_RULE`, con los mensajes en español |
+  | Misma clave para otra transferencia | 409                                              |
+  | `network_error`                     | 503                                              |
+  | `insufficient_funds`                | 422                                              |
+  | `timeout`                           | 504                                              |
+  | `unknown`                           | 500                                              |
+
+- `GET /api/transfers/[idempotencyKey]`: 200 si la transferencia se completó y 404 si no, también cuando la clave es de otra persona.
+- **Escenarios** (`server/mock/scenarios.ts`, ADR-014):
+  - sorteo ponderado 60/10/10/10/10 con el generador aleatorio inyectado;
+  - el header `x-mock-scenario` solo funciona con `MOCK_SCENARIOS_OVERRIDE=true`;
+  - un valor inválido responde 400.
+- **`timeout`:** el dinero sí se mueve y la respuesta es un 504 que llega con una demora de 4× la latencia. Así el cliente debe consultar el estado antes de reintentar, y la demo no depende del tiempo máximo de una función de Vercel.
+- **README:** cómo forzar un escenario.
+
+**Por qué:** es la operación que mueve dinero. Un reintento nunca cobra dos veces, el servidor no confía en el cliente, y cada falla dice si se puede reintentar.
+
+**Estado actual:** 424 tests en verde. Los escenarios de falla vía HTTP, el override desactivado y el flujo completo se cubren en #25. **Prueba de humo contra `next dev`:**
+
+| Prueba                       | Resultado                                        |
+| ---------------------------- | ------------------------------------------------ |
+| Envío normal                 | 201                                              |
+| Reintento con la misma clave | 200, sin segundo cargo                           |
+| `network_error`              | 503, sin cargo y 404 al consultarlo              |
+| `timeout`                    | 504 tras 1.5 s, cargo hecho y 200 al consultarlo |
+| 20 envíos aleatorios         | 11 de 20 exitosos                                |
+
+**Cómo verificar:** `bun run test -- transfers`.
+
+---
+
 ## 2026-12-16 — feat(api): Route Handlers de me, movimientos y contactos · Fase 4 · rama `feat/server` · #23
 
 **Qué cambió:**

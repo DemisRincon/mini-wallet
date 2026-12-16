@@ -25,6 +25,6 @@ export function createServices({ db, delay, now, pickScenario = alwaysSucceed }:
 export type Services = ReturnType<typeof createServices>;
 
 /** Services wired to the shared mock database, for route handlers and server actions. */
-export function getServices(): Services {
-  return createServices({ db: getDb(), delay: createLatency(), now: () => new Date() });
+export function getServices(options: { pickScenario?: ScenarioPicker } = {}): Services {
+  return createServices({ db: getDb(), delay: createLatency(), now: () => new Date(), ...options });
 }

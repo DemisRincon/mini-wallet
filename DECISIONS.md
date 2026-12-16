@@ -495,16 +495,31 @@ El reto pide que la confirmación responda **de forma aleatoria** con cinco esce
 
 ### Precisiones de la implementación (#22)
 
-| Escenario            | ¿Se mueve el dinero?                  | Por qué                                                                                                                                                                         |
-| -------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `success`            | Sí                                    | —                                                                                                                                                                               |
-| `timeout`            | **Sí**, pero la respuesta llega tarde | Es el caso que hace valioso el `GET /api/transfers/[key]`: el cliente no sabe si se cobró y debe **consultar antes de reintentar**                                              |
-| `network_error`      | No                                    | Falló antes de llegar al servidor; reintentar con la misma clave es seguro                                                                                                      |
-| `unknown`            | No                                    | —                                                                                                                                                                               |
-| `insufficient_funds` | No                                    | Simula que el saldo cambió entre la validación y el cargo. Además existe el caso real: `settle` vuelve a revisar el saldo de forma atómica, y lo prueba un test de concurrencia |
+| Escenario            | ¿Se mueve el dinero?                                                     | Por qué                                                                                                                                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `success`            | Sí                                                                       | —                                                                                                                                                                                                                                                            |
+| `timeout`            | **Sí**, pero responde **504 `TIMEOUT`** con una demora de 4× la latencia | El cliente no sabe si se cobró y debe **consultar `GET /api/transfers/[key]` antes de reintentar**. Se simula con un 504 en lugar de dejar la conexión colgada, porque una función serverless de Vercel tiene tiempo máximo y la demo no debe depender de él |
+| `network_error`      | No                                                                       | Falló antes de llegar al servidor; reintentar con la misma clave es seguro                                                                                                                                                                                   |
+| `unknown`            | No                                                                       | —                                                                                                                                                                                                                                                            |
+| `insufficient_funds` | No                                                                       | Simula que el saldo cambió entre la validación y el cargo. Además existe el caso real: `settle` vuelve a revisar el saldo de forma atómica, y lo prueba un test de concurrencia                                                                              |
 
 - **Antes de sortear el escenario**, se validan las reglas de dominio y se busca la clave de idempotencia. Si la clave ya tiene un resultado, se responde con él sin volver a sortear: reintentar nunca cobra dos veces.
 - **El sorteo es una dependencia inyectada** (`ScenarioPicker`). Los tests eligen el escenario; la app conecta el sorteo aleatorio en #24.
+
+### Precisiones de la implementación (#24)
+
+| Respuesta                       | HTTP                                                                                | ¿Se puede reintentar tal cual?          |
+| ------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------- |
+| Éxito                           | 201; 200 si repite una clave ya resuelta, con el header `Idempotent-Replayed: true` | —                                       |
+| `NETWORK_ERROR`                 | 503                                                                                 | Sí, con la misma clave                  |
+| `INSUFFICIENT_FUNDS`            | 422                                                                                 | No: hay que cambiar el monto            |
+| `TIMEOUT`                       | 504                                                                                 | No: primero hay que verificar el estado |
+| `UNKNOWN`                       | 500                                                                                 | No: contactar a soporte                 |
+| Reglas de dominio               | 422 `BUSINESS_RULE`, con `errors[]`                                                 | No                                      |
+| Misma clave, otra transferencia | 409 `IDEMPOTENCY_KEY_REUSED`                                                        | No                                      |
+
+- **Monto:** el cuerpo lo envía en centavos (entero). El texto que escribe la persona se interpreta en el cliente con `parseAmount`, y el servidor vuelve a validar las reglas.
+- **Escenario forzado:** con `MOCK_SCENARIOS_OVERRIDE` desactivado, el header `x-mock-scenario` se ignora. Si está activado y el valor no existe, se responde 400 para que una prueba mal escrita no pase por éxito.
 
 ## ADR-015 — Server Components obtienen datos; Client Components presentan e interactúan
 

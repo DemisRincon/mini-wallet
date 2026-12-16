@@ -15,6 +15,17 @@ const PROBLEMS: Record<ProblemCode, { status: number; title: string; retryable: 
   },
   SELF_CONTACT: { status: 422, title: "No puedes agregarte como contacto", retryable: false },
   CONTACT_EXISTS: { status: 409, title: "Ese contacto ya está en tu lista", retryable: false },
+  BUSINESS_RULE: { status: 422, title: "La transferencia no cumple las reglas", retryable: false },
+  IDEMPOTENCY_KEY_REUSED: {
+    status: 409,
+    title: "Esa clave ya se usó para otra transferencia",
+    retryable: false,
+  },
+  INSUFFICIENT_FUNDS: { status: 422, title: "Saldo insuficiente", retryable: false },
+  NETWORK_ERROR: { status: 503, title: "Se perdió la conexión", retryable: true },
+  // Not retryable as is: the transfer may have gone through; check its status first (ADR-012).
+  TIMEOUT: { status: 504, title: "La operación tardó demasiado", retryable: false },
+  UNKNOWN: { status: 500, title: "No pudimos completar la transferencia", retryable: false },
   SERVICE_UNAVAILABLE: { status: 503, title: "El servicio no está disponible", retryable: true },
   UNEXPECTED: { status: 500, title: "Algo salió mal", retryable: false },
 };

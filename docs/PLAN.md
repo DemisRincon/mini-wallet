@@ -273,7 +273,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [x] `http/problem.ts`: respuestas `application/problem+json` tipadas (`code`, `title`, `detail`, `retryable`, `requestId`)
 - [x] `withSession(handler)`: verifica sesión → 401 problem
 - [x] Contratos compartidos (schemas Zod de request/response) en `features/*/contracts.ts`
-- [ ] Endpoints:
+- [x] Endpoints:
   - `GET /api/me` → usuario + saldo
   - `GET /api/transactions?cursor&limit` → paginación por cursor
   - `GET /api/contacts` · `POST /api/contacts` (valida, evita duplicados)
