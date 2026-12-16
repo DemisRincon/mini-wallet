@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { apiBalance, expect, fillTransfer, mxn, test } from "./fixtures";
 
 // The five outcomes of a send (ADR-014, ADR-027), forced one at a time.
@@ -8,8 +9,7 @@ test.describe("confirmation scenarios", () => {
     before = await apiBalance(page);
   });
 
-  const send = (page: import("@playwright/test").Page) =>
-    page.getByRole("button", { name: `Enviar ${mxn(5_000)}` }).click();
+  const send = (page: Page) => page.getByRole("button", { name: `Enviar ${mxn(5_000)}` }).click();
 
   test("network error: retrying is safe and charges once", async ({ page, forceScenarios }) => {
     await forceScenarios("network_error", "success");
