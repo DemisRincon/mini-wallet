@@ -15,6 +15,31 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — ci: Dependabot ignora versiones mayores incompatibles · Fase 2 · rama `chore/dependabot-ignores` · #55
+
+**Qué cambió:**
+
+- `.github/dependabot.yml`: dos reglas `ignore` en el ecosistema `bun`:
+  - `typescript` en versiones `>=7.0.0`;
+  - `@types/node` en versiones mayores.
+- `DECISIONS.md` (ADR-017): nueva sección _Política de actualizaciones_.
+
+**Por qué:** la primera tanda de Dependabot, ya con la Fase 1 integrada, abrió tres PRs:
+
+| PR  | Qué proponía                   | Resultado                                                                                                                                        |
+| --- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| #52 | Tailwind 4.3.3 → 4.3.5 (patch) | CI ✅ → integrado                                                                                                                                |
+| #53 | `@types/node` 24 → 26          | CI ✅ pero cerrado: el runtime es Node 24 en local, en CI y en Vercel, y los tipos de Node 26 permitirían usar APIs que en producción no existen |
+| #54 | TypeScript 5.9 → 7.0           | CI ❌ en _Lint_: `typescript-eslint does not support TS 7.0` → cerrado                                                                           |
+
+Se verificó en `node_modules` que `eslint-config-next` 16.5.2, `typescript-eslint` 8.76.0 y su parser declaran el peer `typescript >=4.8.4 <6.1.0`. Por eso la regla ignora solo TS `>=7`, y no todas las versiones mayores: una futura TS 6.0 sí cabe en ese rango y la CI decidiría. Sin estas reglas, Dependabot volvería a abrir los mismos PRs cada semana.
+
+**Estado actual:** el archivo se validó contra el JSON Schema de SchemaStore (`VALID`). Se aplica cuando se integra a `main`. Este cambio va en su propio PR, separado de la rama `feat/domain`, porque es configuración de infraestructura y no del dominio.
+
+**Cómo verificar:** _Insights → Dependency graph → Dependabot_ en GitHub. Los PRs #53 y #54 tienen un comentario que explica el cierre.
+
+---
+
 ## 2026-12-15 — feat(domain): `Result` y tipos de marca · Fase 2 · rama `feat/domain` · #13
 
 **Qué cambió:**

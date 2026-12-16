@@ -564,6 +564,8 @@ ADR-002 establece que `main` siempre está estable y que todo entra por Pull Req
 
 **Calidad continua:** Dependabot (semanal) para dependencias de npm y para las versiones de las Actions, y plantilla de PR con checklist (qué, por qué, cómo probar, docs actualizadas).
 
+**Política de actualizaciones (añadida 2026-12-15, #55):** los PRs de Dependabot pasan por la misma CI y se revisan uno por uno. Minor y patch llegan agrupados y se integran si la CI está en verde. Las versiones mayores se evalúan contra el ecosistema: TypeScript `>=7` se ignora mientras `typescript-eslint` y `eslint-config-next` declaren `typescript <6.1.0` como peer (la CI lo confirmó en #54), y las mayores de `@types/node` se ignoran porque los tipos deben seguir al runtime, Node 24 (#53).
+
 ### Alternativas consideradas
 
 - **Desplegar desde GitHub Actions con la CLI de Vercel**: da control total del pipeline (por ejemplo, desplegar solo si pasan los E2E), pero exige manejar tokens como secretos y más YAML. Con `main` protegida, la integración Git ya garantiza que solo se despliega código verificado.
