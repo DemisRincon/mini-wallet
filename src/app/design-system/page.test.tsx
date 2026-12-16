@@ -23,9 +23,12 @@ describe("/design-system", () => {
     expect(() => render(<Page />)).toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
   });
 
-  it("is never indexed, and only has a title in development", () => {
+  it("is never indexed; in production it is titled as the 404 it shows", () => {
     restore = withNodeEnv("production");
-    expect(generateMetadata()).toEqual({ robots: { index: false, follow: false } });
+    expect(generateMetadata()).toEqual({
+      title: "Página no encontrada",
+      robots: { index: false, follow: false },
+    });
     env.NODE_ENV = "development";
     expect(generateMetadata()).toMatchObject({ title: "Design system" });
   });

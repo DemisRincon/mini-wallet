@@ -23,9 +23,13 @@ import { ShowcaseSection } from "@/features/design-system/components/showcase-se
 import { ToastDemo } from "@/features/design-system/components/toast-demo";
 
 // Not a static `metadata` export: it would still title the production 404 "Design system".
+// In production the page's metadata wins over not-found's (notFound() is called from the
+// page), so it carries the 404's title itself.
 export function generateMetadata(): Metadata {
   const robots = { index: false, follow: false };
-  return env.NODE_ENV === "production" ? { robots } : { title: "Design system", robots };
+  return env.NODE_ENV === "production"
+    ? { title: "Página no encontrada", robots }
+    : { title: "Design system", robots };
 }
 
 // Literal class names so Tailwind generates them (ADR-016 tokens).

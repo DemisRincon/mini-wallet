@@ -468,7 +468,7 @@ Va después de la Fase 8, para que existan todos los endpoints, y antes de la Fa
 - [x] Microinteracciones sobrias (transición entre pasos, check de éxito) con `prefers-reduced-motion`. Solo CSS, `opacity` y `transform`; con movimiento reducido quedan como un fundido corto (ADR-032)
 - [x] Revisar bundle (`next build` output), eliminar dependencias no usadas. Sobraba `ts-node`: Node 24 carga `jest.config.ts` solo. Unos 200 KB gzip de base por ruta (React DOM 72, router de Next 51, Zod 30, que valida las respuestas en el cliente); cada ruta suma 18 KB o menos. Ningún código del servidor llega al cliente
 - [ ] ~~Logs estructurados con `requestId`~~ → pasó a la Fase 8.5 (G8)
-- [ ] Verificar el deploy de producción (ya automático desde la Fase 1) y documentar en README la limitación de la mock DB en memoria entre instancias serverless ✅ (ADR-024)
+- [x] Verificar el deploy de producción (ya automático desde la Fase 1) y documentar en README la limitación de la mock DB en memoria entre instancias serverless ✅ (ADR-024). Producción tras el PR #78: 404 en español con estado 404, `lang="es-MX"` y CSP con nonce. Se encontró un `<title>` duplicado en la 404, corregido con `metadata`
 - [x] Pasada final de `/code-review` (nivel high) sobre todo el diff de la fase: sin hallazgos importantes
 
 **Commits:** `fix:`/`refactor:`/`chore:` pequeños y específicos.
