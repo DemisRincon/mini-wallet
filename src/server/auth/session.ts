@@ -14,12 +14,16 @@ export async function createSession(userId: UserId, now: Date = new Date()): Pro
   (await cookies()).set(SESSION_COOKIE, token, sessionCookieOptions(claims.issuedAt));
 }
 
-/** Signs out: revokes the session on the server, then removes the cookie (ADR-022, G5). */
-export async function deleteSession(now: Date = new Date()): Promise<void> {
+/**
+ * Signs out: revokes the session on the server, then removes the cookie (ADR-022, G5).
+ * Returns whose session it was, for the audit log (G8); null when there was none.
+ */
+export async function deleteSession(now: Date = new Date()): Promise<UserId | null> {
   const jar = await cookies();
   const claims = await verifySessionToken(jar.get(SESSION_COOKIE)?.value, sessionSecret());
   if (claims) await getServices().auth.endSession(claims.sid, now);
   jar.delete(SESSION_COOKIE);
+  return claims?.userId ?? null;
 }
 
 /** Authentic, live and not revoked: the full check (DAL and Route Handlers). */

@@ -7,6 +7,7 @@ describe("parseServerEnv", () => {
       NODE_ENV: "development",
       MOCK_LATENCY_MS: 600,
       MOCK_SCENARIOS_OVERRIDE: false,
+      VERCEL: false,
     });
   });
 
@@ -15,12 +16,15 @@ describe("parseServerEnv", () => {
       NODE_ENV: "production",
       MOCK_LATENCY_MS: "250",
       MOCK_SCENARIOS_OVERRIDE: "true",
+      VERCEL: "1",
     });
 
     expect(env).toEqual({
       NODE_ENV: "production",
       MOCK_LATENCY_MS: 250,
       MOCK_SCENARIOS_OVERRIDE: true,
+      // Vercel sets VERCEL=1: only there is x-forwarded-for trusted.
+      VERCEL: true,
     });
   });
 

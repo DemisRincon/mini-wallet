@@ -8,6 +8,7 @@ import {
   SCENARIO_HEADER,
   type TransferDto,
 } from "@/features/transfers/contracts";
+import { audit } from "@/server/audit/audit";
 import { getServices } from "@/server/container";
 import { env } from "@/server/env";
 import {
@@ -23,6 +24,7 @@ import { toTransferDto } from "@/server/http/serialize";
 import { createLatency } from "@/server/mock/latency";
 import { isScenario, weightedPicker } from "@/server/mock/scenarios";
 import type { ScenarioPicker } from "@/server/mock/scenarios.types";
+import type { ProblemCode } from "@/shared/api/problem";
 
 /** The timeout scenario answers this many times later than a normal response. */
 const TIMEOUT_FACTOR = 4;
@@ -84,12 +86,17 @@ export const POST = handle(
 
         if (!sent.ok) {
           const error = sent.error;
+          const failed = (code: ProblemCode) =>
+            audit({ type: "transfer.failed", userId, amount: amount.value, code }, requestId);
           switch (error.kind) {
             case "RECIPIENT_NOT_FOUND":
+              failed("RECIPIENT_NOT_FOUND");
               return problem("RECIPIENT_NOT_FOUND", { requestId });
             case "KEY_REUSED":
+              failed("IDEMPOTENCY_KEY_REUSED");
               return problem("IDEMPOTENCY_KEY_REUSED", { requestId });
             case "RULES":
+              failed("BUSINESS_RULE");
               return problem("BUSINESS_RULE", {
                 requestId,
                 errors: error.violations.map((code) => ({
@@ -98,10 +105,22 @@ export const POST = handle(
                 })),
               });
             case "FAILURE":
+              failed(error.failure);
               return problem(error.failure, { requestId });
           }
         }
 
+        audit(
+          {
+            type: "transfer.completed",
+            userId,
+            transferId: sent.value.record.transactionId,
+            amount: amount.value,
+            replayed: sent.value.replayed,
+            late: sent.value.slow,
+          },
+          requestId,
+        );
         if (sent.value.slow) {
           // The money moved, but the answer arrives late: the client must check the status.
           await createLatency(env.MOCK_LATENCY_MS * TIMEOUT_FACTOR)();

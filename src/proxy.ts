@@ -1,6 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { peekSession, renewedSessionCookie } from "@/server/auth/session-cookie";
 import { SESSION_COOKIE } from "@/server/auth/session-token";
+import { contentSecurityPolicy, newNonce } from "@/server/security/csp";
+
+const CSP_HEADER = "Content-Security-Policy";
 
 /** Pages that need a session. The DAL still checks on every page and action (ADR-006). */
 const WALLET_PREFIXES = ["/home", "/transfer"];
@@ -18,6 +21,8 @@ const isWalletPath = (pathname: string) =>
  * - `/login?reason=expired` is always let through with the cookie cleared: the DAL
  *   sends a revoked session there, and bouncing it back to /home would loop.
  * - A live session on a page is activity: its idle expiry moves forward.
+ * - Every page gets a Content-Security-Policy with a fresh nonce (ADR-029, G1). Next
+ *   reads it from the request header and puts it on its own scripts.
  */
 export async function proxy(request: NextRequest) {
   const { pathname, search, searchParams } = request.nextUrl;
@@ -25,7 +30,7 @@ export async function proxy(request: NextRequest) {
   const { session, ended } = await peekSession(request, now);
 
   if (pathname === "/login" && searchParams.get("reason") === "expired") {
-    return clearSession(NextResponse.next());
+    return clearSession(withCsp(request));
   }
 
   if (pathname === "/") {
@@ -44,11 +49,21 @@ export async function proxy(request: NextRequest) {
     return ended ? clearSession(response) : response;
   }
 
-  const response = NextResponse.next();
-  if (session) {
+  const response = withCsp(request);
+  if (session && isWalletPath(pathname)) {
     const { name, value, options } = await renewedSessionCookie(session, now);
     response.cookies.set(name, value, options);
   }
+  return response;
+}
+
+/** Lets the request through with this request's CSP, on the request (for Next) and the response. */
+function withCsp(request: NextRequest): NextResponse {
+  const policy = contentSecurityPolicy(newNonce(), { dev: process.env.NODE_ENV === "development" });
+  const headers = new Headers(request.headers);
+  headers.set(CSP_HEADER, policy);
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set(CSP_HEADER, policy);
   return response;
 }
 
@@ -58,6 +73,9 @@ function clearSession(response: NextResponse): NextResponse {
 }
 
 export const config = {
-  // Only the pages that redirect; API routes answer 401 problems themselves.
-  matcher: ["/", "/login", "/home/:path*", "/transfer/:path*"],
+  // Every page (for the CSP). Not the API, which answers JSON and its own 401s, nor
+  // static files, which carry no scripts of their own.
+  matcher: [
+    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|webp|ico|txt|xml)$).*)",
+  ],
 };

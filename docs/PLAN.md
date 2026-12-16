@@ -420,17 +420,17 @@ bun run lint && bun run typecheck && bun run test && bun run build
 
 Va después de la Fase 8, para que existan todos los endpoints, y antes de la Fase 9, para que los E2E cubran estos controles.
 
-- [ ] G1 · CSP estricta con nonce en `proxy.ts` (más `frame-ancestors 'none'`, `form-action 'self'`, `base-uri 'none'`); probar que no hay violaciones en ninguna pantalla
+- [x] G1 · CSP estricta con nonce en `proxy.ts` (más `frame-ancestors 'none'`, `form-action 'self'`, `base-uri 'none'`); probar que no hay violaciones en ninguna pantalla. Cada página se renderiza por petición; SRI se probó y no cubre el payload en línea de RSC (ADR-029)
 - [x] G2 · Rate limiting en el login, en `POST /api/transfers` y en `POST /api/contacts` (429 con `Retry-After`; mensaje en español)
 - [x] G3 · Mensaje de login que no revela si la cuenta existe
 - [x] G4 · Expiración por inactividad de 15 minutos (sesión deslizante) más el tope de 2 horas; aviso antes de cerrar (`SessionTimeoutWarning`, dos minutos antes) ✅; actualizar S14 ✅
 - [x] G5 · Revocación de la sesión en el servidor al hacer logout (`sid` y un registro de sesiones)
 - [x] G6 · Enmascarar teléfonos y correos en las listas y el comprobante: selector de destinatario, comprobante y texto compartido (los movimientos del Home solo muestran el nombre)
 - [x] G7 · `Cache-Control: no-store` en el HTML con sesión, verificado en el build; el botón "atrás" tras el logout no muestra datos. Además, al llegar al login se descarta el documento que mostró datos privados (`FreshDocument`, ADR-022)
-- [ ] G8 · Logs de auditoría estructurados con `requestId`, sin datos personales
-- [ ] G9 · `bun audit` en CI
+- [x] G8 · Logs de auditoría estructurados con `requestId`, sin datos personales: `server/audit`, una línea JSON por evento de sesión, dinero, contactos y límites; los intentos sin cuenta van por seudónimo HMAC
+- [x] G9 · `bun audit` en CI: `--prod` sin ninguna vulnerabilidad y todo el árbol sin altas ni críticas (`bun run audit:deps`)
 - [x] G10 · Atributos `autocomplete` correctos: `username` en el login; `off` y sin corrector ortográfico en el monto, el contacto nuevo y la búsqueda (pruebas por campo)
-- [ ] G11 · `/security-review` sobre todo el código
+- [x] G11 · `/security-review` sobre todo el código: la revisión manual encontró y corrigió tres hallazgos; `/security-review` sobre la rama, sin hallazgos de alta confianza
 
 **Tests:** cada control con su prueba unitaria o de API; en la Fase 9, los E2E de la CSP (sin violaciones en consola), del 429, de la expiración por inactividad y del botón "atrás" tras el logout.
 

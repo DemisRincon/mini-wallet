@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { render } from "@testing-library/react";
+import { DRAFT_STORAGE_KEY } from "@/features/transfers/draft/transfer-draft-store";
 import type * as Fresh from "./fresh-document";
 import type * as Marker from "./signed-in-marker";
 
@@ -31,5 +32,11 @@ describe("FreshDocument", () => {
     wallet.unmount(); // signing out leaves the wallet
     render(<FreshDocument />);
     expect(reloadDocument).toHaveBeenCalledTimes(1);
+  });
+
+  it("deletes the transfer draft saved in this tab: it must not outlive the session", () => {
+    sessionStorage.setItem(DRAFT_STORAGE_KEY, '{"state":{"contactId":"ct_demo_1"}}');
+    render(<FreshDocument />);
+    expect(sessionStorage.getItem(DRAFT_STORAGE_KEY)).toBeNull();
   });
 });

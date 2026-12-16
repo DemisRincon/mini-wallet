@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 
 type CookieCall = { name: string; value?: string; options?: Record<string, unknown> };
 const cookieCalls: CookieCall[] = [];
@@ -174,6 +174,36 @@ describe("login action", () => {
     expect(cookieCalls).toEqual([]);
   });
 
+  it("off Vercel, a forged x-forwarded-for does not escape the per-IP limit (G11)", async () => {
+    for (let i = 0; i < 20; i++) {
+      clientIp = `198.51.100.${i}`;
+      await run(actions.login(initialLoginState, form({ identifier: `user${i}@wallet.test` })));
+    }
+    clientIp = "198.51.100.200";
+    const { state } = await run(
+      actions.login(initialLoginState, form({ identifier: "demo@wallet.test" })),
+    );
+    expect(state).toMatchObject({ formError: { title: "Demasiados intentos" } });
+  });
+
+  it("on Vercel, where the platform sets x-forwarded-for, each client has its own limit", async () => {
+    const { env } = await import("@/server/env");
+    const mutable = env as { VERCEL: boolean };
+    mutable.VERCEL = true;
+    try {
+      for (let i = 0; i < 20; i++) {
+        await run(actions.login(initialLoginState, form({ identifier: `user${i}@wallet.test` })));
+      }
+      clientIp = "198.51.100.200";
+      const { redirectedTo } = await run(
+        actions.login(initialLoginState, form({ identifier: "demo@wallet.test" })),
+      );
+      expect(redirectedTo).toBe("/home");
+    } finally {
+      mutable.VERCEL = false;
+    }
+  });
+
   it("counts attempts so the form can tell answers apart", async () => {
     const first = (await run(actions.login(initialLoginState, form({ identifier: "x" })))).state;
     const second = first && (await run(actions.login(first, form({ identifier: "x" })))).state;
@@ -216,5 +246,43 @@ describe("logout action", () => {
     await run(actions.logout());
 
     expect(claims && (await getServices().auth.isSessionActive(claims.sid))).toBe(false);
+  });
+});
+
+describe("audit log of sign-in and sign-out (G8)", () => {
+  let lines: string[];
+  beforeEach(() => {
+    lines = [];
+    jest.spyOn(console, "info").mockImplementation((line: unknown) => {
+      lines.push(String(line));
+    });
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+  const types = () => lines.map((line) => (JSON.parse(line) as { audit: { type: string } }).audit);
+
+  it("records a sign-in by user id and a sign-out of that user", async () => {
+    await run(actions.login(initialLoginState, form({ identifier: "demo@wallet.test" })));
+    await run(actions.logout());
+    expect(types()).toEqual([
+      expect.objectContaining({ type: "auth.login_succeeded", userId: "usr_demo" }),
+      expect.objectContaining({ type: "auth.logout", userId: "usr_demo" }),
+    ]);
+  });
+
+  it("records failed and blocked attempts by a pseudonym, never by what was typed", async () => {
+    for (let i = 0; i < 6; i++) {
+      clientIp = `198.51.100.${i}`;
+      await run(actions.login(initialLoginState, form({ identifier: "nadie@wallet.test" })));
+    }
+    const entries = types() as { type: string; subject?: string }[];
+    expect(entries.map((entry) => entry.type)).toEqual([
+      ...Array<string>(5).fill("auth.login_failed"),
+      "auth.login_blocked",
+    ]);
+    // The same subject every time, so attempts against one account can be linked.
+    expect(new Set(entries.map((entry) => entry.subject)).size).toBe(1);
+    expect(lines.join("\n")).not.toContain("nadie");
   });
 });

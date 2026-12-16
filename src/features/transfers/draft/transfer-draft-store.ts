@@ -4,6 +4,14 @@ import type { TransferDraftData, TransferDraftState } from "./transfer-draft.typ
 
 export const DRAFT_STORAGE_KEY = "mini-wallet:transfer-draft";
 
+/**
+ * Deletes a saved draft from this tab. Called when no one is signed in (the login
+ * page), so a contact and an amount do not outlive the session (G11 review).
+ */
+export function forgetTransferDraft(storage: Storage = sessionStorage): void {
+  storage.removeItem(DRAFT_STORAGE_KEY);
+}
+
 type Options = {
   /** UUID v4 generator; injected so tests are deterministic. */
   newKey?: () => string;
