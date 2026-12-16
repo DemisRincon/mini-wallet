@@ -15,6 +15,21 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — docs: README final · Fase 11 · rama `docs/final` · #48
+
+**Qué:** el README pasa de "en construcción" a entregable.
+
+- **Qué hace la app,** con los cinco escenarios.
+- **Cuentas de prueba** en una tabla, con lo que muestra cada una.
+- **Cómo ver los escenarios:** sorteo 60/10 o el header `x-mock-scenario`. Se corrigió una promesa vieja del README: decía que la interfaz para elegir el escenario "llega con la pantalla de confirmación". No llegó, a propósito: un producto real no tiene ese control.
+- **Diagrama de arquitectura** (Mermaid) y **manejo de estado**, con el porqué de Zustand.
+- **Librerías y por qué; pruebas** (794 unitarias, 114 E2E en CI); **seguridad.**
+- **Limitaciones conocidas; tiempo invertido,** medido por la actividad en Git.
+
+**Verificado contra el código:** la primera versión decía `SameSite=Strict` y que `empty@` no tenía contactos. La cookie es `Lax` y la cuenta tiene dos contactos; se corrigió antes del commit.
+
+---
+
 ## 2026-12-16 — fix(ui): un solo título en la página 404 · Fase 10 · rama `fix/not-found-title` · #45
 
 **Hallazgo al verificar producción (después del PR #78):**

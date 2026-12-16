@@ -1,24 +1,36 @@
 # Mini Wallet
 
-Web app que simula el flujo básico de una wallet financiera: **Login → Home → Nueva transferencia → Confirmación / Comprobante**. Construida con Next.js (App Router) + TypeScript, con datos mockeados servidos desde API Routes.
+Web app que simula el flujo básico de una wallet financiera: **Login → Home → Nueva transferencia → Confirmación / Comprobante**. Construida con Next.js 16 (App Router) y TypeScript, con datos mock servidos desde Route Handlers.
 
-> 🚧 En construcción. El desarrollo avanza por fases documentadas; ver **Estado actual**.
+**Demo en producción:** https://mini-wallet-zeta.vercel.app. Se despliega en cada merge a `main`; ver [Limitaciones](#limitaciones-conocidas) antes de evaluar con ella.
 
-**Demo en producción:** https://mini-wallet-zeta.vercel.app (se despliega automáticamente en cada merge a `main`)
+## Qué hace
+
+- **Login** con correo o celular mexicano, sin contraseña, con cuentas de prueba listadas en la pantalla. La sesión es una cookie `HttpOnly` firmada con HMAC.
+- **Home:** saldo, movimientos agrupados por día y estados de carga, vacío y error con reintento, cada sección por separado.
+- **Nueva transferencia en tres pasos:** monto y destinatario (contacto guardado o nuevo) → resumen → confirmación.
+- **Confirmación con los cinco escenarios del enunciado,** sorteados en el servidor:
+  - éxito;
+  - error de red con reintento;
+  - fondos insuficientes;
+  - timeout, con verificación de si el envío sí se hizo;
+  - error desconocido, con código de soporte.
+- **Comprobante** con folio y opción de compartir. Sobrevive a recargar la página.
+- **Reglas en el dominio y en el servidor:** monto mayor que cero, saldo suficiente, destinatario obligatorio y tope por envío. La interfaz solo las adelanta.
+- **Envío exactamente una vez:** una idempotency key evita cobrar dos veces aunque se reintente o se pulse dos veces.
 
 ## Estado actual
 
-|                             |                                                                                                                                                  |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Fase**                    | 6 — Home (en curso): AppShell ✅ · Fase 5 integrada en el PR #63                                                                                 |
-| **Qué se puede probar hoy** | Login y logout; Home con saldo, movimientos por día y estados de carga, vacío (empty@) y error con reintento (error@); `/design-system` en local |
-| **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.     |
-| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                              |
-| **En curso**                | Fase 10 cerrada (PR #78) más un arreglo del título de la 404 encontrado al verificar producción · siguiente: Fase 11, documentación final        |
+|                             |                                                                                                                   |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Fase**                    | 11 — Documentación final. Las fases 1 a 10 están integradas en `main`                                             |
+| **Qué se puede probar hoy** | El flujo completo, del login al comprobante, con los cinco escenarios, modo claro y oscuro, en escritorio y móvil |
+| **Decisiones**              | 33 ADRs en [`DECISIONS.md`](DECISIONS.md), más casos límite y "qué haría diferente"                               |
+| **En curso**                | Fase 11 en `docs/final`: README final · siguiente: DECISIONS (casos límite, qué haría diferente) y AI_USAGE.md    |
 
 ### ¿Por qué en español?
 
-Este proyecto es un ejercicio técnico para **Spin by OXXO**, una fintech mexicana. La interfaz está en español de México (montos en MXN, fechas y teléfonos locales) porque así la usaría su usuario real, y la documentación está en español porque va dirigida a su equipo. El código se escribe en inglés por convención de la industria. Detalle en [`DECISIONS.md`](DECISIONS.md).
+Este proyecto es un ejercicio técnico para **Spin by OXXO**, una fintech mexicana. La interfaz está en español de México (montos en MXN, fechas y teléfonos locales) porque así la usaría su usuario real, y la documentación está en español porque va dirigida a su equipo. El código se escribe en inglés por convención de la industria ([ADR-001](DECISIONS.md#adr-001--idioma-interfaz-y-documentación-en-español-código-en-inglés)).
 
 ### Supuestos de alcance
 
@@ -30,14 +42,6 @@ El enunciado no define país, moneda, formato de teléfono, límites ni tipo de 
 - Transferencias **internas** a contactos guardados: sin SPEI ni CLABE.
 - **Sin comisiones.**
 - Un tope de **$50,000.00 por envío**. Es un valor de demostración, no regulatorio.
-
-### Seguimiento del proyecto
-
-- Plan completo por fases: [`docs/PLAN.md`](docs/PLAN.md)
-- Arquitectura y mapa de componentes y tipos: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) ([ADR-021](DECISIONS.md#adr-021--estructura-del-proyecto-según-nextjs-capas-un-componente-por-archivo-y-tipos-separados))
-- Bitácora commit a commit (qué, por qué y estado): [`docs/PROGRESS.md`](docs/PROGRESS.md)
-- Tablero de trabajo: [GitHub Project](https://github.com/users/DemisRincon/projects/3) (Backlog → Ready → In progress → In review → Done), [issues](https://github.com/DemisRincon/mini-wallet/issues) y [milestones por fase](https://github.com/DemisRincon/mini-wallet/milestones) ([ADR-018](DECISIONS.md#adr-018--gestión-del-trabajo-con-github-projects-issues-y-milestones))
-- Flujo de trabajo: cada fase se desarrolla en una rama corta y entra a `main` por Pull Request ([ADR-002](DECISIONS.md#adr-002--flujo-de-git-ramas-cortas-por-fase-con-pull-request-a-main)). Los PRs del repositorio muestran el avance fase por fase.
 
 ## Requisitos
 
@@ -53,7 +57,7 @@ bun install
 bun dev
 ```
 
-Abrir http://localhost:3000 y entrar con una de las cuentas de prueba que lista la pantalla de login.
+Abrir http://localhost:3000. Ninguna variable de entorno es necesaria en local ([Variables de entorno](#variables-de-entorno)).
 
 Para probar el build de producción en local:
 
@@ -64,28 +68,144 @@ bun start
 
 **Los datos viven en memoria** ([ADR-024](DECISIONS.md#adr-024--datos-mock-en-memoria-el-proyecto-se-evalúa-en-local-sin-base-de-datos)):
 
-- en local, las páginas y la API comparten el mismo proceso, así que todo es coherente (saldo, movimientos, contactos y transferencias);
+- en local, las páginas y la API comparten el mismo proceso, así que todo es coherente: saldo, movimientos, contactos y transferencias;
 - al reiniciar el servidor, los datos vuelven a la semilla inicial.
+
+### Cuentas de prueba
+
+Se entra con el correo o con el celular, sin contraseña ([ADR-020](DECISIONS.md#adr-020--supuestos-de-alcance-una-wallet-para-el-mercado-mexicano), S15). La pantalla de login las lista.
+
+| Cuenta              | Qué muestra                                                        |
+| ------------------- | ------------------------------------------------------------------ |
+| `demo@wallet.test`  | Saldo de $12,480.50, movimientos y contactos. También `5512345678` |
+| `empty@wallet.test` | Sin movimientos (dos contactos guardados)                          |
+| `broke@wallet.test` | Saldo bajo ($85.50), para probar la regla de saldo suficiente      |
+| `error@wallet.test` | El Home no carga: estados de error con reintento                   |
+| `down@wallet.test`  | El inicio de sesión falla del lado del servidor                    |
+
+### Cómo ver los cinco escenarios de la confirmación
+
+Sin configuración, cada envío sortea su resultado en el servidor: **60 % éxito y 10 % cada error** ([ADR-014](DECISIONS.md#adr-014--strategy-para-los-escenarios-simulados)). Basta con enviar varias veces para verlos todos; un error no mueve el saldo.
+
+Para elegir uno, se activa `MOCK_SCENARIOS_OVERRIDE=true` en `.env.local`. Así, el header `x-mock-scenario` decide el resultado de `POST /api/transfers`, con uno de estos valores:
+
+- `success`
+- `network_error`
+- `insufficient_funds`
+- `timeout`
+- `unknown`
+
+La interfaz no ofrece un selector a propósito: en un producto real ese control no existe. Las pruebas E2E lo usan, y `bun run test:e2e -- confirmation` recorre los cinco escenarios en el navegador.
+
+## Arquitectura
+
+Hexagonal ligera, con carpetas por funcionalidad ([ADR-003](DECISIONS.md#adr-003--arquitectura-en-capas-con-puertos-y-adaptadores-hexagonal-ligera), [ADR-004](DECISIONS.md#adr-004--organización-por-funcionalidad-feature-folders)). El mapa completo de archivos está en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+```mermaid
+flowchart TD
+  subgraph Navegador
+    UI["Client Components<br/>formularios, envío, borrador (Zustand)"]
+  end
+  subgraph Servidor["Servidor Next.js"]
+    Proxy["proxy.ts<br/>CSP con nonce, sesión optimista"]
+    RSC["Server Components<br/>leen con el DAL"]
+    Actions["Server Actions<br/>login, logout"]
+    API["Route Handlers /api<br/>Problem Details, idempotencia, rate limit"]
+    Services["Servicios y repositorios<br/>server-only"]
+    DB[("DB mock en memoria")]
+  end
+  Domain["domain/<br/>TypeScript puro: dinero, reglas, mensajes"]
+
+  UI -->|fetch validado con Zod| API
+  UI --> Actions
+  Proxy --> RSC
+  RSC --> Services
+  Actions --> Services
+  API --> Services
+  Services --> DB
+  Services --> Domain
+  UI --> Domain
+```
+
+- **`domain/` no importa nada del proyecto.** Las reglas de negocio se prueban sin React ni Next.
+- **El servidor decide:** las reglas se validan otra vez en la API, y el saldo nunca se guarda en el cliente.
+- **Cada pantalla eligió su forma de renderizar** ([ADR-015](DECISIONS.md#adr-015--server-components-obtienen-datos-client-components-presentan-e-interactúan)). Los datos se leen en Server Components; la confirmación es un Client Component que llama a un Route Handler, porque necesita reintentos, timeout e idempotencia ([ADR-027](DECISIONS.md#adr-027--envío-de-la-transferencia-máquina-de-estados-con-usereducer-y-pruebas-sin-msw)).
+
+### Manejo de estado
+
+Cada tipo de estado vive en su lugar ([ADR-025](DECISIONS.md#adr-025--manejo-de-estado-cada-tipo-de-estado-en-su-lugar-zustand-solo-para-el-borrador-de-la-transferencia)):
+
+| Estado                                     | Dónde                                                                                |
+| ------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Saldo, movimientos, contactos              | Servidor. Se leen en Server Components y se vuelven a pedir al regresar a la página  |
+| Sesión                                     | Cookie `HttpOnly` firmada; se lee en el servidor                                     |
+| Borrador de la transferencia (3 pantallas) | **Zustand** en `sessionStorage`: sobrevive a una recarga y se borra al cerrar sesión |
+| Envío en curso                             | `useReducer` con una máquina de estados tipada                                       |
+| Campos de un formulario                    | Estado local de React                                                                |
+
+**Por qué Zustand y no Context ni Redux:** el único estado compartido entre pantallas es el borrador. Zustand lo resuelve en unas líneas, sin provider y con persistencia incluida. Redux sería ceremonia para un solo objeto. Context obligaría a un provider alrededor del layout y a persistir a mano.
+
+## Librerías y por qué
+
+| Librería                                           | Para qué                                                                                                                                                                        |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Next.js 16** (App Router)                        | Server Components, Route Handlers, Server Actions y `proxy` en una sola app ([ADR-023](DECISIONS.md#adr-023--app-router-en-lugar-de-pages-router))                              |
+| **React 19**                                       | Viene con Next; `<Activity>` conserva las páginas visitadas ([ADR-028](DECISIONS.md#adr-028--páginas-que-next-conserva-en-activity-qué-se-reinicia-y-qué-se-vuelve-a-pedir))    |
+| **TypeScript** estricto                            | Tipos de marca para el dinero y uniones discriminadas que obligan a manejar cada escenario                                                                                      |
+| **Zod 4**                                          | Valida en las fronteras: formularios, cuerpos de la API, respuestas en el cliente y variables de entorno ([ADR-008](DECISIONS.md#adr-008--validación-en-las-fronteras-con-zod)) |
+| **Zustand 5**                                      | El borrador de la transferencia ([ADR-025](DECISIONS.md#adr-025--manejo-de-estado-cada-tipo-de-estado-en-su-lugar-zustand-solo-para-el-borrador-de-la-transferencia))           |
+| **Tailwind CSS 4**                                 | Tokens del design system en `@theme`, modo claro y oscuro ([ADR-016](DECISIONS.md#adr-016--design-system-basado-en-tokens-y-variantes))                                         |
+| **class-variance-authority**, clsx, tailwind-merge | Variantes de componentes y combinación de clases sin conflictos                                                                                                                 |
+| **Sonner**                                         | Toasts accesibles                                                                                                                                                               |
+| **lucide-react**                                   | Íconos                                                                                                                                                                          |
+| **server-only**                                    | Rompe el build si código del servidor llega al cliente ([ADR-006](DECISIONS.md#adr-006--data-access-layer-dal-y-server-only))                                                   |
+| **Jest 30** + Testing Library + jest-axe           | Pruebas unitarias y de componentes ([ADR-019](DECISIONS.md#adr-019--tests-unitarios-con-jest-y-nextjest-en-lugar-de-vitest): Vitest no arranca con Smart App Control)           |
+| **Playwright** + axe-core                          | E2E en Chrome, Android y Safari, con accesibilidad ([ADR-030](DECISIONS.md#adr-030--e2e-con-playwright-un-servidor-por-proyecto-pruebas-en-serie-webkit-en-ci))                 |
+
+No hay librería de formularios, de fetching ni de animación: los formularios son dos y pequeños, los datos se leen en el servidor y las animaciones son CSS ([ADR-032](DECISIONS.md#adr-032--dos-microinteracciones-solo-con-css-y-un-fundido-con-movimiento-reducido)).
+
+## Pruebas
+
+- **794 pruebas unitarias y de componentes** (Jest). El dominio tiene 100 % de cobertura; el proyecto, 92 % de líneas.
+- **114 pruebas E2E en CI** (Playwright), en Chrome de escritorio, Android (Pixel 7) y Safari de iPhone 14:
+  - login y logout;
+  - Home y sus estados;
+  - la transferencia completa y los cinco escenarios;
+  - el foco y las animaciones;
+  - las páginas de error;
+  - axe en modo claro y oscuro en cada pantalla.
+- **Cada prueba E2E falla** ante cualquier violación de la CSP o error de JavaScript sin atrapar.
+- **La CI** corre lint, tipos, formato, pruebas, build, auditoría de dependencias y E2E en cada PR.
+
+## Seguridad
+
+Tratada como app bancaria ([ADR-022](DECISIONS.md#adr-022--modelo-de-seguridad-de-una-app-bancaria)):
+
+- **Cookie de sesión:** firmada con HMAC, `HttpOnly`, `SameSite=Lax` y `Secure`, con expiración y revocación al salir.
+- **CSP estricta con nonce** y headers de seguridad ([ADR-029](DECISIONS.md#adr-029--csp-estricta-con-nonce-cada-página-se-renderiza-por-petición)).
+- **Rate limit** en el login y en la API.
+- **Idempotencia** en los envíos.
+- **Datos ajenos:** un folio de otra cuenta recibe la misma respuesta que uno inexistente, y los identificadores de terceros se enmascaran.
+- **Auditoría** estructurada, sin datos personales.
+- **`bun audit`** en CI, y una revisión de seguridad de todo el código.
 
 ## Ambientes y despliegue
 
 Integración y despliegue continuos ([ADR-017](DECISIONS.md#adr-017--cicd-github-actions--vercel-con-previews-por-pr)):
 
-| Ambiente       | Cuándo se despliega                | URL                                                        | Acceso                                     |
-| -------------- | ---------------------------------- | ---------------------------------------------------------- | ------------------------------------------ |
-| **Production** | En cada merge a `main`             | https://mini-wallet-zeta.vercel.app                        | Pública                                    |
-| **Preview**    | En cada push a una rama con PR     | La comenta el bot de Vercel en el PR                       | Solo con cuenta de Vercel del proyecto (*) |
-| **CI**         | En cada PR y en cada push a `main` | Pestaña _Actions_ (lint, typecheck, formato, tests, build) | Pública                                    |
-
-> **La URL de producción es un adelanto, no la forma de evaluar el proyecto.** En Vercel, las páginas y la API pueden correr en instancias distintas, cada una con su propia memoria. Login, Home y navegación funcionan, pero después de enviar dinero, el saldo puede verse distinto entre pantallas. En local esto no pasa (ADR-024).
+| Ambiente       | Cuándo se despliega                | URL                                                                      | Acceso                                     |
+| -------------- | ---------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------ |
+| **Production** | En cada merge a `main`             | https://mini-wallet-zeta.vercel.app                                      | Pública                                    |
+| **Preview**    | En cada push a una rama con PR     | La comenta el bot de Vercel en el PR                                     | Solo con cuenta de Vercel del proyecto (*) |
+| **CI**         | En cada PR y en cada push a `main` | Pestaña _Actions_ (lint, tipos, formato, pruebas, build, auditoría, E2E) | Pública                                    |
 
 `main` está protegida: solo se integra por Pull Request con la CI en verde, usando merge commit.
 
-(*) Vercel protege los previews por defecto (_Deployment Protection_). Se mantiene así porque producción ya es pública. Para abrir los previews a cualquier persona: Vercel → Settings → Deployment Protection → Vercel Authentication → Disabled.
+(*) Vercel protege los previews por defecto (_Deployment Protection_). Se mantiene así porque producción ya es pública.
 
 ## Variables de entorno
 
-Todas son opcionales y tienen valores por defecto seguros. Se validan al arrancar con Zod (`src/server/env.ts`): con un valor inválido, la app no inicia y muestra qué variable está mal y por qué.
+Todas son opcionales en local y tienen valores por defecto seguros. Se validan al arrancar con Zod (`src/server/env.ts`): con un valor inválido, la app no inicia y muestra qué variable está mal y por qué.
 
 ```bash
 cp .env.example .env.local
@@ -96,10 +216,6 @@ cp .env.example .env.local
 | `MOCK_LATENCY_MS`         | `600`   | Latencia artificial de los servicios mock, en ms (0–10000)                                                                                               |
 | `MOCK_SCENARIOS_OVERRIDE` | `false` | Permite forzar un escenario de confirmación con el header `x-mock-scenario`. Solo en desarrollo, CI y Preview                                            |
 | `SESSION_SECRET`          | —       | Clave (mín. 32 caracteres) que firma la cookie de sesión. **Obligatoria en Production y Preview**; en desarrollo y tests se usa una clave fija y pública |
-
-### Forzar un escenario de confirmación
-
-Con `MOCK_SCENARIOS_OVERRIDE=true` en `.env.local`, el header `x-mock-scenario` elige el resultado de `POST /api/transfers`. Los valores posibles son `success`, `network_error`, `insufficient_funds`, `timeout` y `unknown`. Sin el header, el resultado se sortea: 60 % éxito y 10 % cada error (ADR-014). La interfaz para elegirlo llega con la pantalla de confirmación.
 
 ## Scripts
 
@@ -117,10 +233,27 @@ Con `MOCK_SCENARIOS_OVERRIDE=true` en `.env.local`, el header `x-mock-scenario` 
 | `bun run audit:deps`              | Auditoría de dependencias: producción sin vulnerabilidades, todo el árbol sin altas ni críticas (G9)                                                                |
 | `bun run check`                   | Gate completo antes de un PR: lint → typecheck → formato → tests con cobertura → build                                                                              |
 
+## Limitaciones conocidas
+
+- **La URL de producción es un adelanto, no la forma de evaluar el proyecto.** En Vercel, las páginas y la API pueden correr en instancias distintas, cada una con su propia memoria. Login, Home y navegación funcionan, pero después de enviar dinero el saldo puede verse distinto entre pantallas. En local esto no pasa ([ADR-024](DECISIONS.md#adr-024--datos-mock-en-memoria-el-proyecto-se-evalúa-en-local-sin-base-de-datos)).
+- **Los datos se reinician** al reiniciar el servidor.
+- **El login no pide contraseña ni OTP.** El enunciado no lo pide, y las cuentas son de prueba (S15).
+- **El rate limit vive en memoria:** es por instancia, no global.
+- **Solo español de México y MXN** (ADR-020); no hay i18n.
+- **WebKit no corre en local en Windows** con Smart App Control; corre en CI (ADR-030).
+- **`/design-system` en producción** muestra la 404 con estado 200: Next ya no puede cambiar el estado una vez empezado el streaming. La página no se indexa.
+
+Lo que haría con más tiempo está en [DECISIONS.md → Qué haría diferente](DECISIONS.md#qué-haría-diferente-con-más-tiempo).
+
+## Tiempo invertido
+
+Medido por la actividad en Git: desde el primer commit (15 de diciembre, 13:06) hasta el cierre de la Fase 10 (16 de diciembre, 16:29), hubo **6 sesiones de trabajo con unas 9.7 horas de actividad**, con 113 commits y 20 Pull Requests. La medición no incluye la lectura del enunciado y la planeación previas al primer commit, ni esta documentación final.
+
 ## Documentación
 
-Se completa al avanzar las fases:
-
-- `README.md`: instrucciones, librerías, limitaciones y tiempo invertido
-- `DECISIONS.md`: decisiones de diseño (ADRs)
-- `AI_USAGE.md`: uso de herramientas de IA
+- [`DECISIONS.md`](DECISIONS.md): decisiones de diseño en formato ADR, casos límite considerados y qué haría diferente.
+- [`AI_USAGE.md`](AI_USAGE.md): cómo se usó la IA, qué se aceptó, qué se corrigió y qué decisiones fueron mías.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): mapa de componentes, tipos y capas.
+- [`docs/PLAN.md`](docs/PLAN.md): plan por fases con su avance.
+- [`docs/PROGRESS.md`](docs/PROGRESS.md): bitácora commit a commit (qué, por qué y cómo se verificó).
+- Tablero: [GitHub Project](https://github.com/users/DemisRincon/projects/3), [issues](https://github.com/DemisRincon/mini-wallet/issues) y [milestones por fase](https://github.com/DemisRincon/mini-wallet/milestones). Cada fase entró por su Pull Request ([ADR-002](DECISIONS.md#adr-002--flujo-de-git-ramas-cortas-por-fase-con-pull-request-a-main)).
