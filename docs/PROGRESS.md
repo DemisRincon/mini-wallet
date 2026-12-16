@@ -15,6 +15,47 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — feat(ui): página `/design-system` · Fase 3 · rama `feat/design-system` · #20
+
+**Qué cambió:**
+
+- `src/app/design-system/page.tsx`: vitrina de los tokens (color y tipografía) y de todos los componentes con sus variantes y estados: botones, campos, feedback, datos y notificaciones.
+- **Demos interactivas** (`_components/interactive-demos.tsx`):
+  - el monto recorre el camino real: máscara → `parseAmount` → tope por envío → mensaje en español;
+  - un botón que pasa por su estado de carga;
+  - "Reintentar" con su estado de carga;
+  - toasts.
+- **Solo en desarrollo:** en producción llama a `notFound()`, así que responde 404 con `noindex`, según la guía de Next. Usa `generateMetadata` en lugar de una `metadata` estática: con la estática, el 404 de producción conservaba el título "Design system", y eso se detectó en el HTML generado.
+- **Correcciones encontradas en la revisión visual:**
+  - el círculo del paso futuro del `Stepper` y el `Badge` neutral usaban `bg-bg` sobre la página `bg-bg` y eran casi invisibles;
+  - ahora usan `bg-surface` con borde.
+- Tests de la página:
+  - 404 en producción, verificando el error real de `notFound()`;
+  - `noindex` siempre;
+  - todas las secciones presentes;
+  - la demo de monto aplica el tope;
+  - **axe sobre la vitrina completa** sin violaciones.
+
+**Por qué:** ADR-016 eligió esta página en lugar de Storybook, porque Storybook no cabe en 3 días. Es donde se revisa el design system completo de un vistazo, en claro y oscuro, y donde se ven los estados difíciles de provocar en la app.
+
+**Estado actual:** 317 tests en verde. **Revisión en el navegador:**
+
+| Qué se revisó | Cómo                                                                                                                  | Resultado                                         |
+| ------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Escritorio    | ventana de 1920 px                                                                                                    | columna centrada                                  |
+| Móvil, 375 px | `body` limitado a 375 px; la página aún no usa breakpoints, así que equivale a un viewport de ese ancho               | 0 elementos desbordados                           |
+| Modo oscuro   | variables del bloque oscuro aplicadas sobre `:root`, porque `prefers-color-scheme` no se puede emular desde la página | se ve bien                                        |
+| Teclado       | foco visible en campos y botones; `Tab` salta los avisos                                                              | correcto                                          |
+| Interacción   | monto agrupado (`1,234,567.89`), tercer decimal rechazado, error del tope, ayuda "Son $250.50.", toast de éxito       | correcto                                          |
+| Producción    | —                                                                                                                     | 404 con `noindex` y sin mencionar "Design system" |
+
+- El intento de mostrar la página en iframes de 375 px falló por `X-Frame-Options: DENY`, lo que confirma que ese header de la Fase 1 funciona.
+- **No verificado:** la consola del navegador, porque solo registra desde que se consulta. Los tests no reportan errores de React.
+
+**Cómo verificar:** `bun dev` y abrir http://localhost:3000/design-system.
+
+---
+
 ## 2026-12-15 — feat(ui): toasts con sonner · Fase 3 · rama `feat/design-system` · #19 (3/3)
 
 **Qué cambió:**

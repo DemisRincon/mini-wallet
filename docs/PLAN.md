@@ -245,7 +245,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [x] `Skeleton`, `Spinner`, `EmptyState`, `ErrorState` (con `onRetry`), `Alert` (`role="alert"` para danger/warning, `role="status"` para info/success)
 - [x] `Money` (formato, signo, color por dirección), `Stepper`
 - [x] `Toast` (sonner) e íconos (`lucide-react`)
-- [ ] Ruta `/design-system` (solo dev) que muestra todas las piezas y estados
+- [x] Ruta `/design-system` (solo dev: 404 + `noindex` en producción) que muestra todas las piezas y estados
 
 **Tests:** Button (loading deshabilita, variantes), TextField (error accesible), AmountInput (máscara, pegar texto), axe sin violaciones (`jest-axe`).
 **Verificación:** revisión visual en 375px y 1280px, claro/oscuro, navegación con teclado.

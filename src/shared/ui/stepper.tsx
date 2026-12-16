@@ -27,7 +27,7 @@ export function Stepper({ label, steps, current, className }: StepperProps) {
                 "flex size-6 shrink-0 items-center justify-center rounded-full font-semibold",
                 done && "bg-brand text-brand-fg",
                 active && "bg-brand-subtle text-brand-text ring-2 ring-brand",
-                !done && !active && "bg-bg text-text-muted",
+                !done && !active && "border border-border-strong bg-surface text-text-muted",
               )}
             >
               {done ? <Check aria-hidden="true" className="size-3.5" /> : index + 1}
