@@ -15,6 +15,37 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — feat(domain): dinero en centavos · Fase 2 · rama `feat/domain` · #14
+
+**Qué cambió:** nuevo archivo `src/domain/money/money.ts`.
+
+| Función           | Qué hace                                                                                                                                                                          |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Cents`           | Entero seguro y no negativo, con tipo de marca                                                                                                                                    |
+| `toCents`         | Valida un número que llega de datos                                                                                                                                               |
+| `parseAmount`     | Convierte lo que la persona escribe en el campo de monto a un `Result` con uno de 4 errores: `AMOUNT_REQUIRED`, `AMOUNT_INVALID_FORMAT`, `AMOUNT_TOO_PRECISE`, `AMOUNT_TOO_LARGE` |
+| `add`, `subtract` | Devuelven un `Result`: no permiten salir del rango seguro ni bajar de cero                                                                                                        |
+| `compare`         | Compara dos montos                                                                                                                                                                |
+| `formatMXN`       | Formatea como `"$1,000.50"`                                                                                                                                                       |
+
+Los tests se escribieron antes de la implementación: 52 casos nuevos, entre ellos todos los casos límite del plan:
+
+- `0`, `-5`, `"0.001"`, `"1,000.50"`, `"1.000,50"`, `"abc"`, `""`, `"  10 "`;
+- `0.1 + 0.2`;
+- gastar exactamente el saldo, y un centavo más;
+- `MAX_SAFE_INTEGER` y un centavo más;
+- ida y vuelta entre `formatMXN` y `parseAmount`.
+
+ADR-009 tiene ahora una sección _Precisiones de la implementación_.
+
+**Por qué:** el dinero es el corazón de una wallet y un error de redondeo es un error de dinero. El parseo trabaja sobre los dígitos con `BigInt`, nunca con flotantes. Los formatos ambiguos (como el europeo `1.000,50`) se rechazan en lugar de adivinarse, para que un monto mal escrito nunca se interprete como otro. Que el monto sea mayor que cero es una regla de negocio y queda para #16.
+
+**Estado actual:** 82 tests en verde y 100 % de cobertura en `domain/`. Para confirmar que los tests realmente protegen el formato, se cambió temporalmente `formatMXN` por la versión ingenua `cents / 100`. Mostró `$90,071,992,547,409.90` en vez de `…409.91` (un centavo perdido) y el test falló. El archivo se restauró.
+
+**Cómo verificar:** `bun run test:coverage`.
+
+---
+
 ## 2026-12-15 — ci: Dependabot ignora versiones mayores incompatibles · Fase 2 · rama `chore/dependabot-ignores` · #55
 
 **Qué cambió:**

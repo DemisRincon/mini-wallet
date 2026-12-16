@@ -204,7 +204,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 **Objetivo:** el corazón del sistema, sin framework, 100 % cubierto.
 
 - [x] `result.ts` (`Ok`/`Err`) y `brand.types.ts`; ids con marca (`UserId`, `ContactId`, `TransferId`, `IdempotencyKey`) en `ids.ts`
-- [ ] `money.ts`: `Cents`, `parseAmount(string): Result<Cents, AmountError>`, `formatMXN`, `add/subtract`
+- [x] `money.ts`: `Cents`, `toCents`, `parseAmount(string): Result<Cents, AmountError>`, `formatMXN`, `add`/`subtract`/`compare`
 - [ ] `identifier.ts`: schema Zod email | teléfono MX (10 dígitos, acepta `+52`, espacios, guiones) → `Identifier` normalizado con `kind`
 - [ ] Modelos: `User`, `Contact`, `Transaction` (unión discriminada `incoming | outgoing`, `status`), `Transfer`
 - [ ] `transfer/errors.ts`: `TransferRuleViolation` (`AMOUNT_NOT_POSITIVE`, `INSUFFICIENT_BALANCE`, `RECIPIENT_REQUIRED`, `SELF_TRANSFER`, `AMOUNT_TOO_LARGE`) y `TransferFailure` (`NETWORK_ERROR`, `INSUFFICIENT_FUNDS`, `TIMEOUT`, `UNKNOWN`)
