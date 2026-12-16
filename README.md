@@ -8,15 +8,16 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 ## Estado actual
 
-| | |
-|---|---|
-| **Fase** | 1 — Fundaciones y tooling (en curso): `.gitattributes` ✅ · deploy ✅ · tablero ✅ · `src/` + TypeScript estricto ✅ |
-| **Qué se puede probar hoy** | La URL de producción ya responde, pero todavía muestra la plantilla base de Next.js. |
-| **Por qué está así** | Se priorizó definir arquitectura, reglas de negocio y estrategia de testing antes de escribir código. |
-| **Decisiones** | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias) |
-| **En curso** | Rama `chore/tooling` · siguiente: ESLint estricto, Prettier y scripts (#7) |
+|                             |                                                                                                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fase**                    | 1 — Fundaciones y tooling (en curso): `.gitattributes` ✅ · deploy ✅ · tablero ✅ · `src/` + TypeScript estricto ✅ · ESLint/Prettier/scripts ✅ |
+| **Qué se puede probar hoy** | La URL de producción ya responde, pero todavía muestra la plantilla base de Next.js.                                                              |
+| **Por qué está así**        | Se priorizó definir arquitectura, reglas de negocio y estrategia de testing antes de escribir código.                                             |
+| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                               |
+| **En curso**                | Rama `chore/tooling` · siguiente: Vitest con Testing Library (#8)                                                                                 |
 
 ### ¿Por qué en español?
+
 Este proyecto es un ejercicio técnico para **Spin by OXXO**, una fintech mexicana. La interfaz está en español de México (montos en MXN, fechas y teléfonos locales) porque así la usaría su usuario real, y la documentación está en español porque va dirigida a su equipo. El código se escribe en inglés por convención de la industria. Detalle en [`DECISIONS.md`](DECISIONS.md).
 
 - Plan completo por fases: [`docs/PLAN.md`](docs/PLAN.md)
@@ -37,6 +38,18 @@ bun dev
 ```
 
 Abrir http://localhost:3000.
+
+## Scripts
+
+| Script                            | Qué hace                                                         |
+| --------------------------------- | ---------------------------------------------------------------- |
+| `bun dev`                         | Servidor de desarrollo                                           |
+| `bun run build` / `bun start`     | Build de producción y servidor                                   |
+| `bun run lint`                    | ESLint estricto, sin warnings permitidos                         |
+| `bun run lint:fix`                | Corrige lo que ESLint puede arreglar solo                        |
+| `bun run typecheck`               | Verificación de tipos (`tsc --noEmit`)                           |
+| `bun run format` / `format:check` | Formatea con Prettier / verifica el formato                      |
+| `bun run check`                   | Gate completo antes de un PR: lint → typecheck → formato → build |
 
 ## Documentación
 

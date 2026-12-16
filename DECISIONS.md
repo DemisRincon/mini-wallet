@@ -1,27 +1,27 @@
 # Decisiones de diseño
 
-Registro de decisiones en formato ADR (*Architecture Decision Record*): contexto → decisión → alternativas → consecuencias. Se agrega una entrada cada vez que un commit toma o cambia una decisión.
+Registro de decisiones en formato ADR (_Architecture Decision Record_): contexto → decisión → alternativas → consecuencias. Se agrega una entrada cada vez que un commit toma o cambia una decisión.
 
-| # | Decisión | Estado |
-|---|---|---|
-| [001](#adr-001--idioma-interfaz-y-documentación-en-español-código-en-inglés) | Interfaz y documentación en español (es-MX); código en inglés | Aceptada |
-| [002](#adr-002--flujo-de-git-ramas-cortas-por-fase-con-pull-request-a-main) | Flujo de Git: ramas cortas por fase con Pull Request a `main` | Aceptada |
-| [003](#adr-003--arquitectura-en-capas-con-puertos-y-adaptadores-hexagonal-ligera) | Capas con puertos y adaptadores (hexagonal ligera) | Aceptada |
-| [004](#adr-004--organización-por-funcionalidad-feature-folders) | Organización del código por funcionalidad | Aceptada |
-| [005](#adr-005--repository-pattern-con-interfaces) | Repository pattern con interfaces | Aceptada |
-| [006](#adr-006--data-access-layer-dal-y-server-only) | Data Access Layer y `server-only` | Aceptada |
-| [007](#adr-007--backend-for-frontend-con-route-handlers) | Backend for Frontend con Route Handlers | Aceptada |
-| [008](#adr-008--validación-en-las-fronteras-con-zod) | Validación en las fronteras con Zod | Aceptada |
-| [009](#adr-009--value-objects-y-tipos-de-marca-dinero-en-centavos) | Value Objects y tipos de marca (dinero en centavos) | Aceptada |
-| [010](#adr-010--errores-esperados-como-valores-resultt-e) | Errores esperados como valores (`Result<T, E>`) | Aceptada |
-| [011](#adr-011--máquina-de-estados-con-uniones-discriminadas) | Máquina de estados con uniones discriminadas | Aceptada |
-| [012](#adr-012--idempotency-key-en-las-transferencias) | Idempotency key en las transferencias | Aceptada |
-| [013](#adr-013--errores-de-api-con-problem-details-rfc-9457) | Errores de API con Problem Details (RFC 9457) | Aceptada |
-| [014](#adr-014--strategy-para-los-escenarios-simulados) | Strategy para los escenarios simulados | Aceptada |
+| #                                                                                           | Decisión                                                                    | Estado   |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------- |
+| [001](#adr-001--idioma-interfaz-y-documentación-en-español-código-en-inglés)                | Interfaz y documentación en español (es-MX); código en inglés               | Aceptada |
+| [002](#adr-002--flujo-de-git-ramas-cortas-por-fase-con-pull-request-a-main)                 | Flujo de Git: ramas cortas por fase con Pull Request a `main`               | Aceptada |
+| [003](#adr-003--arquitectura-en-capas-con-puertos-y-adaptadores-hexagonal-ligera)           | Capas con puertos y adaptadores (hexagonal ligera)                          | Aceptada |
+| [004](#adr-004--organización-por-funcionalidad-feature-folders)                             | Organización del código por funcionalidad                                   | Aceptada |
+| [005](#adr-005--repository-pattern-con-interfaces)                                          | Repository pattern con interfaces                                           | Aceptada |
+| [006](#adr-006--data-access-layer-dal-y-server-only)                                        | Data Access Layer y `server-only`                                           | Aceptada |
+| [007](#adr-007--backend-for-frontend-con-route-handlers)                                    | Backend for Frontend con Route Handlers                                     | Aceptada |
+| [008](#adr-008--validación-en-las-fronteras-con-zod)                                        | Validación en las fronteras con Zod                                         | Aceptada |
+| [009](#adr-009--value-objects-y-tipos-de-marca-dinero-en-centavos)                          | Value Objects y tipos de marca (dinero en centavos)                         | Aceptada |
+| [010](#adr-010--errores-esperados-como-valores-resultt-e)                                   | Errores esperados como valores (`Result<T, E>`)                             | Aceptada |
+| [011](#adr-011--máquina-de-estados-con-uniones-discriminadas)                               | Máquina de estados con uniones discriminadas                                | Aceptada |
+| [012](#adr-012--idempotency-key-en-las-transferencias)                                      | Idempotency key en las transferencias                                       | Aceptada |
+| [013](#adr-013--errores-de-api-con-problem-details-rfc-9457)                                | Errores de API con Problem Details (RFC 9457)                               | Aceptada |
+| [014](#adr-014--strategy-para-los-escenarios-simulados)                                     | Strategy para los escenarios simulados                                      | Aceptada |
 | [015](#adr-015--server-components-obtienen-datos-client-components-presentan-e-interactúan) | Server Components obtienen datos; Client Components presentan e interactúan | Aceptada |
-| [016](#adr-016--design-system-basado-en-tokens-y-variantes) | Design system basado en tokens y variantes | Aceptada |
-| [017](#adr-017--cicd-github-actions--vercel-con-previews-por-pr) | CI/CD: GitHub Actions + Vercel con previews por PR | Aceptada |
-| [018](#adr-018--gestión-del-trabajo-con-github-projects-issues-y-milestones) | Gestión del trabajo con GitHub Projects, issues y milestones | Aceptada |
+| [016](#adr-016--design-system-basado-en-tokens-y-variantes)                                 | Design system basado en tokens y variantes                                  | Aceptada |
+| [017](#adr-017--cicd-github-actions--vercel-con-previews-por-pr)                            | CI/CD: GitHub Actions + Vercel con previews por PR                          | Aceptada |
+| [018](#adr-018--gestión-del-trabajo-con-github-projects-issues-y-milestones)                | Gestión del trabajo con GitHub Projects, issues y milestones                | Aceptada |
 
 ---
 
@@ -30,9 +30,11 @@ Registro de decisiones en formato ADR (*Architecture Decision Record*): contexto
 **Fecha:** 2026-12-15
 
 ### Contexto
+
 El challenge es para **Spin by OXXO**, una fintech mexicana cuyos usuarios son principalmente hispanohablantes en México. El enunciado del reto está en español y el equipo evaluador trabaja en español. En una app financiera, entender sin ambigüedad lo que pasa con el dinero (montos, errores, confirmaciones) es parte del producto, no un detalle cosmético.
 
 ### Decisión
+
 - **Interfaz de usuario en español de México (`es-MX`)**: textos, mensajes de validación, errores, estados vacíos y comprobantes. `<html lang="es-MX">` para lectores de pantalla y correctores del navegador.
 - **Formatos locales**: moneda en **MXN** (`Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' })`), fechas con `Intl.DateTimeFormat('es-MX')` en zona horaria `America/Mexico_City`, teléfonos mexicanos de 10 dígitos (acepta `+52`).
 - **Documentación en español** (README, DECISIONS, AI_USAGE, bitácora), porque está dirigida al equipo evaluador.
@@ -40,11 +42,13 @@ El challenge es para **Spin by OXXO**, una fintech mexicana cuyos usuarios son p
 - **Textos de UI centralizados** por feature (no dispersos en JSX), de modo que agregar otro idioma más adelante sea cambiar el origen de los textos, no reescribir componentes.
 
 ### Alternativas consideradas
+
 - **Todo en inglés**: más "estándar" para portafolio, pero desconectado del usuario real de Spin y del contexto del reto.
 - **Internacionalización completa (i18n con `next-intl`) desde el inicio**: sobre-ingeniería para un solo idioma en un plazo de 3 días. Se deja preparado (textos centralizados) y se documenta como mejora futura.
 - **Código en español**: rompe la convención del ecosistema y mezcla idiomas con las APIs de las librerías.
 
 ### Consecuencias
+
 - La experiencia se siente nativa para el usuario objetivo (montos `$1,234.50`, fechas "15 dic 2026", mensajes claros).
 - Los tests de componentes y E2E buscan textos en español (`getByRole('button', { name: 'Enviar dinero' })`), lo que además valida que la UI esté traducida.
 - Agregar inglés u otro idioma requiere introducir una capa de i18n, pero sin tocar la lógica, gracias a la centralización de textos.
@@ -56,9 +60,11 @@ El challenge es para **Spin by OXXO**, una fintech mexicana cuyos usuarios son p
 **Fecha:** 2026-12-15
 
 ### Contexto
+
 El proyecto lo desarrolla una sola persona en 3 días, pero el reto pide código "con la calidad que usarías en un entorno profesional de producción", en un sistema con millones de usuarios. El historial de Git es parte de la entrega: los evaluadores lo leen para entender cómo se construyó el proyecto. Además, ya se decidió avanzar en pasos pequeños, con un commit verificado y documentado por paso.
 
 ### Decisión
+
 **Trunk-based development con ramas de vida corta:**
 
 - **`main` es el tronco y siempre está estable**: compila, pasa lint, typecheck y tests. No se hacen commits directos a `main`.
@@ -71,12 +77,14 @@ El proyecto lo desarrolla una sola persona en 3 días, pero el reto pide código
 **Excepción documentada:** los primeros commits (plantilla inicial, plan, ADR-001 y `.gitattributes`) fueron directo a `main` porque eran el bootstrap del repositorio, antes de que existiera este flujo. A partir de este ADR, todo entra por PR.
 
 ### Alternativas consideradas
+
 - **Commits directos a `main` (sin ramas)**: es lo más rápido para una sola persona, pero no deja PRs que muestren cómo se revisa e integra el trabajo, no permite que CI bloquee una integración rota y no refleja cómo trabaja un equipo en producción.
 - **GitFlow (`develop`, `release/*`, `hotfix/*`)**: diseñado para software con versiones programadas. Una web app con despliegue continuo no necesita ramas de release; aquí solo agregaría ceremonia y merges sin aportar seguridad.
 - **Squash merge**: deja `main` lineal, pero aplasta cada fase en un solo commit y se pierden los pasos pequeños documentados, que son justo lo que se quiere mostrar.
 - **Rebase merge**: conserva los commits, pero pierde la agrupación por fase y hace más difícil revertir una fase completa.
 
 ### Consecuencias
+
 - El historial muestra dos niveles: en `main`, un merge por fase (lectura rápida); dentro de cada fase, los pasos pequeños con su porqué (lectura detallada).
 - Cada PR funciona como documentación de la fase y como punto de revisión.
 - Integrar seguido evita ramas largas y conflictos grandes.
@@ -89,9 +97,11 @@ El proyecto lo desarrolla una sola persona en 3 días, pero el reto pide código
 **Fecha:** 2026-12-15
 
 ### Contexto
+
 El reto evalúa que las reglas de negocio estén "en el lugar correcto, no solo en la UI" y que el diseño sea mantenible en un sistema de alto volumen. Los datos hoy son mock, pero en producción vendrían de servicios reales. Si las reglas viven dentro de componentes o de Route Handlers, quedan duplicadas, acopladas al framework y difíciles de probar.
 
 ### Decisión
+
 Tres capas con dependencias que solo apuntan hacia adentro:
 
 ```
@@ -120,10 +130,12 @@ Tres capas con dependencias que solo apuntan hacia adentro:
 - Las fronteras se hacen cumplir con reglas de ESLint (`no-restricted-imports`) y con el paquete `server-only`.
 
 ### Alternativas consideradas
+
 - **Todo en componentes y Route Handlers ("MVC implícito" de Next)**: rápido al inicio, pero mezcla reglas con HTTP y UI, duplica validaciones y obliga a probar todo con el framework montado.
 - **Clean Architecture completa** (clases de casos de uso, contenedor de DI, DTOs por capa): ofrece las mismas garantías con mucha más ceremonia. Para el tamaño del reto, contradice el criterio de pragmatismo que pide el enunciado.
 
 ### Consecuencias
+
 - Las reglas de negocio se prueban con tests unitarios puros, rápidos y sin mocks del framework.
 - Reemplazar el mock por un backend real solo cambia los adaptadores de salida.
 - Agregar una regla nueva (por ejemplo, un límite diario) toca un solo archivo de `domain/` y aplica automáticamente en UI y API.
@@ -136,9 +148,11 @@ Tres capas con dependencias que solo apuntan hacia adentro:
 **Fecha:** 2026-12-15
 
 ### Contexto
+
 En un producto con millones de usuarios trabajan varios equipos a la vez, cada uno dueño de una parte del producto. La estructura de carpetas determina cuánto se pisan entre sí y qué tan fácil es encontrar el código de una funcionalidad.
 
 ### Decisión
+
 El código de UI y de cliente se agrupa por funcionalidad, no por tipo de archivo:
 
 ```
@@ -158,11 +172,13 @@ src/
 - `app/` se mantiene delgado: las páginas componen piezas de `features/`.
 
 ### Alternativas consideradas
+
 - **Por tipo** (`components/`, `hooks/`, `utils/`, `services/`): es la estructura por defecto en muchos tutoriales, pero al crecer, una sola funcionalidad queda repartida en muchas carpetas y no hay dueño claro.
 - **Todo dentro de `app/`** (colocación en las rutas): es cómodo para páginas aisladas, pero el flujo de transferencia abarca varias rutas y mezcla routing con lógica.
 - **Monorepo con paquetes por funcionalidad**: es lo que se haría a mayor escala; aquí es sobre-ingeniería.
 
 ### Consecuencias
+
 - Borrar o mover una funcionalidad es mover una carpeta.
 - Las revisiones de código quedan acotadas: un PR de transferencias toca `features/transfer/` y, si cambia una regla, `domain/`.
 - Hay que decidir conscientemente cuándo algo pasa a `shared/` (regla: cuando lo usan dos o más funcionalidades).
@@ -174,19 +190,23 @@ src/
 **Fecha:** 2026-12-15
 
 ### Contexto
+
 El reto pide datos mockeados, pero el diseño debe ser extensible hacia servicios reales. Si los servicios leen directamente un objeto en memoria, todo el código queda atado al mock.
 
 ### Decisión
+
 - Cada agregado tiene un **puerto** (interfaz TypeScript) en `server/repositories/`: `UserRepository`, `WalletRepository`, `ContactRepository`, `TransferRepository`.
 - La implementación actual es **en memoria** (`InMemory*Repository`) sobre una base mock que vive en `globalThis` (sobrevive al hot reload en desarrollo) y se inicializa con datos semilla.
 - Los servicios reciben los repositorios como dependencia; un único módulo de composición (`server/container.ts`) los conecta.
 - Los métodos expresan intención de negocio (`debit(userId, amount, idempotencyKey)`), no operaciones genéricas (`update(obj)`).
 
 ### Alternativas consideradas
+
 - **Acceso directo al mock** desde servicios o Route Handlers: menos archivos, pero cambiar de fuente de datos implica tocar todo.
 - **ORM o repositorio genérico** (`Repository<T>` con CRUD): abstrae lo que no se necesita y oculta reglas como la atomicidad del débito.
 
 ### Consecuencias
+
 - Los tests de servicios usan repositorios en memoria con datos controlados, sin mocks frágiles.
 - Para producción se escribe `HttpWalletRepository` o `PostgresWalletRepository` sin tocar servicios ni dominio.
 - **Limitación documentada:** la base en memoria se reinicia al reiniciar el servidor y no se comparte entre instancias serverless.
@@ -198,9 +218,11 @@ El reto pide datos mockeados, pero el diseño debe ser extensible hacia servicio
 **Fecha:** 2026-12-15
 
 ### Contexto
+
 La documentación de Next.js 16 indica que `proxy.ts` (antes `middleware`) solo debe hacer **chequeos optimistas** y que la autorización real debe ocurrir cerca de los datos. Además, con `cacheComponents` la lectura de la sesión es un dato de request que debe vivir detrás de `<Suspense>`.
 
 ### Decisión
+
 - `server/dal.ts` centraliza `verifySession()` y `getCurrentUser()`. Todo Server Component, Server Action y Route Handler que acceda a datos del usuario pasa por el DAL.
 - `getCurrentUser()` usa `'use cache: private'` (patrón recomendado por Next con Cache Components) y devuelve un objeto **mínimo** (`id`, `name`), nunca la sesión cruda.
 - Todos los módulos de `server/` importan `server-only`: si un Client Component los importa por error, el build falla.
@@ -208,10 +230,12 @@ La documentación de Next.js 16 indica que `proxy.ts` (antes `middleware`) solo 
 - Cada Server Action y Route Handler vuelve a verificar la sesión, sin confiar en que el cliente "ya pasó por el login".
 
 ### Alternativas consideradas
+
 - **Autorizar solo en `proxy.ts`**: la propia documentación lo desaconseja; un Route Handler llamado directamente se lo saltaría.
 - **Verificar la sesión en cada componente a mano**: duplica lógica y es fácil olvidarlo.
 
 ### Consecuencias
+
 - Hay un solo punto para auditar quién accede a qué.
 - Imposible filtrar código o datos del servidor al bundle del cliente por accidente.
 - La UI autenticada se transmite en streaming detrás de `<Suspense>`, mientras el resto de la página se sirve del shell estático.
@@ -223,20 +247,24 @@ La documentación de Next.js 16 indica que `proxy.ts` (antes `middleware`) solo 
 **Fecha:** 2026-12-15
 
 ### Contexto
+
 El reto pide explícitamente "uso de API Router con datos mockeados". Al mismo tiempo, Next.js permite que los Server Components lean datos directamente sin pasar por HTTP. Hay que decidir qué camino usa cada caso sin duplicar lógica.
 
 ### Decisión
+
 - **Route Handlers en `app/api/*` como BFF**: son el contrato HTTP para todo lo que el **cliente** necesita (`/api/me`, `/api/transactions`, `/api/contacts`, `/api/transfers`).
 - Los Route Handlers son **adaptadores delgados**: parsean la entrada (ADR-008), verifican la sesión (ADR-006), llaman al servicio y traducen el resultado a HTTP (ADR-013). No contienen reglas de negocio.
 - Los **Server Components no hacen `fetch` a sus propias API routes** (anti-patrón documentado por Next: un salto HTTP innecesario). Llaman al mismo servicio a través del DAL. API y RSC comparten servicios, así que no hay lógica duplicada.
 - Contratos de request/response definidos con Zod en `features/*/contracts.ts` y compartidos por el servidor y el cliente tipado.
 
 ### Alternativas consideradas
+
 - **Todo vía Server Actions**: no se pueden controlar timeouts ni errores de red desde el cliente (necesario para la confirmación) y no cumpliría el requisito de API Routes.
 - **Que los Server Components consuman las API routes**: duplica la serialización y la latencia sin beneficio.
 - **API externa separada** (Express, NestJS): fuera de alcance; el BFF dentro de Next es suficiente y desplegable junto con la app.
 
 ### Consecuencias
+
 - El cliente tiene un contrato estable y versionable, independiente de cómo se obtengan los datos detrás.
 - Un solo lugar para manejo de errores, idempotencia y `requestId`.
 - Los Route Handlers se prueban como funciones (`new Request()` → `Response`) sin levantar un servidor.
@@ -248,20 +276,24 @@ El reto pide explícitamente "uso de API Router con datos mockeados". Al mismo t
 **Fecha:** 2026-12-15
 
 ### Contexto
+
 TypeScript solo protege en tiempo de compilación. Todo lo que entra desde afuera (formularios, cuerpos de request, query params, cookies, variables de entorno) llega como `unknown` y puede ser cualquier cosa. El reto valora "evitar `any`" y "contratos bien definidos".
 
 ### Decisión
+
 - Principio **"parse, don't validate"**: en cada frontera, el dato `unknown` se convierte con un schema de **Zod** en un tipo confiable, o se rechaza con un error estructurado. Adentro de la frontera no se vuelve a validar el formato.
 - **Los tipos se infieren de los schemas** (`z.infer<typeof schema>`): una sola fuente de verdad, sin tipos escritos a mano que se desincronicen.
 - Fronteras cubiertas: formularios (cliente y Server Action), Route Handlers (body, query, headers), respuestas de la API en el cliente, y `env.ts` (la app no arranca con configuración inválida).
 - Zod valida **forma y formato** (email válido, monto numérico). Las **reglas de negocio** (saldo suficiente, sin auto-transferencia) viven en `domain/` (ADR-003), porque dependen del estado y no de la forma del dato.
 
 ### Alternativas consideradas
+
 - **Validación manual con `if`**: verbosa, inconsistente y sin tipos inferidos.
 - **Valibot**: más liviano en el bundle, pero Zod es el estándar de facto, con mejor ecosistema y documentación; la diferencia de tamaño no es relevante aquí.
 - **Confiar en los tipos de TypeScript del cliente**: el servidor nunca debe confiar en lo que envía el cliente.
 
 ### Consecuencias
+
 - Cero `any`: lo externo es `unknown` hasta que un schema lo convierte.
 - El mismo schema da validación en el cliente (UX) y en el servidor (seguridad).
 - Los errores de validación tienen una forma uniforme que la UI muestra campo por campo.
@@ -273,9 +305,11 @@ TypeScript solo protege en tiempo de compilación. Todo lo que entra desde afuer
 **Fecha:** 2026-12-15
 
 ### Contexto
+
 En una wallet, un error de redondeo es un error de dinero. En JavaScript, `0.1 + 0.2 !== 0.3` y `parseFloat("19.99") * 100 === 1998.9999999999998`. Además, con `string` y `number` sueltos, el compilador no impide pasar un `contactId` donde se espera un `userId`, o un monto en pesos donde se espera uno en centavos.
 
 ### Decisión
+
 - **El dinero siempre es un entero en centavos**, con el tipo de marca `Cents` (`number & { readonly __brand: 'Cents' }`). Solo se crea con funciones del módulo `money` que validan que sea entero, finito y seguro (`Number.isSafeInteger`).
 - **Parseo desde texto sin flotantes**: `"1,234.50"` se separa en parte entera y decimal como strings y se convierte a `123450`. Se rechazan más de dos decimales.
 - **Formato solo en la presentación**: `Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' })`.
@@ -283,11 +317,13 @@ En una wallet, un error de redondeo es un error de dinero. En JavaScript, `0.1 +
 - Las operaciones (`add`, `subtract`, `isGreaterThan`) viven en el módulo y devuelven `Cents`.
 
 ### Alternativas consideradas
+
 - **`number` en pesos con decimales**: es la fuente clásica de bugs de redondeo en fintech.
 - **Librerías de decimales** (`dinero.js`, `big.js`): correctas, pero para operaciones de suma y resta en una sola moneda, los enteros en centavos son suficientes, sin dependencia extra.
 - **`bigint`**: no se serializa en JSON de forma nativa; complica la API sin necesidad a esta escala de montos.
 
 ### Consecuencias
+
 - Imposible por construcción mezclar unidades o identificadores.
 - Las APIs intercambian centavos enteros (`amountCents`), sin ambigüedad.
 - Si en el futuro se agregan varias monedas, `Money` pasa a ser `{ cents, currency }` sin tocar los consumidores de las operaciones.
@@ -299,19 +335,23 @@ En una wallet, un error de redondeo es un error de dinero. En JavaScript, `0.1 +
 **Fecha:** 2026-12-15
 
 ### Contexto
+
 El reto insiste en manejar los escenarios de fallo: "no solo el happy path". Con `throw`, los errores no aparecen en la firma de las funciones; TypeScript no obliga a manejarlos y es fácil olvidar un caso.
 
 ### Decisión
+
 - **Los errores esperados** (regla de negocio incumplida, fondos insuficientes, timeout, error de red) se devuelven como valores: `Result<T, E> = { ok: true; value: T } | { ok: false; error: E }`, donde `E` es una **unión discriminada de códigos** (`'INSUFFICIENT_FUNDS' | 'TIMEOUT' | …`).
 - **Los errores inesperados** (bugs, invariantes rotas) sí se lanzan como excepciones y los atrapan los error boundaries de Next (`error.tsx`, `catchError`) y el logging del servidor.
 - El cliente HTTP (`api-client`) **nunca lanza**: convierte excepciones de `fetch` (`TypeError`, `AbortError`) en `Result` con el código correspondiente.
 - Se implementa con un tipo propio de pocas líneas, sin dependencia.
 
 ### Alternativas consideradas
+
 - **Excepciones para todo**: los errores quedan invisibles en los tipos.
 - **Librerías funcionales** (`neverthrow`, `Effect`): potentes, pero agregan una curva de aprendizaje y un estilo que el equipo tendría que adoptar; un tipo propio cubre la necesidad.
 
 ### Consecuencias
+
 - Al hacer `switch (result.error.code)`, TypeScript exige cubrir cada caso (con `switch-exhaustiveness-check`): agregar un escenario nuevo marca los lugares que faltan.
 - Separación clara: lo esperado se muestra al usuario; lo inesperado se reporta y muestra un fallback genérico.
 
@@ -322,9 +362,11 @@ El reto insiste en manejar los escenarios de fallo: "no solo el happy path". Con
 **Fecha:** 2026-12-15
 
 ### Contexto
+
 La confirmación de una transferencia tiene varios estados (enviando, tardando, éxito, cuatro tipos de error) y transiciones que dependen del estado actual (solo se reintenta desde un error que lo permite; no se envía dos veces). Modelarlo con booleanos (`isLoading`, `isError`, `isTimeout`) permite combinaciones imposibles como `isLoading && isError`.
 
 ### Decisión
+
 - El estado del envío es una **unión discriminada**:
   `idle | submitting | slow | success { transfer } | failed { reason, retryable }`.
 - Las transiciones viven en un **reducer puro** (`useReducer`) dentro del hook `useTransferSubmission`. El reducer ignora eventos inválidos para el estado actual (por ejemplo, `SUBMIT` mientras `submitting`), lo que evita el doble envío desde la lógica y no solo desactivando el botón.
@@ -332,10 +374,12 @@ La confirmación de una transferencia tiene varios estados (enviando, tardando, 
 - El mismo enfoque se aplica a los estados de carga de datos en el cliente (`loading | empty | error | ready`).
 
 ### Alternativas consideradas
+
 - **Booleanos sueltos**: estados imposibles representables y difíciles de probar.
 - **XState**: muy expresivo, pero para una máquina de 6 estados agrega una dependencia y una sintaxis que no se justifican.
 
 ### Consecuencias
+
 - Los estados imposibles no compilan.
 - El reducer se prueba como función pura: estado + evento → nuevo estado.
 - Cada escenario del reto (éxito, red, fondos, timeout, desconocido) tiene un estado y una pantalla explícitos.
@@ -347,9 +391,11 @@ La confirmación de una transferencia tiene varios estados (enviando, tardando, 
 **Fecha:** 2026-12-15
 
 ### Contexto
+
 El reto pide reintentar tras un error de red y manejar timeouts. En pagos, esos son los momentos más peligrosos: si la primera solicitud sí llegó al servidor pero la respuesta se perdió, un reintento ingenuo **cobra dos veces**. Con millones de usuarios, eso pasa todos los días.
 
 ### Decisión
+
 - El cliente genera una **idempotency key** (`crypto.randomUUID()`) al entrar al resumen de la transferencia y la guarda en el borrador.
 - `POST /api/transfers` exige el header `Idempotency-Key`. El servidor guarda el resultado por clave y usuario: si la misma clave llega de nuevo, **devuelve el resultado original** sin volver a debitar.
 - **Todos los reintentos reutilizan la misma clave.** Una clave nueva solo se genera si el usuario cambia el monto o el destinatario.
@@ -357,11 +403,13 @@ El reto pide reintentar tras un error de red y manejar timeouts. En pagos, esos 
 - El débito y el registro del resultado ocurren de forma atómica en el repositorio (ADR-005).
 
 ### Alternativas consideradas
+
 - **Reintentar sin clave**: riesgo directo de doble cargo.
 - **Deshabilitar el botón como única protección**: no cubre recargas, pestañas duplicadas ni reintentos de red.
 - **Deduplicar por contenido** (mismo monto y destinatario en N segundos): bloquearía transferencias legítimas repetidas y es una heurística, no una garantía.
 
 ### Consecuencias
+
 - Los reintentos son seguros por diseño, como en Stripe o Adyen.
 - El timeout se trata como estado **desconocido** que se verifica, no como fallo.
 - Las claves se guardan con vencimiento (en producción, un TTL en Redis o en la base de datos).
@@ -373,9 +421,11 @@ El reto pide reintentar tras un error de red y manejar timeouts. En pagos, esos 
 **Fecha:** 2026-12-15
 
 ### Contexto
+
 El cliente necesita distinguir entre fondos insuficientes, error de validación, sesión expirada y error interno, y saber si un error permite reintentar. Sin un formato común, cada endpoint inventa el suyo y el cliente se llena de casos especiales.
 
 ### Decisión
+
 - Todas las respuestas de error usan `Content-Type: application/problem+json` con el formato de **RFC 9457**, extendido con campos propios:
   `{ type, title, status, detail, code, retryable, requestId, errors? }`.
 - `code` es una unión cerrada de TypeScript compartida con el cliente (`'VALIDATION_ERROR' | 'UNAUTHORIZED' | 'INSUFFICIENT_FUNDS' | 'NETWORK_ERROR' | 'UNKNOWN' …`).
@@ -384,10 +434,12 @@ El cliente necesita distinguir entre fondos insuficientes, error de validación,
 - Un único helper (`server/http/problem.ts`) construye estas respuestas; ningún Route Handler arma errores a mano.
 
 ### Alternativas consideradas
+
 - **Formato propio `{ error: string }`**: no distingue tipos ni indica si se puede reintentar.
 - **Siempre 200 con `success: false`**: rompe la semántica HTTP, el caching y el monitoreo.
 
 ### Consecuencias
+
 - El cliente mapea errores con un solo `switch` sobre `code`.
 - Formato reconocible para cualquier equipo de backend o herramienta de observabilidad.
 - El `requestId` conecta lo que ve el usuario con los logs del servidor.
@@ -399,20 +451,24 @@ El cliente necesita distinguir entre fondos insuficientes, error de validación,
 **Fecha:** 2026-12-15
 
 ### Contexto
+
 El reto pide que la confirmación responda **de forma aleatoria** con cinco escenarios. Pero los tests, sobre todo los E2E, necesitan resultados **deterministas**: un test que a veces pasa y a veces no es peor que no tener test.
 
 ### Decisión
+
 - `server/mock/scenarios.ts` define cada escenario como una **estrategia** con la misma interfaz (`success`, `networkError`, `insufficientFunds`, `timeout`, `unknownError`), cada una con su comportamiento (respuesta, código, demora).
 - Un **selector** elige la estrategia con pesos configurables (por defecto: 60 % éxito, 10 % cada error) usando un **generador aleatorio inyectado** (no `Math.random()` directo), así los tests pueden fijar la semilla.
 - **Override explícito**: el header `x-mock-scenario` fuerza un escenario, solo si la variable `MOCK_SCENARIOS_OVERRIDE=true` está activa (desarrollo y tests, nunca por defecto).
 - La regla de **fondos insuficientes también es real**: aunque el escenario elegido sea éxito, el servidor rechaza si el saldo no alcanza (ADR-003). El escenario simulado solo cubre el caso en que el saldo cambió entre el resumen y la confirmación.
 
 ### Alternativas consideradas
+
 - **`Math.random()` dentro del Route Handler**: tests E2E inestables y escenarios imposibles de demostrar a pedido.
 - **Escenarios elegidos desde la UI** (un selector visible): contamina el producto con controles de depuración.
 - **Mockear la red en el navegador (MSW) también para la demo**: oculta el comportamiento real de la API; se reserva MSW para los tests unitarios.
 
 ### Consecuencias
+
 - La demo es aleatoria, como pide el reto; los tests son 100 % reproducibles.
 - Agregar un escenario nuevo es agregar una estrategia y su caso en la UI (TypeScript señala dónde, ADR-011).
 - El README documenta cómo forzar cada escenario para revisarlo manualmente.
@@ -424,9 +480,11 @@ El reto pide que la confirmación responda **de forma aleatoria** con cinco esce
 **Fecha:** 2026-12-15
 
 ### Contexto
+
 El reto valora la "experiencia con renderizados: SSR, CSR, Server Actions" y la "separación UI/lógica". En el App Router, cada componente es de servidor por defecto; marcar todo como `'use client'` y traer datos con `useEffect` desperdicia el modelo, envía más JavaScript y duplica en el cliente un estado que ya existe en el servidor.
 
 ### Decisión
+
 - **Server Components** (contenedores) obtienen datos a través del DAL (ADR-006) y los pasan como props. No tienen estado ni handlers.
 - **Client Components** (`'use client'`) solo donde hace falta interacción: formularios, selección de contacto, el envío de la transferencia. Reciben datos ya resueltos y emiten eventos.
 - La frontera `'use client'` se empuja **lo más abajo posible en el árbol** (hojas interactivas), no a nivel de página.
@@ -435,11 +493,13 @@ El reto valora la "experiencia con renderizados: SSR, CSR, Server Actions" y la 
 - **El estado del servidor no se copia a un store del cliente**: tras una mutación se usa `router.refresh()` para volver a renderizar con datos frescos. El store del cliente (Zustand) solo guarda el borrador de la transferencia.
 
 ### Alternativas consideradas
+
 - **SPA (todo `'use client'` + `fetch` en `useEffect`)**: cascadas de requests, más JS, spinners en cascada y estados de carga manuales.
 - **TanStack Query para todo el estado del servidor**: excelente en SPAs, pero aquí los RSC ya resuelven la lectura; agregaría una segunda caché que sincronizar.
 - **Todo en el servidor (Server Actions para la confirmación)**: no permite medir ni abortar la espera desde el cliente.
 
 ### Consecuencias
+
 - Menos JavaScript en el cliente y datos visibles en el primer render.
 - Los componentes de presentación se prueban pasándoles props, sin mockear `fetch`.
 - La decisión de rendering de cada pantalla queda justificada y es visible en el código (`'use client'` solo donde se necesita).
@@ -451,9 +511,11 @@ El reto valora la "experiencia con renderizados: SSR, CSR, Server Actions" y la 
 **Fecha:** 2026-12-15
 
 ### Contexto
+
 Una app financiera transmite confianza a través de la consistencia visual: el mismo botón, los mismos colores de éxito y error, los mismos montos alineados en todas las pantallas. Además, el reto pide componentes reutilizables y diseño responsivo, y el puesto es de un equipo mobile.
 
 ### Decisión
+
 - **Tokens semánticos en CSS** con `@theme` de Tailwind v4: colores por **función** (`surface`, `text-muted`, `brand`, `success`, `danger`), no por tono (`blue-500`). El modo oscuro solo cambia los valores de las variables.
 - Escalas definidas para tipografía, espaciado (base 4 px), radios, sombras y movimiento; `tabular-nums` para montos.
 - **Primitivas en `shared/ui/`** con variantes tipadas mediante `class-variance-authority` (`cva`) y `cn()` (`clsx` + `tailwind-merge`): `Button`, `TextField`, `AmountInput`, `Card`, `ListItem`, `Avatar`, `Badge`, `Skeleton`, `EmptyState`, `ErrorState`, `Alert`, `Money`, `Stepper`.
@@ -463,11 +525,13 @@ Una app financiera transmite confianza a través de la consistencia visual: el m
 - Identidad visual **propia** ("Mini Wallet"): no se usan logo ni marca de Spin.
 
 ### Alternativas consideradas
+
 - **Librería de componentes completa** (MUI, Chakra): rápida, pero pesada, con estética genérica y difícil de adaptar a una marca propia.
 - **shadcn/ui**: buena base, pero copiar decenas de componentes que no se usan agrega ruido; se adopta su enfoque (`cva` + tokens) sin traer todo el catálogo.
 - **Storybook**: es el estándar para design systems de equipo, pero su configuración no cabe en 3 días; la página `/design-system` cubre la necesidad y se documenta como mejora futura.
 
 ### Consecuencias
+
 - Un cambio de marca se hace en los tokens, no en cada componente.
 - Las variantes son parte del tipo: `<Button variant="danjer">` no compila.
 - Las features componen primitivas; casi no escriben clases de estilo propias.
@@ -479,16 +543,20 @@ Una app financiera transmite confianza a través de la consistencia visual: el m
 **Fecha:** 2026-12-15
 
 ### Contexto
+
 ADR-002 establece que `main` siempre está estable y que todo entra por Pull Request. Sin automatización, esa regla depende de la disciplina de quien integra. En un producto financiero con millones de usuarios, nada llega a producción sin pasar por verificaciones automáticas, y cada cambio se puede revisar funcionando antes de integrarse.
 
 ### Decisión
+
 **Integración continua (CI) con GitHub Actions** (`.github/workflows/ci.yml`):
+
 - Se ejecuta en cada PR y en cada push a `main`.
 - Pasos: checkout → bun con caché → `bun install --frozen-lockfile` (falla si el lockfile no coincide) → `lint` → `typecheck` → tests unitarios con cobertura → `build`.
 - Desde la Fase 9 se agrega un job de **E2E con Playwright** contra el build de producción, con caché de navegadores y los traces subidos como artefacto si algo falla.
 - `concurrency` cancela ejecuciones anteriores del mismo PR; permisos mínimos (`contents: read`).
 
 **Despliegue continuo (CD) con la integración Git de Vercel:**
+
 - **Preview deploy por cada PR**, con su URL en el PR: cada fase se puede revisar funcionando antes del merge.
 - **Producción en cada merge a `main`**. Como `main` está protegida (PR obligatorio + CI en verde), solo llega a producción código que pasó todas las verificaciones.
 - Variables de entorno separadas por ambiente (Preview / Production). `MOCK_SCENARIOS_OVERRIDE` solo se activa en Preview y en CI, nunca en Production.
@@ -496,12 +564,14 @@ ADR-002 establece que `main` siempre está estable y que todo entra por Pull Req
 **Calidad continua:** Dependabot (semanal) para dependencias de npm y para las versiones de las Actions, y plantilla de PR con checklist (qué, por qué, cómo probar, docs actualizadas).
 
 ### Alternativas consideradas
+
 - **Desplegar desde GitHub Actions con la CLI de Vercel**: da control total del pipeline (por ejemplo, desplegar solo si pasan los E2E), pero exige manejar tokens como secretos y más YAML. Con `main` protegida, la integración Git ya garantiza que solo se despliega código verificado.
 - **Docker en un VPS propio**: más control y sin dependencia de un proveedor, pero implica operar servidor, TLS y despliegues; no aporta valor al reto.
 - **Netlify / Cloudflare**: viables, pero Vercel es el entorno de referencia de Next.js y soporta sin adaptadores las funciones de Next 16 que usa el proyecto (Cache Components, Partial Prefetching, `proxy.ts`).
 - **Sin CD (solo instrucciones locales)**: el evaluador tendría que clonar y ejecutar para ver la app; un link en vivo reduce esa fricción.
 
 ### Consecuencias
+
 - La regla de ADR-002 ("`main` siempre estable") se vuelve automática.
 - Cada PR del repositorio trae una URL donde se ve funcionando lo que agrega esa fase.
 - El README tendrá el link de producción.
@@ -515,9 +585,11 @@ ADR-002 establece que `main` siempre está estable y que todo entra por Pull Req
 **Fecha:** 2026-12-15
 
 ### Contexto
+
 El plan (`docs/PLAN.md`) describe qué se va a construir y por qué, pero un archivo de texto no muestra de un vistazo qué está en curso, qué está en revisión y qué ya se integró, ni conecta cada tarea con el commit y el PR que la resolvió. En un equipo real, el trabajo se gestiona en un tablero vinculado al código. Los evaluadores, además, pueden querer ver cómo se organizó el trabajo sin leer todo el historial.
 
 ### Decisión
+
 - **Un issue por paso del tamaño de un commit** (o de un grupo mínimo de commits), con objetivo, tareas, criterios de aceptación y el ADR que aplica. Título con prefijo de fase (`[F4] …`).
 - **Un milestone por fase**, con fecha límite según el calendario de 3 días. El avance de cada milestone muestra el progreso de la fase.
 - **Labels** en tres dimensiones: `type:` (feat, chore, docs, test, ci, fix, alineado con Conventional Commits), `area:` (domain, ui, server, api, auth, wallet, transfer, infra, alineado con ADR-004) y `priority:` (`must` = requisito explícito del reto, `should` = valorado).
@@ -526,12 +598,14 @@ El plan (`docs/PLAN.md`) describe qué se va a construir y por qué, pero un arc
 - **Reparto de responsabilidades:** `docs/PLAN.md` define el alcance y el porqué; el Project muestra el estado; `docs/PROGRESS.md` explica cada estado intermedio.
 
 ### Alternativas consideradas
+
 - **Solo `docs/PLAN.md` con casillas**: no vincula tareas con PRs y no muestra trabajo en curso ni en revisión.
 - **Jira o Linear**: herramientas habituales en empresas, pero externas al repositorio: los evaluadores necesitarían acceso aparte y la trazabilidad con commits requiere integraciones.
 - **Un issue por fase**: demasiado grueso; no refleja los pasos pequeños ni permite cerrar trabajo de forma incremental.
 - **GitHub Projects clásico**: obsoleto; Projects (v2) tiene campos personalizados, vistas y automatizaciones.
 
 ### Consecuencias
+
 - El tablero del repositorio muestra el estado real del reto en cualquier momento.
 - Cada requisito del enunciado (`priority: must`) se puede rastrear hasta su PR y sus commits.
 - Costo: mantener los issues al día, que se reduce porque los PR los cierran automáticamente.

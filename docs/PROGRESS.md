@@ -5,7 +5,8 @@ Cada commit agrega una entrada aquí (la más reciente arriba). Explica qué cam
 Plantilla:
 
 ```md
-## <fecha> — <tipo(scope)>: <resumen>  ·  Fase N
+## <fecha> — <tipo(scope)>: <resumen> · Fase N
+
 **Qué cambió:** …
 **Por qué:** …
 **Estado actual:** qué funciona / qué aún no y por qué.
@@ -14,13 +15,39 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — chore: ESLint estricto, Prettier y scripts · Fase 1 · rama `chore/tooling` · #7
+
+**Qué cambió:**
+
+- **ESLint** con información de tipos (`projectService`):
+  - sin `any` ni `!` (non-null assertion);
+  - `@ts-expect-error` solo con descripción;
+  - `import type` obligatorio y tipos con `type`, no con `interface`;
+  - `switch` exhaustivo sobre uniones;
+  - promesas siempre manejadas;
+  - `===`.
+- **Fronteras entre capas** con `no-restricted-imports`: `domain/` no puede importar React, Next ni capas externas; `server/` no importa UI; `shared/` no conoce features ni server.
+- **Prettier** con `prettier-plugin-tailwindcss` (ordena las clases de Tailwind, también dentro de `cn()` y `cva()`), y `eslint-config-prettier` para que ESLint no choque con el formato. Se formateó todo el repositorio, incluida la documentación.
+- **Scripts:** `lint` (con `--max-warnings=0`), `lint:fix`, `typecheck`, `format`, `format:check` y `check` (gate completo). El README tiene una tabla de scripts.
+- `typescript-eslint` se instala como dependencia directa, en lugar de usarlo de forma transitiva a través de `eslint-config-next`.
+
+**Por qué:** el reto valora "TypeScript con intención" y "evitar `any`". Las reglas convierten esas intenciones en errores de compilación, no en buenas prácticas opcionales. `switch-exhaustiveness-check` es la pieza que hace funcionar ADR-010 y ADR-011: si se agrega un escenario de error y la UI no lo maneja, el lint falla. Las reglas de fronteras hacen cumplir ADR-003 automáticamente, en lugar de depender de la revisión manual.
+
+**Estado actual:** se comprobó con un archivo de prueba temporal (ya eliminado) que las reglas detectan los 7 tipos de error: import de React y de `server/` en `domain/`, `any`, `switch` incompleto, `!`, `==` y promesa sin manejar. `bun run check` pasa completo. Los scripts de tests se agregan con Vitest (#8). El diff es grande porque Prettier reformateó los Markdown (énfasis `*` → `_`, tablas alineadas); el contenido no cambió.
+
+**Cómo verificar:** `bun run check`.
+
+---
+
 ## 2026-12-15 — chore: mover `app/` a `src/` y endurecer TypeScript · Fase 1 · rama `chore/tooling` · #6
 
 **Qué cambió:**
+
 - `app/` → `src/app/` (con `git mv`, para conservar el historial) y alias `@/*` → `./src/*`.
 - `tsconfig.json`: se agregan `noUncheckedIndexedAccess`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch` y `forceConsistentCasingInFileNames`; `allowJs` pasa a `false`.
 
 **Por qué:**
+
 - `src/` separa el código de la aplicación de la configuración de la raíz y es la base de la estructura por capas y funcionalidades (ADR-003, ADR-004). Siguiendo la documentación de Next 16: `public/`, los archivos de configuración y `.env*` quedan en la raíz, y `proxy.ts` irá dentro de `src/`.
 - `noUncheckedIndexedAccess` hace que `array[i]` y `record[key]` sean `T | undefined`: obliga a manejar el caso "no existe", clave al buscar un contacto o una transferencia por id. `noImplicitReturns` y `noFallthroughCasesInSwitch` evitan ramas olvidadas en los `switch` de estados y errores (ADR-010, ADR-011). `allowJs: false`: todo el código del proyecto es TypeScript.
 - Se descartó `exactOptionalPropertyTypes`: aporta poco frente a la fricción que causa con los tipos de props de React y de librerías de terceros.
@@ -33,11 +60,11 @@ Plantilla:
 
 ## 2026-12-15 — docs: tablero en GitHub Projects · Fase 1 · rama `chore/tooling`
 
-**Qué cambió:** se creó el tablero público [Mini Wallet — Plan de trabajo](https://github.com/users/DemisRincon/projects/3), vinculado al repositorio, con los 49 issues. Columnas: **Backlog → Ready → In progress → In review → Done**. Vistas: *Tablero* (kanban), *Por fase* (tabla con milestone) y *Requisitos del reto* (filtro `priority: must`). El README y el plan enlazan el tablero.
+**Qué cambió:** se creó el tablero público [Mini Wallet — Plan de trabajo](https://github.com/users/DemisRincon/projects/3), vinculado al repositorio, con los 49 issues. Columnas: **Backlog → Ready → In progress → In review → Done**. Vistas: _Tablero_ (kanban), _Por fase_ (tabla con milestone) y _Requisitos del reto_ (filtro `priority: must`). El README y el plan enlazan el tablero.
 
-**Por qué:** completa ADR-018. El tablero muestra el estado real del trabajo de un vistazo, y la vista *Requisitos del reto* permite comprobar que cada requisito obligatorio del enunciado tiene su issue y, al final, su PR. Al redefinir las columnas se conservaron los identificadores de "In progress" y "Done", para que las automatizaciones de GitHub sigan funcionando: un issue cerrado o un PR integrado pasa solo a *Done*.
+**Por qué:** completa ADR-018. El tablero muestra el estado real del trabajo de un vistazo, y la vista _Requisitos del reto_ permite comprobar que cada requisito obligatorio del enunciado tiene su issue y, al final, su PR. Al redefinir las columnas se conservaron los identificadores de "In progress" y "Done", para que las automatizaciones de GitHub sigan funcionando: un issue cerrado o un PR integrado pasa solo a _Done_.
 
-**Estado actual:** 2 issues en *Done* (Fase 0), 1 en *In review* (#4, deploy, espera el PR de esta fase), 1 en *In progress* (#5, este tablero), 7 en *Ready* (resto de la Fase 1) y 38 en *Backlog*. El código de la app no cambia.
+**Estado actual:** 2 issues en _Done_ (Fase 0), 1 en _In review_ (#4, deploy, espera el PR de esta fase), 1 en _In progress_ (#5, este tablero), 7 en _Ready_ (resto de la Fase 1) y 38 en _Backlog_. El código de la app no cambia.
 
 **Cómo verificar:** abrir https://github.com/users/DemisRincon/projects/3 · `gh project item-list 3 --owner DemisRincon`.
 
