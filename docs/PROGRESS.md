@@ -15,6 +15,25 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — fix(ui): un solo título en la página 404 · Fase 10 · rama `fix/not-found-title` · #45
+
+**Hallazgo al verificar producción (después del PR #78):**
+
+- **La 404 llevaba dos `<title>`:** el "Mini Wallet" del layout y el de la página. El navegador mostraba el correcto, pero el HTML quedaba duplicado.
+- **`/design-system` en producción** mostraba la 404 con el título "Mini Wallet".
+
+**Qué:**
+
+- **`not-found.tsx`** usa `export const metadata` (la plantilla del layout agrega "· Mini Wallet") en lugar de un `<title>` de React.
+- **`/design-system`** da en producción el título de la 404, porque al llamar a `notFound()` desde la página gana la metadata de la página.
+- **El E2E** ahora exige estado 404, un solo `<title>` y el título correcto en ambas rutas.
+
+**`/design-system` sigue respondiendo 200 en producción.** Es el comportamiento documentado de Next: una vez empezado el streaming ya no cambia el estado. La página lleva `noindex` y muestra la 404.
+
+**Resto de producción, verificado:** 404 en español con estado 404, `lang="es-MX"` y CSP con nonce.
+
+---
+
 ## 2026-12-16 — test(e2e): axe espera a que terminen las animaciones · Fase 10 · rama `feat/hardening` · #46
 
 **Hallazgo en la CI del PR #78:** axe midió el contraste del estado "Completada" del comprobante a mitad del fundido (ADR-032), todavía semitransparente, y falló en modo claro. En reposo el contraste pasa: en modo oscuro y en local sí pasó.
