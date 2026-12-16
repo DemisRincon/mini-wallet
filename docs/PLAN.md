@@ -262,14 +262,14 @@ bun run lint && bun run typecheck && bun run test && bun run build
 
 **Objetivo:** backend mock realista con contratos tipados.
 
-- [ ] `mock-db.ts` singleton (`globalThis`) + `seed.ts` con usuarios demo:
+- [x] `mock-db.ts` singleton (`globalThis`) + `seed.ts` con usuarios demo:
   - `demo@wallet.test` / `5512345678` → saldo y movimientos normales
   - `empty@wallet.test` → sin movimientos (estado vacío)
   - `broke@wallet.test` → saldo bajo
   - `error@wallet.test` → falla al cargar Home (estado de error)
   - identificador no registrado → error de login
 - [ ] Repositorios con **interfaces** (`WalletRepository`, `ContactRepository`, `TransferRepository`) → reemplazables por backend real
-- [ ] `latency.ts`: latencia simulada configurable (`MOCK_LATENCY_MS`)
+- [x] `latency.ts`: latencia simulada configurable (`MOCK_LATENCY_MS`)
 - [ ] `http/problem.ts`: respuestas `application/problem+json` tipadas (`code`, `title`, `detail`, `retryable`, `requestId`)
 - [ ] `withSession(handler)`: verifica sesión → 401 problem
 - [ ] Contratos compartidos (schemas Zod de request/response) en `features/*/contracts.ts`

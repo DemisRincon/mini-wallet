@@ -15,6 +15,43 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(server): base de datos en memoria con datos semilla · Fase 4 · rama `feat/server` · #21
+
+**Qué cambió:**
+
+- `server/db/seed.ts`: `seed(now)` genera los datos de demostración a partir de la fecha actual, así que el historial siempre se ve reciente ("Hoy", "Ayer"). Para una misma fecha, el resultado es siempre el mismo. Las cuentas son:
+
+  | Cuenta                                              | Para qué sirve                                                                                           |
+  | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+  | `demo@wallet.test` (también entra con `5512345678`) | Saldo normal y 24 movimientos (entradas, salidas, pendientes y fallidos), suficientes para la paginación |
+  | `empty@wallet.test`                                 | Sin movimientos: estado vacío                                                                            |
+  | `broke@wallet.test`                                 | Saldo de $85.50: fondos insuficientes                                                                    |
+  | `error@wallet.test`                                 | El inicio falla: estado de error                                                                         |
+  | Luis, Sofía, Diego, Valeria                         | Destinatarios. Son cuentas reales de la wallet porque las transferencias son internas (ADR-020, S8)      |
+
+- `server/db/mock-db.ts`: singleton en `globalThis` (sobrevive a la recarga en caliente de `next dev`) y `resetDb()` para los tests.
+- `server/mock/latency.ts`: latencia simulada (`MOCK_LATENCY_MS`) como dependencia inyectable; los tests usan `noDelay`.
+- **ADR-020:** tres supuestos nuevos:
+  - S11: datos en memoria que se reinician en cada arranque en frío de Vercel;
+  - S12: correos `.test`, reservados por el RFC 2606, para no apuntar nunca a una persona real;
+  - S13: los saldos iniciales no se derivan del historial.
+
+**Por qué:** la demo necesita llegar a cada estado de la interfaz (vacío, error, fondos insuficientes y paginación) con solo elegir la cuenta. Los datos viven detrás de los repositorios (#22): cambiar a una base real no toca los servicios ni la API.
+
+**Estado actual:** 328 tests en verde. Los tests verifican:
+
+- que existan las cuentas del plan;
+- que ningún identificador de login se repita;
+- que el historial esté ordenado del más nuevo al más viejo, tenga montos positivos y ninguna fecha futura;
+- que los contactos apunten a cuentas que existen y no a la propia;
+- que el resultado sea determinista.
+
+Lo único sin cubrir en `seed.ts` son los `throw` defensivos ante literales inválidos.
+
+**Cómo verificar:** `bun run test -- server`.
+
+---
+
 ## 2026-12-15 — feat(ui): página `/design-system` · Fase 3 · rama `feat/design-system` · #20
 
 **Qué cambió:**
