@@ -74,6 +74,7 @@ src/
     user.ts · contact.ts · transaction.ts
     transfer/rules.ts · transfer/errors.ts · transfer/types.ts
   server/                       # 'server-only'
+    env.ts                      # variables de entorno validadas con Zod
     session.ts · dal.ts (verifySession, getCurrentUser)
     db/mock-db.ts · db/seed.ts  # singleton en globalThis (sobrevive HMR)
     repositories/*.ts           # interfaces + impl. in-memory
@@ -86,7 +87,7 @@ src/
     transfer/  components/ · hooks/ · store/ · api.ts
   shared/
     ui/        # Design system (primitivas)
-    lib/       cn.ts · format.ts · api-client.ts · env.ts
+    lib/       cn.ts · format.ts · api-client.ts
   test/        setup.ts · factories.ts · msw/
 e2e/           *.spec.ts · fixtures.ts
 ```
@@ -174,7 +175,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [x] Scripts de tests: `test`, `test:watch`, `test:coverage`; `test` incluido en `check`
 - [ ] Script `test:e2e` (Fase 9)
 - [x] Jest 30 + `next/jest` (SWC) + jsdom + Testing Library + user-event + jest-dom; `src/test/setup.ts` ([ADR-019](../DECISIONS.md)). Vitest se descartó: Smart App Control de Windows bloquea su binario nativo
-- [ ] `shared/lib/env.ts` con validación Zod de variables de entorno; `.env.example`
+- [x] `server/env.ts` con validación Zod de variables de entorno (protegido con `server-only`); `.env.example`
 - [x] Limpiar plantilla (SVGs, metadata, `lang="es-MX"`)
 - [ ] **CI** (GitHub Actions, [ADR-017](../DECISIONS.md)): en cada PR y push a `main` → instalar con lockfile congelado → lint → typecheck → tests unitarios con cobertura → build. Caché de dependencias y cancelación de ejecuciones obsoletas
 - [ ] Plantilla de PR (`.github/pull_request_template.md`)

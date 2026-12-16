@@ -11,6 +11,7 @@ const config: Config = {
   testMatch: ["<rootDir>/src/**/*.test.{ts,tsx}"],
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1",
+    "^server-only$": "<rootDir>/src/test/empty-module.ts",
   },
   // Explicit imports from "@jest/globals" are used instead of injected globals.
   injectGlobals: false,

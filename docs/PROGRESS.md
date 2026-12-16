@@ -15,6 +15,24 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — feat: validación de variables de entorno con Zod · Fase 1 · rama `chore/tooling` · #9 (3/3)
+
+**Qué cambió:**
+
+- `src/server/env.ts`: schema de Zod 4 para el entorno del servidor (`NODE_ENV`, `MOCK_LATENCY_MS`, `MOCK_SCENARIOS_OVERRIDE`). `parseServerEnv()` convierte los strings de `process.env` en tipos (número entero acotado, booleano) y, si algo es inválido, lanza un error que lista **todas** las variables mal configuradas y el motivo. El resto del código usará el objeto tipado `env`, nunca `process.env`.
+- `import "server-only"`: si un Client Component importa este módulo, el build falla. En Jest se mapea a un módulo vacío (`src/test/empty-module.ts`), porque `server-only` lanza fuera del runtime de React Server.
+- **Tests escritos antes de la implementación (TDD):** defaults, conversión de tipos, latencias inválidas (`-1`, `10001`, `1.5`, `abc`), booleano inválido y `NODE_ENV` desconocido.
+- `.env.example` documentado. El `.gitignore` excluía todos los `.env*` y ahora permite `.env.example`. El README tiene una sección de variables de entorno.
+- Dependencias: `zod` y `server-only`.
+
+**Por qué:** ADR-008 define que todo dato externo se valida en la frontera, y `process.env` también es entrada externa (`string | undefined`). Fallar al arrancar, con un mensaje claro, es mucho mejor que un `NaN` o un `undefined` que aparece después en medio de una transferencia. El archivo quedó en `server/env.ts` y no en `shared/lib/env.ts` como decía el plan: estas variables son solo del servidor, y `server-only` (ADR-006) garantiza que nunca lleguen al bundle del cliente. El plan se actualizó.
+
+**Estado actual:** #9 completo (plantilla en español, `next.config` y entorno). Todavía nada importa `env`; los servicios mock de la Fase 4 serán los primeros en usarlo. `SESSION_SECRET` se agregará en la Fase 5, cuando exista la sesión, para no exigir hoy una variable que nada usa. `bun run check` pasa con 10 tests.
+
+**Cómo verificar:** `bun run test` · `cp .env.example .env.local`.
+
+---
+
 ## 2026-12-15 — chore: reforzar `next.config` (rutas tipadas y headers de seguridad) · Fase 1 · rama `chore/tooling` · #9 (2/3)
 
 **Qué cambió:**

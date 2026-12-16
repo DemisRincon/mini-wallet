@@ -8,13 +8,13 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 ## Estado actual
 
-|                             |                                                                                                                                             |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Fase**                    | 1 — Fundaciones y tooling (en curso): `.gitattributes` ✅ · deploy ✅ · tablero ✅ · `src/` + TS estricto ✅ · ESLint/Prettier ✅ · Jest ✅ |
-| **Qué se puede probar hoy** | Una portada temporal en español (`bun dev`). La URL de producción la mostrará al integrar la Fase 1.                                        |
-| **Por qué está así**        | Se priorizó definir arquitectura, reglas de negocio y estrategia de testing antes de escribir código.                                       |
-| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                         |
-| **En curso**                | Rama `chore/tooling` · #9: plantilla en español ✅ · `next.config` ✅ · siguiente: validación de env                                        |
+|                             |                                                                                                                                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fase**                    | 1 — Fundaciones y tooling (en curso): `.gitattributes` ✅ · deploy ✅ · tablero ✅ · `src/` + TS estricto ✅ · ESLint/Prettier ✅ · Jest ✅ · plantilla, `next.config` y env ✅ |
+| **Qué se puede probar hoy** | Una portada temporal en español (`bun dev`). La URL de producción la mostrará al integrar la Fase 1.                                                                            |
+| **Por qué está así**        | Se priorizó definir arquitectura, reglas de negocio y estrategia de testing antes de escribir código.                                                                           |
+| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                             |
+| **En curso**                | Rama `chore/tooling` · siguiente: CI con GitHub Actions (#10)                                                                                                                   |
 
 ### ¿Por qué en español?
 
@@ -38,6 +38,19 @@ bun dev
 ```
 
 Abrir http://localhost:3000.
+
+## Variables de entorno
+
+Todas son opcionales y tienen valores por defecto seguros. Se validan al arrancar con Zod (`src/server/env.ts`): con un valor inválido, la app no inicia y muestra qué variable está mal y por qué.
+
+```bash
+cp .env.example .env.local
+```
+
+| Variable                  | Default | Descripción                                                                                                   |
+| ------------------------- | ------- | ------------------------------------------------------------------------------------------------------------- |
+| `MOCK_LATENCY_MS`         | `600`   | Latencia artificial de los servicios mock, en ms (0–10000)                                                    |
+| `MOCK_SCENARIOS_OVERRIDE` | `false` | Permite forzar un escenario de confirmación con el header `x-mock-scenario`. Solo en desarrollo, CI y Preview |
 
 ## Scripts
 
