@@ -14,6 +14,18 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — docs: tablero en GitHub Projects · Fase 1 · rama `chore/tooling`
+
+**Qué cambió:** se creó el tablero público [Mini Wallet — Plan de trabajo](https://github.com/users/DemisRincon/projects/3), vinculado al repositorio, con los 49 issues. Columnas: **Backlog → Ready → In progress → In review → Done**. Vistas: *Tablero* (kanban), *Por fase* (tabla con milestone) y *Requisitos del reto* (filtro `priority: must`). El README y el plan enlazan el tablero.
+
+**Por qué:** completa ADR-018. El tablero muestra el estado real del trabajo de un vistazo, y la vista *Requisitos del reto* permite comprobar que cada requisito obligatorio del enunciado tiene su issue y, al final, su PR. Al redefinir las columnas se conservaron los identificadores de "In progress" y "Done", para que las automatizaciones de GitHub sigan funcionando: un issue cerrado o un PR integrado pasa solo a *Done*.
+
+**Estado actual:** 2 issues en *Done* (Fase 0), 1 en *In review* (#4, deploy, espera el PR de esta fase), 1 en *In progress* (#5, este tablero), 7 en *Ready* (resto de la Fase 1) y 38 en *Backlog*. El código de la app no cambia.
+
+**Cómo verificar:** abrir https://github.com/users/DemisRincon/projects/3 · `gh project item-list 3 --owner DemisRincon`.
+
+---
+
 ## 2026-12-15 — docs: gestión del trabajo con GitHub Projects (ADR-018) · Fase 1 · rama `chore/tooling`
 
 **Qué cambió:** se agrega ADR-018. En GitHub se crearon 16 labels (`type:`, `area:`, `priority:`), 12 milestones (uno por fase, con fecha) y 49 issues: un paso del tamaño de un commit por issue, de la Fase 0 a la 11. Los issues de la Fase 0 están cerrados, con referencia a sus commits y al PR #1, y el milestone de la Fase 0 está cerrado. El plan agrega la regla `Refs #n` en commits y `Closes #n` en PRs.

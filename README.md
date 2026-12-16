@@ -21,7 +21,7 @@ Este proyecto es un ejercicio técnico para **Spin by OXXO**, una fintech mexica
 
 - Plan completo por fases: [`docs/PLAN.md`](docs/PLAN.md)
 - Bitácora commit a commit (qué, por qué y estado): [`docs/PROGRESS.md`](docs/PROGRESS.md)
-- Tablero de trabajo: [issues](https://github.com/DemisRincon/mini-wallet/issues) y [milestones por fase](https://github.com/DemisRincon/mini-wallet/milestones) ([ADR-018](DECISIONS.md#adr-018--gestión-del-trabajo-con-github-projects-issues-y-milestones))
+- Tablero de trabajo: [GitHub Project](https://github.com/users/DemisRincon/projects/3) (Backlog → Ready → In progress → In review → Done), [issues](https://github.com/DemisRincon/mini-wallet/issues) y [milestones por fase](https://github.com/DemisRincon/mini-wallet/milestones) ([ADR-018](DECISIONS.md#adr-018--gestión-del-trabajo-con-github-projects-issues-y-milestones))
 - Flujo de trabajo: cada fase se desarrolla en una rama corta y entra a `main` por Pull Request ([ADR-002](DECISIONS.md#adr-002--flujo-de-git-ramas-cortas-por-fase-con-pull-request-a-main)). Los PRs del repositorio muestran el avance fase por fase.
 
 ## Requisitos

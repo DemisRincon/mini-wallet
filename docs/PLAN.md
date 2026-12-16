@@ -171,7 +171,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [ ] Protección de `main` en GitHub: PR obligatorio + checks de CI en verde
 - [x] **CD — producción** (Vercel, [ADR-017](../DECISIONS.md)): repo conectado; cada merge a `main` despliega en https://mini-wallet-zeta.vercel.app
 - [x] Tablero de trabajo: labels, milestones e issues de todas las fases ([ADR-018](../DECISIONS.md))
-- [ ] GitHub Project (tablero) con columnas y automatizaciones
+- [x] GitHub Project (tablero) con columnas y automatizaciones: https://github.com/users/DemisRincon/projects/3
 - [ ] **CD — previews**: verificar que cada PR recibe su URL de preview (se comprueba con el PR de esta fase)
 - [ ] **CD — variables de entorno** por ambiente (Preview / Production) cuando existan (`MOCK_SCENARIOS_OVERRIDE` solo en Preview)
 - [ ] Dependabot para actualizaciones de dependencias y de GitHub Actions
