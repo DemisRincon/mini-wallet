@@ -15,6 +15,83 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(security): política de autocompletado y corrector ortográfico (G10) · Fase 8.5 · rama `feat/session-hardening` · #68
+
+**Qué:**
+
+- **Revisión de cada campo:** el login ya usaba `username`, y el monto, la búsqueda y el contacto nuevo ya usaban `off`.
+- **Lo nuevo:** se desactiva el corrector ortográfico en el nombre del contacto nuevo y en la búsqueda. El corrector "mejorado" de Chrome manda el texto a un servicio externo, y ahí el texto son nombres de personas.
+- **Pruebas que fijan la política por campo:**
+  - login: `username`, sin autocorrección, sin mayúscula automática y sin corrector;
+  - monto: `off`;
+  - búsqueda: `off` y sin corrector;
+  - contacto nuevo: `off` y sin corrector en sus dos campos.
+- **ADR-022:** una tabla con el porqué de cada campo.
+
+**Estado actual:** con G4, G5, G6, G7 y G10 completos, #67 y #68 se pueden cerrar. Después de este PR siguen G1 (CSP con nonce, #65) y G8, G9 y G11 (#69).
+
+**Cómo verificar:** `bun run test -- login-form recipient-picker new-contact-form amount-input`.
+
+---
+
+## 2026-12-16 — feat(security): aviso antes de que venza la sesión (G4) · Fase 8.5 · rama `feat/session-hardening` · #67
+
+**Qué:**
+
+- **`SessionTimeoutWarning`** (en el layout con sesión): dos minutos antes de que la sesión venza por inactividad muestra "Tu sesión está por terminar", con una cuenta regresiva y el foco en "Seguir en la sesión" (WCAG 2.2.1).
+  - **"Seguir"** llama a `GET /api/me`, que renueva la sesión. Si responde 401, va al login.
+  - **"Salir"** usa la misma Server Action de siempre.
+  - **En cero**, carga `/login?reason=expired` como documento nuevo.
+- **`shared/api/session-activity.ts`:**
+  - `requestJson` registra cada respuesta que no sea 401;
+  - el aviso registra cada cambio de ruta: las dos cosas renuevan la sesión en el servidor.
+- **El mismo número que el servidor:** el layout pasa `SESSION_IDLE_MS`.
+- **Cache Components:**
+  - el reloj se lee solo en efectos (leerlo en el render rompía el prerender);
+  - el aviso va en su propio `Suspense`, porque `usePathname` es información de la petición en `/transfer/receipt/[id]`.
+- **ADR-022** documenta los límites: no considera el tope de 2 h ni sincroniza pestañas. Si se equivoca, avisa de más; el servidor siempre decide.
+
+**Verificado en Chrome con el build de producción**, adelantando el reloj de la página:
+
+- el aviso aparece con el foco en "Seguir" y la cuenta regresiva corre;
+- "Seguir" quita el aviso y sigue en `/home`;
+- al vencer, aparece el login nuevo con "Tu sesión terminó".
+
+**Estado actual:** #67 queda completo (G4, G5 y G7). Sigue G10 (`autocomplete`, #68).
+
+**Cómo verificar:** `bun run test -- session client.test`.
+
+---
+
+## 2026-12-16 — feat(security): el login descarta el documento con datos de la sesión anterior (G7) · Fase 8.5 · rama `feat/session-hardening` · #67
+
+**Qué:**
+
+- **`no-store` verificado en el build de producción, con una sesión real:**
+  - las páginas con sesión (`/home`, `/transfer`, `/transfer/review` y el comprobante) llevan `private, no-cache, no-store`, que Next pone porque son dinámicas;
+  - toda la API lleva `private, no-store`.
+- **Lo que faltaba:** con Cache Components, Next guarda en `<Activity>` las páginas que se dejan (ADR-028). Después de "Salir", el HTML del Home y del formulario, con saldo y contactos, seguía en el documento, oculto.
+- **Corrección:**
+  - `SignedInMarker`, en el layout con sesión, marca el documento;
+  - `FreshDocument`, en el login, carga un documento nuevo si el actual está marcado.
+
+  Cubre "Salir", la sesión vencida y la redirección del DAL.
+
+- **Primer intento descartado:** comparar con la entrada de navegación. Falló en Chrome cuando la pestaña había cargado el documento en `/login`.
+
+**Verificado en Chrome con el build de producción local (puerto 3100, con un secreto solo para esa prueba):**
+
+- después de "Salir", el documento es nuevo y no tiene ni "Saldo disponible" ni los contactos;
+- "Atrás" lleva al login: el proxy ve que no hay sesión;
+- otra cuenta (`broke@`) entra en la misma pestaña y solo ve su saldo ($85.50) y sus contactos;
+- la consola no muestra errores.
+
+**Estado actual:** G7 completo. Falta en #67 el aviso antes de que expire la sesión (G4).
+
+**Cómo verificar:** `bun run test -- fresh-document`.
+
+---
+
 ## 2026-12-16 — fix(transfer): datos frescos y estado limpio al volver a una página · Fase 8 · rama `feat/transfer-submit` · ADR-028
 
 **Qué encontró la verificación en Chrome (localhost):** con Cache Components, Next 16 conserva las páginas que se dejan dentro de `<Activity>`. Por eso:

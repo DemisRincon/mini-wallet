@@ -38,6 +38,7 @@ export function RecipientPicker({ contacts, value, onChange, error, ref }: Recip
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           autoComplete="off"
+          spellCheck={false}
         />
       ) : null}
 

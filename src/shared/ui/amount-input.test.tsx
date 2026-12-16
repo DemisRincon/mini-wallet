@@ -88,3 +88,10 @@ describe("AmountInput", () => {
     await expectNoAxeViolations(container);
   });
 });
+
+describe("AmountInput — autofill (ADR-022, G10)", () => {
+  it("never suggests amounts typed before", () => {
+    render(<Harness />);
+    expect(screen.getByRole("textbox")).toHaveAttribute("autocomplete", "off");
+  });
+});

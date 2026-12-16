@@ -991,7 +991,42 @@ Se usa el **App Router**.
 >   - El proxy solo revisa la firma y la expiración: es optimista, y en serverless puede correr donde el registro no está compartido.
 >   - El módulo `session-cookie.ts` no carga los servicios, para que el proxy no dependa de la DB.
 > - **Bug corregido.** Antes, una sesión con firma válida pero inútil (cuenta borrada y, con G5, sesión revocada) rebotaba entre el DAL (`/login`) y el proxy (`/home`) en un bucle de redirecciones. Ahora el DAL envía a `/login?reason=expired`; el proxy deja pasar esa URL, borra la cookie y el login muestra el aviso.
-> - **Pendiente de G4:** un aviso antes de cerrar la sesión, con opción de seguir conectado. Queda en el issue #67, junto con G7.
+> - **G10 (2026-12-16, Fase 8.5), con pruebas que fijan la política:**
+>
+>   | Campo                                  | Atributos                                                                              | Por qué                                                                                                                                                        |
+>   | -------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+>   | Identificador del login                | `autocomplete="username"`, sin autocorrección, sin mayúscula automática, sin corrector | El gestor de contraseñas ayuda donde corresponde                                                                                                               |
+>   | Monto                                  | `off`                                                                                  | Nunca sugiere montos escritos antes. `transaction-amount` existe en la especificación, pero casi ningún navegador lo usa, y sugerir montos no le sirve a nadie |
+>   | Contacto nuevo: identificador y nombre | `off`, sin corrector                                                                   | Son datos de **otra** persona: el navegador no debe llenarlos con los propios                                                                                  |
+>   | Búsqueda de contactos                  | `off`, sin corrector                                                                   | El corrector "mejorado" de Chrome manda el texto a un servicio externo, y aquí el texto son nombres de personas                                                |
+>
+> - **Aviso de G4 (2026-12-16, Fase 8.5):** dos minutos antes de que la sesión venza por inactividad aparece "Tu sesión está por terminar". Muestra una cuenta regresiva y dos botones: "Seguir en la sesión" y "Salir". Cumple WCAG 2.2.1 (Timing Adjustable).
+>   - **Cómo estima el navegador el vencimiento:** desde su último contacto con el servidor. Cada navegación (el proxy) y cada respuesta de la API que no sea 401 (`withSession`) renuevan la sesión allá. `requestJson` y los cambios de ruta registran ese contacto (`shared/api/session-activity.ts`).
+>   - **"Seguir"** llama a `GET /api/me`, que renueva la sesión. Si responde 401, la sesión ya terminó.
+>   - **Al llegar a cero**, el navegador carga `/login?reason=expired` como documento nuevo, para no dejar nada en `<Activity>`.
+>   - **El número es el mismo del servidor:** el layout le pasa `SESSION_IDLE_MS` al componente.
+>   - **Límites:**
+>     - no considera el tope absoluto de 2 horas; al llegar a ese tope, el servidor manda al login en la siguiente petición, con "Tu sesión terminó";
+>     - no sincroniza varias pestañas.
+>       En los dos casos se equivoca hacia "avisar de más", nunca hacia una sesión más larga: el servidor siempre decide.
+>   - **Cache Components:**
+>     - el reloj se lee solo en efectos, porque leerlo en el render rompía el prerender;
+>     - el componente va en su propio `Suspense`, porque `usePathname` en una ruta con parámetros es información de la petición.
+>
+> **Implementación de G7 (2026-12-16, Fase 8.5):**
+>
+> - **`no-store` ya estaba, verificado en el build de producción.** Next manda `private, no-cache, no-store, max-age=0, must-revalidate` en `/home`, `/transfer`, `/transfer/review` y el comprobante, porque son dinámicas. Nuestro `handle` manda `private, no-store` en toda la API. Los E2E de la Fase 9 lo comprueban.
+> - **Lo que faltaba era la memoria del navegador, no la caché HTTP.** Con Cache Components, Next guarda en `<Activity>` las páginas que se dejan (ADR-028). Después de "Salir", el saldo y los movimientos seguían en el documento, ocultos, y el estado local, como la lista de contactos de un formulario, podía llegar a la siguiente sesión en la misma pestaña.
+> - **Corrección:**
+>   - el área con sesión marca el documento (`SignedInMarker`, estado de módulo);
+>   - si el login aparece en un documento marcado, se carga de nuevo como documento nuevo (`FreshDocument`).
+>     Esto cubre todas las salidas, no solo "Salir": también la sesión vencida y la redirección del DAL. Es la recomendación de la guía de Next para el logout: una carga completa.
+> - **Por qué no un Route Handler con un `POST` nativo para salir:** solo cubriría "Salir", no la sesión vencida.
+> - **Por qué no comparar con la entrada de navegación del documento:** lo intenté primero y falló en Chrome. Si la pestaña cargó el documento en `/login` y después entró, la entrada sigue diciendo `/login`.
+> - **Verificado en Chrome con el build de producción:**
+>   - después de "Salir", el documento es nuevo, sin saldo ni contactos;
+>   - "Atrás" dos veces lleva al login, porque el proxy revisa la sesión;
+>   - otra cuenta entra en la misma pestaña y solo ve lo suyo.
 
 ---
 
@@ -1176,4 +1211,4 @@ Se usa el **App Router**.
 ### Consecuencias
 
 - Cuatro pruebas montan los componentes dentro de `<Activity>` y lo ocultan y lo muestran (`refresh-on-return`, `transfer-form`, `transfer-review`). Las del formulario y el resumen fallan si se quita la corrección.
-- **Pendiente para G7 (#67):** al cerrar sesión, el HTML de la sesión anterior queda oculto en el documento. Se corrige con un logout que recarga el documento completo, en la Fase 8.5.
+- **G7 (#67), resuelto en la Fase 8.5:** al llegar al login en un documento que mostró el área con sesión, se carga uno nuevo (`FreshDocument`; detalles en ADR-022).

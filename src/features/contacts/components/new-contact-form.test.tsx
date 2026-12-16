@@ -126,3 +126,15 @@ describe("NewContactForm", () => {
     expect(toggle).toHaveFocus();
   });
 });
+
+describe("NewContactForm — autofill (ADR-022, G10)", () => {
+  it("never fills someone else's data with the person's own, nor spellchecks it", async () => {
+    const { user, toggle } = setup();
+    await user.click(toggle);
+    for (const name of ["Correo o celular", "Nombre (opcional)"]) {
+      const field = screen.getByRole("textbox", { name });
+      expect(field).toHaveAttribute("autocomplete", "off");
+      expect(field).toHaveAttribute("spellcheck", "false");
+    }
+  });
+});

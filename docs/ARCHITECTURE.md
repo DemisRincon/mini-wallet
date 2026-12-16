@@ -78,23 +78,28 @@ Un componente por archivo; el nombre del archivo es el del componente en kebab-c
 
 ### `features/auth/`
 
-| Componente           | Archivo                               | S/C | Para qué                                                             |
-| -------------------- | ------------------------------------- | --- | -------------------------------------------------------------------- |
-| `LoginFormSection`   | `components/login-form-section.tsx`   | S   | Lee `?returnTo=`, lo valida y renderiza el formulario                |
-| `LoginForm`          | `components/login-form.tsx`           | C   | `useActionState`, validación en el navegador y errores               |
-| `LoginSubmitButton`  | `components/login-submit-button.tsx`  | C   | Botón "Entrar" con el estado pendiente de `useFormStatus`            |
-| `LoginFormSkeleton`  | `components/login-form-skeleton.tsx`  | S   | Mismo tamaño que el formulario mientras se lee `returnTo`            |
-| `DemoAccounts`       | `components/demo-accounts.tsx`        | S   | Cuentas de prueba para quien revisa el reto (ADR-020, S15)           |
-| `LogoutButton`       | `components/logout-button.tsx`        | S   | Formulario con la Server Action `logout`                             |
-| `SessionEndedNotice` | `components/session-ended-notice.tsx` | S   | "Tu sesión terminó" en el login, cuando la URL trae `reason=expired` |
+| Componente              | Archivo                                  | S/C | Para qué                                                                                                                                                         |
+| ----------------------- | ---------------------------------------- | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LoginFormSection`      | `components/login-form-section.tsx`      | S   | Lee `?returnTo=`, lo valida y renderiza el formulario                                                                                                            |
+| `LoginForm`             | `components/login-form.tsx`              | C   | `useActionState`, validación en el navegador y errores                                                                                                           |
+| `LoginSubmitButton`     | `components/login-submit-button.tsx`     | C   | Botón "Entrar" con el estado pendiente de `useFormStatus`                                                                                                        |
+| `LoginFormSkeleton`     | `components/login-form-skeleton.tsx`     | S   | Mismo tamaño que el formulario mientras se lee `returnTo`                                                                                                        |
+| `DemoAccounts`          | `components/demo-accounts.tsx`           | S   | Cuentas de prueba para quien revisa el reto (ADR-020, S15)                                                                                                       |
+| `LogoutButton`          | `components/logout-button.tsx`           | S   | Formulario con la Server Action `logout`                                                                                                                         |
+| `SessionEndedNotice`    | `components/session-ended-notice.tsx`    | S   | "Tu sesión terminó" en el login, cuando la URL trae `reason=expired`                                                                                             |
+| `SignedInMarker`        | `components/signed-in-marker.tsx`        | C   | En el layout con sesión: marca que este documento mostró datos privados                                                                                          |
+| `FreshDocument`         | `components/fresh-document.tsx`          | C   | En el login: si el documento mostró el área con sesión, carga uno nuevo y descarta lo que Next guardó en `<Activity>` (G7)                                       |
+| `SessionTimeoutWarning` | `components/session-timeout-warning.tsx` | C   | Dos minutos antes de vencer por inactividad: cuenta regresiva, "Seguir en la sesión" (`GET /api/me` renueva) y "Salir"; en cero, login como documento nuevo (G4) |
 
-| Módulo          | Qué es                                               |
-| --------------- | ---------------------------------------------------- |
-| `actions.ts`    | Server Actions `login` y `logout`                    |
-| `schemas.ts`    | `loginSchema`, el estado inicial e `identifierError` |
-| `return-to.ts`  | `safeReturnTo`: evita el open redirect               |
-| `messages.ts`   | Mensajes de error del login en español               |
-| `auth.types.ts` | `LoginState`                                         |
+| Módulo                  | Qué es                                                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `actions.ts`            | Server Actions `login` y `logout`                                                                                  |
+| `signed-in-document.ts` | `markSignedIn`, `wasSignedIn` (estado del módulo, vive lo que el documento), `reloadDocument` y `goToSessionEnded` |
+| `session-countdown.ts`  | `formatCountdown`: "1:05"                                                                                          |
+| `schemas.ts`            | `loginSchema`, el estado inicial e `identifierError`                                                               |
+| `return-to.ts`          | `safeReturnTo`: evita el open redirect                                                                             |
+| `messages.ts`           | Mensajes de error del login en español                                                                             |
+| `auth.types.ts`         | `LoginState`                                                                                                       |
 
 ### `features/wallet/`
 
@@ -222,10 +227,11 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<mód
 
 ## Cliente de la API (`src/shared/api/`)
 
-| Módulo       | Qué es                                                                                                                                                                        |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `problem.ts` | Contrato de errores RFC 9457, compartido por servidor y cliente (ADR-013)                                                                                                     |
-| `client.ts`  | `requestJson(url, schema, options)`: `fetch` tipado que **nunca lanza**. Devuelve `Result`, valida la respuesta con Zod y distingue `NETWORK_ERROR`, `TIMEOUT` y `UNEXPECTED` |
+| Módulo                | Qué es                                                                                                                                                                        |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `problem.ts`          | Contrato de errores RFC 9457, compartido por servidor y cliente (ADR-013)                                                                                                     |
+| `client.ts`           | `requestJson(url, schema, options)`: `fetch` tipado que **nunca lanza**. Devuelve `Result`, valida la respuesta con Zod y distingue `NETWORK_ERROR`, `TIMEOUT` y `UNEXPECTED` |
+| `session-activity.ts` | Último contacto con el servidor (`touchSession`), para estimar cuándo vence la sesión por inactividad                                                                         |
 
 ## Servidor (`src/server/`)
 

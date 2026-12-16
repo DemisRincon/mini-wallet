@@ -3,6 +3,7 @@ import { err, ok } from "@/domain/shared/result";
 import type { Result } from "@/domain/shared/result.types";
 import type { ApiFailure, RequestOptions } from "./client.types";
 import { problemSchema } from "./problem";
+import { touchSession } from "./session-activity";
 
 export const DEFAULT_TIMEOUT_MS = 10_000;
 
@@ -50,6 +51,8 @@ export async function requestJson<S extends z.ZodType>(
     return err(clientFailure(timedOut ? "TIMEOUT" : "NETWORK_ERROR", null));
   }
 
+  // Any answer but 401 renewed the session's idle expiry on the server.
+  if (response.status !== 401) touchSession();
   const json: unknown = await response.json().catch(() => undefined);
 
   if (!response.ok) {
