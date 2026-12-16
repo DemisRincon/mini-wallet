@@ -15,6 +15,35 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — feat(ui): tokens de diseño y tema · Fase 3 · rama `feat/design-system` · #17
+
+**Qué cambió:**
+
+- `src/app/globals.css`: tokens semánticos (ADR-016).
+  - **Colores por función** (`bg`, `surface`, `surface-raised`, `border`, `border-strong`, `text`, `text-muted`, `brand*`, `focus`, `success`, `danger`, `warning`, `info` y sus variantes `-subtle`), con modo oscuro por `prefers-color-scheme` que solo cambia las variables.
+  - **Marca: índigo propio**, que no imita a Spin ni a OXXO.
+  - **Escala tipográfica de 4 roles** (`display`, `title`, `body`, `caption`), espaciado base de 4 px, 3 radios, 3 sombras que siguen el tema, curvas de animación, duraciones (`duration-fast`) y capas con nombre (`z-toast`).
+  - `prefers-reduced-motion` desactiva las animaciones, y hay un foco visible global.
+  - La utilidad `app-container` da una columna de ancho de app (28 rem), centrada.
+- **Se eliminó la paleta por tonos de Tailwind** y su escala de texto, radios y sombras (`--color-*: initial`): solo existen los tokens del sistema.
+- `src/app/theme.test.ts`: lee `globals.css` y verifica el **contraste WCAG 2.2 AA en claro y oscuro**: 4.5:1 para texto y 3:1 para bordes de controles y foco. También verifica que el `theme-color` del navegador coincida con `--bg`.
+- `layout.tsx`: `viewport` con `colorScheme: "light dark"` y `themeColor` por esquema de color, siguiendo la guía de `generateViewport` incluida en Next.
+- La portada usa tokens semánticos en lugar de `text-neutral-*`.
+- **Integrado antes de esta rama:** el PR #57 de Dependabot (TypeScript 5.9 → 6.0.3). Está dentro del rango de peers de `typescript-eslint` y `eslint-config-next` (`<6.1.0`); se actualizó contra el `main` con el dominio antes de integrarlo y la CI pasó completa (ADR-017).
+
+**Por qué:** con un design system basado en tokens, un cambio de marca o de tema se hace en un solo archivo. Eliminar la paleta por defecto evita que alguien se salte el sistema sin darse cuenta. El contraste depende de los datos (los colores), y por eso se prueba con datos: un cambio de color que lo rompa no llega a `main`.
+
+**Estado actual:** 209 tests en verde.
+
+- **Contraste más bajo:** 3.34:1 para el borde de controles en oscuro, donde el mínimo es 3. El texto secundario queda en 5.68:1 en claro.
+- **Mutación:** al aclarar `text-muted`, fallaron 3 tests; el archivo se restauró.
+- **Build de producción:** las meta etiquetas `theme-color` y `color-scheme` están presentes, `--color-red-500` y `text-neutral` no aparecen en el CSS (12.5 KB), y un build de prueba confirmó que se generan `z-toast` y `duration-fast`.
+- **Corrección:** al documentar se afirmó primero que Tailwind v4 no tiene namespaces de `z-index` ni de duración. El código fuente lo desmintió, y se cambió a esos namespaces.
+
+**Cómo verificar:** `bun run test -- theme` · `bun dev` y cambiar el tema del sistema operativo.
+
+---
+
 ## 2026-12-15 — docs: supuestos de alcance justificados (ADR-020) · Fase 2 · rama `docs/scope-assumptions` · #59
 
 **Qué cambió:**

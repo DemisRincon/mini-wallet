@@ -544,6 +544,14 @@ Una app financiera transmite confianza a través de la consistencia visual: el m
 - Las variantes son parte del tipo: `<Button variant="danjer">` no compila.
 - Las features componen primitivas; casi no escriben clases de estilo propias.
 
+### Precisiones de la implementación (2026-12-15, #17)
+
+- **Color de marca: índigo propio** (`#4338ca` en claro, `#8c8ffa` en oscuro). Se eligió un tono que se distinga del verde de éxito, del rojo de error y del ámbar de advertencia, para que la marca nunca se confunda con un estado. No imita la identidad de Spin ni la de OXXO (ver la decisión de identidad propia arriba).
+- **Solo existen tokens semánticos:** `--color-*: initial` elimina la paleta por tonos de Tailwind, y lo mismo se hace con la escala de texto, los radios y las sombras. `text-red-600` o `text-sm` simplemente no generan CSS, así que nadie puede saltarse el sistema sin darse cuenta.
+- **Escala tipográfica de cuatro roles:** `display` (saldo y títulos grandes), `title`, `body` y `caption`. El tamaño, el interlineado y el peso viajan juntos en el token.
+- **Contraste verificado por un test:** `src/app/theme.test.ts` lee `globals.css` y comprueba en los dos modos que cada combinación de texto y fondo alcance 4.5:1 (WCAG 1.4.3) y que los bordes de controles y el foco alcancen 3:1 (WCAG 1.4.11). Si un cambio de color rompe el contraste, la CI falla. El mismo test asegura que el `theme-color` del navegador coincida con `--bg`.
+- **Duraciones y capas con nombre:** `--transition-duration-fast`/`-normal` y `--z-index-header`/`-overlay`/`-toast` generan `duration-fast` y `z-toast`. Son namespaces de Tailwind v4 que no aparecen en su `theme.css`: se confirmó en el código fuente (`themeKeys`) y en un build. Así no hay números mágicos de `z-index` dispersos.
+
 ---
 
 ## ADR-017 — CI/CD: GitHub Actions + Vercel con previews por PR

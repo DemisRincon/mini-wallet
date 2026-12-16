@@ -231,10 +231,10 @@ bun run lint && bun run typecheck && bun run test && bun run build
 
 **Tokens (`src/app/globals.css` con `@theme`):**
 
-- [ ] Color semántico (no por tono): `--color-bg`, `surface`, `surface-raised`, `border`, `text`, `text-muted`, `brand`, `brand-fg`, `success`, `danger`, `warning`, `info` (+ variantes `-subtle`). Modo oscuro vía `prefers-color-scheme` cambiando solo variables. Contraste **WCAG AA** verificado.
-- [ ] Tipografía: escala (`display`, `title`, `body`, `caption`), `tabular-nums` para montos, fuente Geist ya instalada
-- [ ] Espaciado (base 4px), radios (`sm/md/lg/full`), sombras (2–3 niveles), z-index, duraciones/curvas de animación; `prefers-reduced-motion`
-- [ ] Breakpoints: mobile-first; contenedor `max-w-md` centrado en desktop (look de app)
+- [x] Color semántico (no por tono): `--color-bg`, `surface`, `surface-raised`, `border`, `text`, `text-muted`, `brand`, `brand-fg`, `success`, `danger`, `warning`, `info` (+ variantes `-subtle`). Modo oscuro vía `prefers-color-scheme` cambiando solo variables. Contraste **WCAG AA** verificado.
+- [x] Tipografía: escala (`display`, `title`, `body`, `caption`), `tabular-nums` para montos, fuente Geist ya instalada
+- [x] Espaciado (base 4px), radios (`sm/md/lg/full`), sombras (2–3 niveles), z-index, duraciones/curvas de animación; `prefers-reduced-motion`
+- [x] Breakpoints: mobile-first; contenedor `max-w-md` centrado en desktop (look de app)
 
 **Primitivas (`shared/ui/`)** con `cva` + `tailwind-merge` (`cn()`), `forwardRef`/ref-as-prop, props tipadas:
 
