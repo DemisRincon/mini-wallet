@@ -1011,6 +1011,10 @@ Se usa el **App Router**.
 >   - los errores, que no filtran detalles;
 >   - `dangerouslySetInnerHTML` y `eval`, que no se usan.
 >
+>   **Después, `/security-review` sobre toda la rama** (CSP, auditoría y las correcciones): ningún hallazgo con más de 80 % de confianza. Dos notas de bajo impacto, aceptadas:
+>   - en desarrollo, el seudónimo usa la llave pública de desarrollo;
+>   - el `console.error` del login fallido ya existía antes de la rama.
+>
 > - **G8 (2026-12-16, Fase 8.5):** auditoría en `server/audit`: una línea JSON por evento en stdout, donde Vercel o cualquier colector la recoge.
 >   - **Eventos:**
 >     - el inicio de sesión: logrado, fallido y bloqueado;

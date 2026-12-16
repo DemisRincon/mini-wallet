@@ -430,7 +430,7 @@ Va después de la Fase 8, para que existan todos los endpoints, y antes de la Fa
 - [x] G8 · Logs de auditoría estructurados con `requestId`, sin datos personales: `server/audit`, una línea JSON por evento de sesión, dinero, contactos y límites; los intentos sin cuenta van por seudónimo HMAC
 - [x] G9 · `bun audit` en CI: `--prod` sin ninguna vulnerabilidad y todo el árbol sin altas ni críticas (`bun run audit:deps`)
 - [x] G10 · Atributos `autocomplete` correctos: `username` en el login; `off` y sin corrector ortográfico en el monto, el contacto nuevo y la búsqueda (pruebas por campo)
-- [ ] G11 · `/security-review` sobre todo el código
+- [x] G11 · `/security-review` sobre todo el código: la revisión manual encontró y corrigió tres hallazgos; `/security-review` sobre la rama, sin hallazgos de alta confianza
 
 **Tests:** cada control con su prueba unitaria o de API; en la Fase 9, los E2E de la CSP (sin violaciones en consola), del 429, de la expiración por inactividad y del botón "atrás" tras el logout.
 

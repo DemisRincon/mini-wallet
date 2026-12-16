@@ -15,6 +15,19 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — docs(security): resultado de `/security-review` (G11) · Fase 8.5 · rama `feat/security-csp` · #69
+
+**Qué:** `/security-review` revisó toda la rama: CSP, auditoría, `bun audit` y las tres correcciones de G11. **No encontró ninguna vulnerabilidad con más de 80 % de confianza.**
+
+**Dos notas de bajo impacto, aceptadas y documentadas en ADR-022:**
+
+- en desarrollo, el seudónimo de la auditoría usa la llave pública de desarrollo;
+- el `console.error` del login fallido ya existía antes de la rama.
+
+**Con esto, la Fase 8.5 está completa:** G1 a G11.
+
+---
+
 ## 2026-12-16 — fix(security): tres hallazgos de la revisión de seguridad (G11) · Fase 8.5 · rama `feat/security-csp` · #69
 
 **Qué encontró la revisión manual de todo el código, y cómo se corrigió:**
