@@ -15,6 +15,28 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — feat(domain): validación del identificador de login · Fase 2 · rama `feat/domain` · #15
+
+**Qué cambió:**
+
+- `src/domain/identity/identifier.ts`:
+  - `parseIdentifier` devuelve `Result<Identifier, IdentifierError>`, donde `Identifier` es una unión discriminada: `{ kind: "email", value: Email }` o `{ kind: "phone", value: MxPhone }`, ambos con tipo de marca.
+  - Hay tres errores, para que la interfaz pueda decir exactamente qué está mal: `IDENTIFIER_REQUIRED`, `INVALID_EMAIL` e `INVALID_PHONE`.
+  - `identifierSchema` es un schema de Zod construido sobre la misma función. Lo usarán el formulario y la API (ADR-008).
+- **Correo:** se recorta y se pasa a minúsculas; se valida con `z.email()` y un máximo de 254 caracteres (RFC 5321).
+- **Celular mexicano:** acepta espacios, guiones, puntos, paréntesis y `+52`, y lo normaliza a 10 dígitos (`"+52 (55) 1234-5678"` → `"5512345678"`). Rechaza números que empiezan con 0 o 1 (en México no existen), otros países y `52` sin `+` (ambiguo).
+- **Cómo se decide el tipo:** si el texto tiene solo dígitos y separadores es un celular; si no, se trata como correo. Así, alguien que escribe `ana` recibe el mensaje del correo y no el del celular.
+- `src/domain/messages.ts`: textos para la persona usuaria en español, centralizados y mapeados por código. Por ahora tiene los del identificador; los de transferencias llegan con #16.
+- Tests escritos antes de la implementación: 32 casos nuevos. Incluyen los mensajes exactos en español que produce el schema de Zod.
+
+**Por qué:** en México la gente entra a las wallets con su correo o con su celular, y escribe el celular de muchas formas. Normalizar en el dominio hace que `55-1234-5678` y `+52 55 1234 5678` sean la misma cuenta. Los mensajes se guardan aparte de la lógica: el dominio devuelve códigos y un solo archivo los convierte en texto, así que el contenido se revisa en un solo lugar.
+
+**Estado actual:** 114 tests en verde y 100 % de cobertura en `domain/`. Para confirmar que los tests protegen la regla del celular, se aceptó temporalmente cualquier número de 10 dígitos: fallaron 2 tests (`0512345678` y `1512345678`). El archivo se restauró.
+
+**Cómo verificar:** `bun run test:coverage`.
+
+---
+
 ## 2026-12-15 — feat(domain): dinero en centavos · Fase 2 · rama `feat/domain` · #14
 
 **Qué cambió:** nuevo archivo `src/domain/money/money.ts`.
