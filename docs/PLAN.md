@@ -403,6 +403,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
   - desconocido → genérico + código de soporte
 - [x] Comprobante SSR (`/transfer/receipt/[transferId]`): folio, fecha/hora, monto, destinatario, saldo resultante, estado; "Volver al inicio", compartir (Web Share API con fallback a copiar)
 - [x] Al éxito: limpiar borrador y `router.replace` al comprobante; el botón atrás no permite re-enviar. No hace falta `router.refresh()`: las páginas dinámicas no se guardan en la caché del router (`staleTimes.dynamic` es 0 desde Next 15)
+- [x] Volver a una página conservada en `<Activity>` (Next 16 con Cache Components) muestra saldo fresco, sin errores viejos y con un intento de envío nuevo (ADR-028)
 - [x] Indicador offline (`navigator.onLine`): un aviso, **sin deshabilitar** "Enviar" (ADR-026); un envío sin red cae en el escenario de red con "Reintentar" (ADR-027)
 
 **Tests:** `api-client` (fake timers: timeout, red, problem+json), `useTransferSubmission` con `renderHook` y la API simulada en la frontera del módulo, sin MSW (ADR-027) (cada escenario, reintento misma key, doble click), `TransferResult` por estado.

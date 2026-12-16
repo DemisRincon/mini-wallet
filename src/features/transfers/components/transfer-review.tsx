@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import type { TransferFormData } from "@/server/queries/transfer.types";
 import type { TransferDto } from "../contracts";
 import { useTransferDraft, useTransferDraftHydrated } from "../draft/use-transfer-draft";
@@ -27,6 +27,18 @@ export function TransferReview(data: TransferFormData) {
   const key = useTransferDraft((s) => s.idempotencyKey);
   const reset = useTransferDraft((s) => s.reset);
   const [sent, setSent] = useState(false);
+  // Next keeps this page in <Activity> after leaving it, with its state. Each visit is
+  // a new attempt: when the page is hidden, forget "sent" and start a fresh
+  // submission (the key remounts TransferConfirmation). Without this, the next
+  // transfer would open on "Envío realizado" or on the last attempt's error.
+  const [visit, setVisit] = useState(0);
+  useLayoutEffect(
+    () => () => {
+      setSent(false);
+      setVisit((n) => n + 1);
+    },
+    [],
+  );
   const review = hydrated ? buildReview(data, { amount, contactId }) : null;
 
   // Stable while the same transfer is on screen, so the submission hook keeps its state.
@@ -65,7 +77,12 @@ export function TransferReview(data: TransferFormData) {
   return (
     <div className="flex flex-col gap-6">
       <TransferSummary {...review} />
-      <TransferConfirmation request={request} balance={data.balance} onSucceeded={onSucceeded} />
+      <TransferConfirmation
+        key={`${request.key}:${visit}`}
+        request={request}
+        balance={data.balance}
+        onSucceeded={onSucceeded}
+      />
     </div>
   );
 }

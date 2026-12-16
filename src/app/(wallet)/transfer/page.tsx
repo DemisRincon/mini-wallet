@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { TransferFormSection } from "@/features/transfers/components/transfer-form-section";
 import { TransferFormSkeleton } from "@/features/transfers/components/transfer-form-skeleton";
 import { TransferSteps } from "@/features/transfers/components/transfer-steps";
+import { RefreshOnReturn } from "@/shared/ui/refresh-on-return";
 import { SectionErrorBoundary } from "@/shared/ui/section-error-boundary";
 
 export const metadata: Metadata = { title: "Enviar dinero" };
@@ -11,6 +12,7 @@ export const metadata: Metadata = { title: "Enviar dinero" };
 export default function TransferPage() {
   return (
     <>
+      <RefreshOnReturn />
       <h1 className="text-title">Enviar dinero</h1>
       <TransferSteps current={0} />
       <SectionErrorBoundary title="No pudimos preparar el envío">

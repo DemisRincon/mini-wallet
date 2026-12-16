@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Activity } from "react";
 import type { Cents } from "@/domain/money/money.types";
 import type { UserId } from "@/domain/shared/ids.types";
 import { ok } from "@/domain/shared/result";
@@ -101,5 +102,33 @@ describe("TransferReview", () => {
     expect(saved.state.idempotencyKey).not.toBe(KEY);
     // Forgetting the draft must not bounce the page back to step 1.
     expect(replace).not.toHaveBeenCalledWith("/transfer");
+  });
+});
+
+describe("TransferReview — coming back to a page Next kept in <Activity>", () => {
+  it("starts a fresh attempt with the current draft, not the last one's outcome", async () => {
+    saveDraft("250.50", "ct_demo_1");
+    sendTransfer.mockResolvedValue(ok({ transactionId: "tr_1" }));
+    const user = userEvent.setup();
+    const page = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <TransferDraftProvider ownerId="usr_demo">
+          <TransferReview {...DATA} />
+        </TransferDraftProvider>
+      </Activity>
+    );
+    const { rerender } = render(page("visible"));
+    await user.click(await screen.findByRole("button", { name: "Enviar $250.50" }));
+    await screen.findByText("Envío realizado. Abriendo tu comprobante…");
+
+    // Meanwhile, in step 1, the person prepares a second transfer.
+    rerender(page("hidden"));
+    saveDraft("100", "ct_demo_1");
+    replace.mockReset();
+    rerender(page("visible"));
+
+    expect(await screen.findByRole("button", { name: "Enviar $100.00" })).toBeInTheDocument();
+    expect(screen.queryByText("Envío realizado. Abriendo tu comprobante…")).not.toBeInTheDocument();
+    expect(replace).not.toHaveBeenCalled();
   });
 });

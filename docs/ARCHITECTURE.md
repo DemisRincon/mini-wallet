@@ -51,29 +51,30 @@ Un componente por archivo; el nombre del archivo es el del componente en kebab-c
 
 ### `shared/ui/`: design system (ADR-016)
 
-| Componente             | Archivo                      | S/C | Para qué                                                                                                     |
-| ---------------------- | ---------------------------- | --- | ------------------------------------------------------------------------------------------------------------ |
-| `Button`               | `button.tsx`                 | S   | Variantes `primary`, `secondary`, `ghost` y `danger` (en `button.variants.ts`); `loading` con `aria-busy`    |
-| `ButtonLink`           | `button-link.tsx`            | S   | Enlace (`next/link`) con el aspecto de `Button`: conserva el prefetch y el rol de enlace                     |
-| `TextField`            | `text-field.tsx`             | C   | Label, ayuda y error asociados por `aria-describedby`                                                        |
-| `AmountInput`          | `amount-input.tsx`           | C   | Monto con máscara es-MX; la lógica pura está en `amount-mask.ts`                                             |
-| `Spinner`              | `spinner.tsx`                | S   | Indicador de carga                                                                                           |
-| `Skeleton`             | `skeleton.tsx`               | S   | Espacio reservado mientras llega el contenido                                                                |
-| `EmptyState`           | `empty-state.tsx`            | S   | Sin datos y una acción sugerida                                                                              |
-| `ErrorState`           | `error-state.tsx`            | S   | Error con "Reintentar"                                                                                       |
-| `Alert`                | `alert.tsx`                  | S   | Avisos `info`, `success`, `warning` y `danger` con su rol ARIA                                               |
-| `OfflineNotice`        | `offline-notice.tsx`         | C   | "Estás sin conexión" solo mientras el navegador no tiene red (`useOnlineStatus`)                             |
-| `Card`                 | `card.tsx`                   | S   | Superficie con borde y sombra                                                                                |
-| `ListItem`             | `list-item.tsx`              | S   | Fila con elemento inicial, título, descripción y elemento final                                              |
-| `Avatar`               | `avatar.tsx`                 | S   | Iniciales con un color estable; la lógica pura está en `avatar.utils.ts`                                     |
-| `Badge`                | `badge.tsx`                  | S   | Etiqueta con tono                                                                                            |
-| `StatusPill`           | `status-pill.tsx`            | S   | Estado de un movimiento (Completada, Pendiente o Fallida)                                                    |
-| `Money`                | `money.tsx`                  | S   | Monto MXN con signo según la dirección                                                                       |
-| `Stepper`              | `stepper.tsx`                | S   | Pasos del flujo de transferencia                                                                             |
-| `SkipLink`             | `skip-link.tsx`              | S   | "Saltar al contenido" (WCAG 2.4.1)                                                                           |
-| `SectionErrorBoundary` | `section-error-boundary.tsx` | C   | Error boundary de una sección (`catchError` de `next/error`); `retry()` vuelve a pedir sus Server Components |
-| `SectionErrorFallback` | `section-error-fallback.tsx` | C   | `ErrorState` con "Reintentar" y su estado de carga (`useTransition`); no muestra el error                    |
-| `Toaster`              | `toaster.tsx`                | S   | Contenedor de sonner con los tokens del design system                                                        |
+| Componente             | Archivo                      | S/C | Para qué                                                                                                           |
+| ---------------------- | ---------------------------- | --- | ------------------------------------------------------------------------------------------------------------------ |
+| `Button`               | `button.tsx`                 | S   | Variantes `primary`, `secondary`, `ghost` y `danger` (en `button.variants.ts`); `loading` con `aria-busy`          |
+| `ButtonLink`           | `button-link.tsx`            | S   | Enlace (`next/link`) con el aspecto de `Button`: conserva el prefetch y el rol de enlace                           |
+| `TextField`            | `text-field.tsx`             | C   | Label, ayuda y error asociados por `aria-describedby`                                                              |
+| `AmountInput`          | `amount-input.tsx`           | C   | Monto con máscara es-MX; la lógica pura está en `amount-mask.ts`                                                   |
+| `Spinner`              | `spinner.tsx`                | S   | Indicador de carga                                                                                                 |
+| `Skeleton`             | `skeleton.tsx`               | S   | Espacio reservado mientras llega el contenido                                                                      |
+| `EmptyState`           | `empty-state.tsx`            | S   | Sin datos y una acción sugerida                                                                                    |
+| `ErrorState`           | `error-state.tsx`            | S   | Error con "Reintentar"                                                                                             |
+| `Alert`                | `alert.tsx`                  | S   | Avisos `info`, `success`, `warning` y `danger` con su rol ARIA                                                     |
+| `OfflineNotice`        | `offline-notice.tsx`         | C   | "Estás sin conexión" solo mientras el navegador no tiene red (`useOnlineStatus`)                                   |
+| `RefreshOnReturn`      | `refresh-on-return.tsx`      | C   | `router.refresh()` cada vez que una página conservada en `<Activity>` reaparece; no en la primera visita (ADR-028) |
+| `Card`                 | `card.tsx`                   | S   | Superficie con borde y sombra                                                                                      |
+| `ListItem`             | `list-item.tsx`              | S   | Fila con elemento inicial, título, descripción y elemento final                                                    |
+| `Avatar`               | `avatar.tsx`                 | S   | Iniciales con un color estable; la lógica pura está en `avatar.utils.ts`                                           |
+| `Badge`                | `badge.tsx`                  | S   | Etiqueta con tono                                                                                                  |
+| `StatusPill`           | `status-pill.tsx`            | S   | Estado de un movimiento (Completada, Pendiente o Fallida)                                                          |
+| `Money`                | `money.tsx`                  | S   | Monto MXN con signo según la dirección                                                                             |
+| `Stepper`              | `stepper.tsx`                | S   | Pasos del flujo de transferencia                                                                                   |
+| `SkipLink`             | `skip-link.tsx`              | S   | "Saltar al contenido" (WCAG 2.4.1)                                                                                 |
+| `SectionErrorBoundary` | `section-error-boundary.tsx` | C   | Error boundary de una sección (`catchError` de `next/error`); `retry()` vuelve a pedir sus Server Components       |
+| `SectionErrorFallback` | `section-error-fallback.tsx` | C   | `ErrorState` con "Reintentar" y su estado de carga (`useTransition`); no muestra el error                          |
+| `Toaster`              | `toaster.tsx`                | S   | Contenedor de sonner con los tokens del design system                                                              |
 
 ### `features/auth/`
 
@@ -130,7 +131,7 @@ Un componente por archivo; el nombre del archivo es el del componente en kebab-c
 | `use-transfer-submission.ts`               | C   | `useTransferSubmission`: envía, reintenta con la misma clave y verifica después de un timeout                                                                                   |
 | `receipt.ts`                               | —   | `receiptShareText`: texto para compartir, con el identificador enmascarado y sin el saldo (G6)                                                                                  |
 | `draft/transfer-draft-store.ts`            | —   | `createTransferDraftStore`: Zustand con `persist(sessionStorage)` y `skipHydration` (ADR-025)                                                                                   |
-| `draft/transfer-draft-provider.tsx`        | C   | `TransferDraftProvider ownerId`: uno por paso; rehidrata, reclama el borrador y luego marca `hydrated`                                                                          |
+| `draft/transfer-draft-provider.tsx`        | C   | `TransferDraftProvider ownerId`: uno por paso; rehidrata, reclama el borrador y luego marca `hydrated`; al ocultarse vuelve a "no hidratado" (ADR-028)                          |
 | `draft/transfer-draft-context.ts`          | C   | Contexto que lleva el store y si ya se rehidrató                                                                                                                                |
 | `draft/use-transfer-draft.ts`              | C   | `useTransferDraft(selector)`, `useTransferDraftHydrated()`                                                                                                                      |
 | `components/transfer-steps.tsx`            | S   | `Stepper` con los tres pasos: Datos, Revisar, Comprobante                                                                                                                       |

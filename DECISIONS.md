@@ -1146,3 +1146,34 @@ Se usa el **App Router**.
 - **Sin conexión, "Enviar" sigue activo (ADR-026).** El PLAN pedía deshabilitarlo, pero eso no explica nada. En su lugar aparece el aviso "Estás sin conexión"; si la persona envía de todos modos, `fetch` falla al instante y la pantalla es la de red, con "Reintentar". Además, `navigator.onLine` puede decir "en línea" en una red que no llega a ningún lado, así que no sirve como única defensa.
 - **Sesión vencida durante el envío:** la pantalla dice "No se hizo ningún envío" y ofrece "Entrar de nuevo", en lugar de redirigir sola como el formulario de contacto. Con dinero de por medio, la persona necesita saber que el cobro no ocurrió antes de que la página cambie.
 - **Al terminar con éxito:** se olvida el borrador (con una clave nueva) y el comprobante **reemplaza** al resumen en el historial. "Atrás" lleva a un paso 1 vacío; nunca a un segundo "Enviar" con la misma transferencia.
+
+---
+
+## ADR-028 — Páginas que Next conserva en `<Activity>`: qué se reinicia y qué se vuelve a pedir
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** con `cacheComponents` (ADR-015), Next 16 no desmonta la página que se deja: la oculta con `<Activity>` de React y, al volver, la muestra tal como estaba, con su estado local y con los datos del servidor de esa visita (guía _Preserving UI state_). Al verificar la Fase 8 en el navegador aparecieron tres fallas:
+
+1. **Saldo viejo:** después de un envío, "Atrás" mostraba el paso 1 y el Home con el saldo anterior.
+2. **Errores viejos:** el paso 1 volvía con los errores del intento anterior ("Ingresa el monto…") en un formulario vacío.
+3. **Envío bloqueado:** la segunda transferencia abría el resumen en "Envío realizado. Abriendo tu comprobante…", o regresaba al paso 1. El resumen actuaba sobre su copia vieja del borrador antes de volver a leerlo.
+
+### Decisión
+
+| Qué                                            | Cómo                                                                                                                                                                             | Dónde                                                          |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| **Datos del servidor con dinero**              | Se vuelven a pedir cada vez que la página reaparece: `router.refresh()` en un efecto que salta la primera visita. Los efectos se vuelven a ejecutar al pasar de oculto a visible | `RefreshOnReturn` en `/home`, `/transfer` y `/transfer/review` |
+| **Errores mostrados**                          | Se olvidan al ocultar la página, con la limpieza de un `useLayoutEffect` (el patrón de la guía)                                                                                  | `TransferForm`                                                 |
+| **El borrador**                                | Al ocultarse, el provider vuelve a "no hidratado": al volver, el paso espera el borrador actual en lugar de actuar sobre su copia                                                | `TransferDraftProvider`                                        |
+| **Cada visita al resumen es un intento nuevo** | Al ocultarse, se olvida `sent` y la confirmación se monta de nuevo con la `key` `clave:visita`                                                                                   | `TransferReview`                                               |
+| **Lo que sí se conserva**                      | Lo escrito en el borrador, por diseño (ADR-025)                                                                                                                                  | —                                                              |
+
+### Por qué
+
+- En una app de dinero, un saldo viejo en pantalla no es un detalle visual: la persona decide con él. El servidor sigue siendo la autoridad (ADR-003), pero la pantalla no debe contradecirlo.
+- **Por qué no `bfcacheId` como `key` de todo:** la guía lo presenta como herramienta de migración y recomienda reinicios puntuales. Además, reiniciaría también lo que sí conviene conservar.
+- **Por qué no un efecto con `[]`:** los efectos de los hijos corren antes que los del padre. Al reaparecer, el resumen redirigía antes de que el provider volviera a leer el borrador. Marcar "no hidratado" al ocultarse cierra esa carrera.
+
+### Consecuencias
+
+- Cuatro pruebas montan los componentes dentro de `<Activity>` y lo ocultan y lo muestran (`refresh-on-return`, `transfer-form`, `transfer-review`). Las del formulario y el resumen fallan si se quita la corrección.
+- **Pendiente para G7 (#67):** al cerrar sesión, el HTML de la sesión anterior queda oculto en el documento. Se corrige con un logout que recarga el documento completo, en la Fase 8.5.

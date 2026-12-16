@@ -15,6 +15,38 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — fix(transfer): datos frescos y estado limpio al volver a una página · Fase 8 · rama `feat/transfer-submit` · ADR-028
+
+**Qué encontró la verificación en Chrome (localhost):** con Cache Components, Next 16 conserva las páginas que se dejan dentro de `<Activity>`. Por eso:
+
+- después de un envío, "Atrás" mostraba el paso 1 con los errores del intento anterior y el saldo viejo ($12,480.50 en lugar de $12,230.50);
+- la segunda transferencia abría el resumen en "Envío realizado…" o regresaba al paso 1.
+
+**Qué cambió:**
+
+- `RefreshOnReturn` (`shared/ui`) pide datos frescos al servidor cuando `/home`, `/transfer` o `/transfer/review` reaparecen; en la primera visita no hace nada.
+- `TransferForm` olvida los errores al ocultarse.
+- `TransferDraftProvider` vuelve a "no hidratado" al ocultarse. Así el resumen espera el borrador actual antes de decidir si redirige: los efectos de los hijos corren antes que los del padre.
+- `TransferReview` olvida `sent` y monta la confirmación de nuevo en cada visita (`key` = `clave:visita`).
+- **ADR-028** explica cada reinicio y por qué no se usó `bfcacheId`.
+- **Hallazgo para #67 (G7):** al cerrar sesión, el HTML de la sesión anterior queda oculto en el documento. Se corrige con un logout que recarga el documento, en la Fase 8.5. Quedó registrado en el issue.
+
+**Verificado en Chrome (localhost, escenario forzado con el header `x-mock-scenario`):**
+
+| Escenario            | Resultado                                                                        |
+| -------------------- | -------------------------------------------------------------------------------- |
+| Red                  | Alerta, el foco va a la alerta y "Reintentar" funciona                           |
+| Timeout              | "Verificar estado" encuentra el envío y abre el comprobante                      |
+| Comprobante          | "Atrás" lleva a un paso 1 limpio; el Home muestra el saldo nuevo y el movimiento |
+| Segundo envío        | Funciona                                                                         |
+| Fondos insuficientes | Saldo actual y "Editar monto", que conserva los datos                            |
+| Desconocido          | Código de soporte                                                                |
+| Consola              | Sin errores                                                                      |
+
+**Cómo verificar:** `bun run test -- refresh-on-return transfer-form transfer-review`. Las pruebas montan los componentes dentro de `<Activity>`; las del formulario y el resumen fallan sin la corrección.
+
+---
+
 ## 2026-12-16 — feat(transfer): "Enviar" y la pantalla de cada escenario · Fase 8 · rama `feat/transfer-submit` · #38
 
 **Qué:**
