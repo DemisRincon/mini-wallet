@@ -15,6 +15,25 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — fix: `typecheck` genera los tipos de Next antes de `tsc` · Fase 1 · rama `chore/tooling` · #7
+
+**Qué cambió:** el script `typecheck` pasa de `tsc --noEmit` a `next typegen && tsc --noEmit`.
+
+**Por qué:** durante una verificación completa desde un estado limpio (sin `.next/`), `typecheck` falló con `Cannot find name 'LayoutProps'`. Next 16 genera tipos globales (`LayoutProps`, `PageProps`, rutas tipadas) dentro de `.next/types` al correr `next dev` o `next build`. Hasta ahora `.next/` ya existía en local y el problema no se veía, pero en un clon nuevo o en CI el typecheck habría fallado. `next typegen` genera esos tipos sin compilar, como recomienda la documentación de Next para CI.
+
+**Estado actual — verificación completa de la Fase 1 hasta aquí:**
+
+- **Gate desde cero:** `bun run check` pasa sin `.next/` ni `coverage/`.
+- **Instalación reproducible:** `bun install --frozen-lockfile` instala sin cambios.
+- **Servidor de desarrollo:** `bun dev` arranca y responde 200, sin warnings, y no modifica archivos versionados.
+- **Documentación:** los 19 ADR del índice coinciden con sus títulos, y los 21 enlaces internos a ADRs resuelven según las reglas de anclas de GitHub. Cada commit tiene su entrada en esta bitácora.
+- **GitHub y Vercel:** el tablero refleja el estado real (#4–#8 en _In review_, #9–#12 en _Ready_). Producción y el preview de esta rama están en "Vercel: success".
+- **Detalle conocido:** el lockfile incluye `vitest` y `rolldown` aunque ya no se usan. `@testing-library/jest-dom` los declara como _peer_ opcional y bun instala esos peers por defecto. No se cargan nunca y no afectan tests ni build. Se dejan así para no desactivar la instalación de peers en todo el proyecto.
+
+**Cómo verificar:** `rm -rf .next && bun run typecheck`.
+
+---
+
 ## 2026-12-15 — test: Jest con `next/jest` y Testing Library (ADR-019) · Fase 1 · rama `chore/tooling` · #8
 
 **Qué cambió:**

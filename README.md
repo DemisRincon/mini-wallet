@@ -41,17 +41,17 @@ Abrir http://localhost:3000.
 
 ## Scripts
 
-| Script                            | Qué hace                                                                 |
-| --------------------------------- | ------------------------------------------------------------------------ |
-| `bun dev`                         | Servidor de desarrollo                                                   |
-| `bun run build` / `bun start`     | Build de producción y servidor                                           |
-| `bun run lint`                    | ESLint estricto, sin warnings permitidos                                 |
-| `bun run lint:fix`                | Corrige lo que ESLint puede arreglar solo                                |
-| `bun run typecheck`               | Verificación de tipos (`tsc --noEmit`)                                   |
-| `bun run format` / `format:check` | Formatea con Prettier / verifica el formato                              |
-| `bun run test` / `test:watch`     | Tests unitarios y de componentes (Jest + Testing Library)                |
-| `bun run test:coverage`           | Tests con reporte de cobertura                                           |
-| `bun run check`                   | Gate completo antes de un PR: lint → typecheck → formato → tests → build |
+| Script                            | Qué hace                                                                    |
+| --------------------------------- | --------------------------------------------------------------------------- |
+| `bun dev`                         | Servidor de desarrollo                                                      |
+| `bun run build` / `bun start`     | Build de producción y servidor                                              |
+| `bun run lint`                    | ESLint estricto, sin warnings permitidos                                    |
+| `bun run lint:fix`                | Corrige lo que ESLint puede arreglar solo                                   |
+| `bun run typecheck`               | Genera los tipos de Next (`next typegen`) y verifica tipos (`tsc --noEmit`) |
+| `bun run format` / `format:check` | Formatea con Prettier / verifica el formato                                 |
+| `bun run test` / `test:watch`     | Tests unitarios y de componentes (Jest + Testing Library)                   |
+| `bun run test:coverage`           | Tests con reporte de cobertura                                              |
+| `bun run check`                   | Gate completo antes de un PR: lint → typecheck → formato → tests → build    |
 
 ## Documentación
 
