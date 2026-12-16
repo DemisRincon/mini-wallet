@@ -15,6 +15,41 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(wallet): saldo y movimientos con streaming · Fase 6 · rama `feat/home` · #30
+
+**Qué cambió:**
+
+- **Home con tres límites de `Suspense` independientes** (saludo, saldo y movimientos). La estructura de la página se pinta al instante, y cada sección llega por streaming con un skeleton del mismo tamaño.
+- **`BalanceCard`:** saldo con `aria-live="polite"` y la acción principal "Enviar dinero". Usa `ButtonLink`, un enlace con el aspecto de un botón: conserva el prefetch y el rol de enlace.
+- **`TransactionList` agrupada por día** ("Hoy", "Ayer", "14 de diciembre"). Los grupos se calculan en el servidor, en hora de la Ciudad de México.
+  - `shared/lib/dates.ts`: fechas con zona horaria fija, para que no haya hydration mismatch.
+  - `features/wallet/group-by-day.ts`: la agrupación.
+- **`TransactionItem`:** contraparte, "Enviaste" o "Recibiste", hora en formato de 24 horas y monto con signo. Solo los movimientos pendientes o fallidos llevan etiqueta de estado.
+- **`server/queries/wallet.ts`:** `getBalance` y `getRecentTransactions` hacen el puente entre los servicios, que devuelven `Result`, y los Server Components, que lanzan una excepción para que la atrape el error boundary.
+- **`/transfer`:** página temporal para que el enlace tenga una ruta tipada.
+
+**Decisiones registradas:**
+
+- Supuestos S16 (hora de la Ciudad de México, formato de 24 horas) y S17 (10 movimientos en el Home; solo las excepciones llevan etiqueta) en ADR-020.
+- Precisión de ADR-021: la capa `server/queries`, `ButtonLink` y el reloj como IO.
+
+**Hallazgo en el navegador:** Next 16.3 rechazaba el `new Date()` de la revisión de expiración de la sesión mientras validaba el prerender (`blocking-prerender-current-time`). Se corrigió con `await io()` en el DAL, siguiendo la documentación de Next. Las pruebas unitarias no lo detectaban; por eso se verifica cada fase en el navegador.
+
+**Estado actual:** 522 tests en verde.
+
+**Verificado en Chrome con la cuenta demo:**
+
+- saldo de $12,480.50;
+- movimientos agrupados en "Hoy", "Ayer" y "14 de diciembre", con "Pendiente" y "Fallida" donde corresponde;
+- "Enviar dinero" abre `/transfer`;
+- consola sin errores.
+
+**Pendiente:** los estados vacío y de error. Las cuentas empty@ y error@ se cubren en #31.
+
+**Cómo verificar:** `bun run check`; `bun dev` y entrar con demo@wallet.test.
+
+---
+
 ## 2026-12-16 — refactor: estructura según Next.js, componentes y tipos separados · Fase 6 · rama `feat/home`
 
 **Qué cambió** (pedido explícito: "componentes bien mapeados y separados", "una arquitectura correcta para Next", "tipos separados y escalables", "justifícalo todo"):

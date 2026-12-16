@@ -315,12 +315,12 @@ bun run lint && bun run typecheck && bun run test && bun run build
 ### Fase 6 — Home
 
 - [x] `(wallet)/layout.tsx`: AppShell (header con saludo en `<Suspense>`, botón logout)
-- [ ] `home/page.tsx`: `BalanceCard` + `RecentTransactions` cada uno en su `<Suspense>` con skeleton propio (streaming independiente)
-- [ ] `TransactionList`: agrupado por día ("Hoy", "Ayer", fecha), fechas formateadas en servidor con zona horaria fija (evita hydration mismatch)
+- [x] `home/page.tsx`: `BalanceCard` + `RecentTransactions` cada uno en su `<Suspense>` con skeleton propio (streaming independiente)
+- [x] `TransactionList`: agrupado por día ("Hoy", "Ayer", fecha), fechas formateadas en servidor con zona horaria fija (evita hydration mismatch)
 - [ ] Estados: **carga** (skeleton), **vacío** (`EmptyState` + CTA "Enviar dinero"), **error** (boundary `catchError` con `retry()` → `ErrorState`)
-- [ ] CTA principal "Nueva transferencia" (`Link` a `/transfer`)
+- [x] CTA principal "Enviar dinero" (`ButtonLink` a `/transfer`; el texto describe la acción y coincide con el título del flujo)
 - [ ] "Ver más" con cursor (opcional, vía `/api/transactions`)
-- [ ] Saldo con `aria-live="polite"`; ocultar/mostrar saldo (opcional)
+- [x] Saldo con `aria-live="polite"` (ocultar/mostrar saldo: opcional, no se hizo)
 
 **Tests:** `TransactionItem` (entrada/salida, signo, color), `TransactionList` (vacío vs lista), `ErrorState` reintentar.
 **Verificación manual:** usuarios `demo`, `empty`, `error`; 375px y desktop.
