@@ -23,6 +23,7 @@ Registro de decisiones en formato ADR (_Architecture Decision Record_): contexto
 | [017](#adr-017--cicd-github-actions--vercel-con-previews-por-pr)                            | CI/CD: GitHub Actions + Vercel con previews por PR                          | Aceptada |
 | [018](#adr-018--gestión-del-trabajo-con-github-projects-issues-y-milestones)                | Gestión del trabajo con GitHub Projects, issues y milestones                | Aceptada |
 | [019](#adr-019--tests-unitarios-con-jest-y-nextjest-en-lugar-de-vitest)                     | Tests unitarios con Jest y `next/jest` (en lugar de Vitest)                 | Aceptada |
+| [020](#adr-020--supuestos-de-alcance-una-wallet-para-el-mercado-mexicano)                   | Supuestos de alcance: una wallet para el mercado mexicano                   | Aceptada |
 
 ---
 
@@ -655,3 +656,41 @@ Para trabajar con TDD, los tests tienen que correr en local, no solo en CI.
 - Jest es algo más lento que Vitest; con el tamaño de este proyecto la diferencia no es relevante.
 - La API es prácticamente igual (`describe`, `it`, `expect`, mocks), así que volver a Vitest en otro entorno sería un cambio mecánico.
 - Para el futuro: **MSW** en Jest con jsdom puede necesitar polyfills de `fetch`/`Response`; se resuelve al introducirlo en la Fase 8.
+
+---
+
+## ADR-020 — Supuestos de alcance: una wallet para el mercado mexicano
+
+**Fecha:** 2026-12-15
+
+### Contexto
+
+El enunciado del reto pide un flujo (login → inicio → nueva transferencia → confirmación) y tres reglas (monto mayor que cero, saldo suficiente, destinatario obligatorio), pero no define el país, la moneda, el formato de los teléfonos, los límites ni el tipo de transferencia. Para implementar el dominio hubo que tomar esas decisiones. ADR-001 justifica el idioma y los formatos de presentación; este ADR registra los **supuestos de negocio**, para que cada uno sea una decisión explícita y revisable y no una suposición escondida en el código.
+
+**Supuesto base:** el reto es para **Spin by OXXO**, una fintech que opera en México, y su enunciado está en español. Por eso se diseña una wallet para personas usuarias en México. Si el producto fuera multipaís, cada supuesto de la tabla indica qué cambiaría.
+
+### Decisión
+
+| #   | Supuesto                                                                             | Justificación                                                                                                                                                                                                                                             | Dónde vive                              | Qué cambia si no se cumple                                                                                         |
+| --- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| S1  | **Un solo país: México**                                                             | Contexto de Spin by OXXO; el reto no menciona otros mercados                                                                                                                                                                                              | Todo el dominio                         | Un `Market` (país, moneda, locale, plan de numeración) inyectado en `parseIdentifier`, `parseAmount` y `formatMXN` |
+| S2  | **Una sola moneda: MXN**                                                             | Una wallet P2P local no necesita conversión de divisas; modelar divisas sin requisito agrega complejidad (tipos de cambio, redondeos por moneda)                                                                                                          | `money.ts`: `Cents` no lleva moneda     | `Money = { amount: Cents, currency }` y reglas que rechacen operar entre monedas distintas                         |
+| S3  | **Montos con formato es-MX**: coma para miles, punto decimal                         | Es como se escriben los montos en México. Aceptar también `1.000,50` obligaría a adivinar: `1.000` podría ser mil o uno                                                                                                                                   | `parseAmount` (ver ADR-009)             | Un parser por locale; nunca uno que acepte los dos formatos a la vez                                               |
+| S4  | **Celular mexicano de 10 dígitos**, con `+52` opcional; el primer dígito va de 2 a 9 | En México todos los números tienen 10 dígitos y ninguna clave de región empieza con 0 o 1. Los prefijos antiguos de celular (`044`, `045`, `+52 1`) dejaron de usarse en 2019 y no se aceptan                                                             | `identity/identifier.ts`                | Validación con un plan de numeración por país, por ejemplo con `libphonenumber`                                    |
+| S5  | **`52` sin `+` se rechaza**                                                          | `52 55 1234 5678` tiene 12 dígitos: puede ser la lada de país sin `+` o un número mal escrito. En un login es mejor pedir el formato correcto que adivinar a qué cuenta entrar                                                                            | `identity/identifier.ts`                | Aceptarlo es un cambio de una línea, si negocio prefiere menos fricción                                            |
+| S6  | **El correo se normaliza a minúsculas**                                              | En teoría la parte local de un correo distingue mayúsculas (RFC 5321), pero los proveedores reales no lo hacen; normalizar evita que `Ana@…` y `ana@…` parezcan dos cuentas                                                                               | `identity/identifier.ts`                | Guardar el correo tal como se escribió y comparar sin distinguir mayúsculas                                        |
+| S7  | **Login con correo o celular** (sin CURP, usuario ni contraseña real)                | Son los identificadores habituales en wallets mexicanas. La autenticación es simulada (lo permite el reto)                                                                                                                                                | `identity/identifier.ts`, Fase 5        | Agregar otro `kind` a la unión `Identifier`                                                                        |
+| S8  | **Transferencias internas entre cuentas de la wallet**, solo a contactos guardados   | El reto habla de "destinatario" sin definir el medio. Una transferencia P2P interna es el caso base de una wallet; SPEI, CLABE o tarjetas implican validaciones (dígito verificador de la CLABE, banco destino) y tiempos fuera del alcance de 3 días     | `Contact.userId`, `transfer/rules.ts`   | Una unión `Recipient = Contact \| ClabeAccount \| Card`, con sus propias reglas                                    |
+| S9  | **Tope de $50,000.00 MXN por envío**                                                 | El reto no define límites. Las cuentas de bajo riesgo en México tienen límites transaccionales, y un tope por operación demuestra cómo se agrega una regla. **Es un valor de demostración, no regulatorio:** el real lo definirían negocio y cumplimiento | `TRANSFER_LIMIT` en `transfer/rules.ts` | Cambiar la constante; los límites diarios o mensuales son una regla más en la lista                                |
+| S10 | **Sin comisiones**                                                                   | El reto no las menciona y las transferencias P2P suelen ser gratuitas                                                                                                                                                                                     | `transfer/rules.ts`                     | Una regla y un campo `fee`, con el saldo validado contra `monto + comisión`                                        |
+
+### Alternativas consideradas
+
+- **Producto multipaís desde el inicio:** más general, pero agrega abstracciones (mercado, divisas, planes de numeración) que nadie pidió y que no se pueden validar sin requisitos reales.
+- **No restringir nada** (cualquier teléfono, cualquier formato): menos supuestos, pero el resultado es una wallet que acepta datos ambiguos y no se puede explicar qué es válido.
+
+### Consecuencias
+
+- Cada supuesto está en un solo lugar del código (una función o una constante), así que cambiarlo es local.
+- Los tests documentan cada supuesto: por ejemplo, que `52 55 1234 5678` se rechaza y que `1.000,50` se rechaza.
+- **Regla de trabajo:** todo supuesto nuevo que no venga del enunciado se agrega a esta tabla en el mismo commit que lo introduce en el código.

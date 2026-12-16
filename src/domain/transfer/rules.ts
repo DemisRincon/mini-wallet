@@ -6,7 +6,7 @@ import { err, ok, type Result } from "../shared/result";
 import type { User } from "../user.types";
 import type { TransferRuleViolation } from "./errors";
 
-/** Maximum amount per transfer: $50,000.00 MXN. */
+/** Maximum amount per transfer: $50,000.00 MXN. A demo value, not a regulatory one (ADR-020, S9). */
 export const TRANSFER_LIMIT = 5_000_000 as Cents;
 
 /** What the person has filled in so far. The amount was already parsed (`parseAmount`). */

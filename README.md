@@ -10,15 +10,28 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 |                             |                                                                                                                                                        |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Fase**                    | 2 — Dominio y reglas de negocio ✅ (en revisión en su PR) · siguiente: Fase 3 — Design system                                                          |
+| **Fase**                    | 2 — Dominio y reglas de negocio ✅ (integrada en el PR #58) · siguiente: Fase 3 — Design system                                                        |
 | **Qué se puede probar hoy** | La portada temporal en español, en producción (https://mini-wallet-zeta.vercel.app) y con `bun dev`. El dominio se prueba con `bun run test:coverage`. |
 | **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.           |
 | **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                    |
-| **En curso**                | PR de la Fase 2 (rama `feat/domain`): `Result`, ids, dinero en centavos, identificador y reglas de transferencia                                       |
+| **En curso**                | Supuestos de alcance justificados en ADR-020 (#59)                                                                                                     |
 
 ### ¿Por qué en español?
 
 Este proyecto es un ejercicio técnico para **Spin by OXXO**, una fintech mexicana. La interfaz está en español de México (montos en MXN, fechas y teléfonos locales) porque así la usaría su usuario real, y la documentación está en español porque va dirigida a su equipo. El código se escribe en inglés por convención de la industria. Detalle en [`DECISIONS.md`](DECISIONS.md).
+
+### Supuestos de alcance
+
+El enunciado no define país, moneda, formato de teléfono, límites ni tipo de transferencia, así que se tomaron supuestos explícitos. Cada uno tiene su justificación y lo que cambiaría si no se cumple en [ADR-020](DECISIONS.md#adr-020--supuestos-de-alcance-una-wallet-para-el-mercado-mexicano). En resumen:
+
+- Wallet para **México**, en **MXN**.
+- Montos con formato es-MX (`1,000.50`).
+- Login con correo o **celular mexicano de 10 dígitos** (`+52` opcional).
+- Transferencias **internas** a contactos guardados: sin SPEI ni CLABE.
+- **Sin comisiones.**
+- Un tope de **$50,000.00 por envío**. Es un valor de demostración, no regulatorio.
+
+### Seguimiento del proyecto
 
 - Plan completo por fases: [`docs/PLAN.md`](docs/PLAN.md)
 - Bitácora commit a commit (qué, por qué y estado): [`docs/PROGRESS.md`](docs/PROGRESS.md)
