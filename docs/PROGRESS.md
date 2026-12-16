@@ -15,6 +15,33 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — docs: supuestos de alcance justificados (ADR-020) · Fase 2 · rama `docs/scope-assumptions` · #59
+
+**Qué cambió:**
+
+- **ADR-020 "Supuestos de alcance"**: una tabla con 10 supuestos. Para cada uno: justificación, dónde vive en el código y qué cambia si no se cumple. Los supuestos son:
+  1. solo México;
+  2. solo MXN;
+  3. montos con formato es-MX;
+  4. celular de 10 dígitos;
+  5. `52` sin `+` se rechaza;
+  6. los correos se pasan a minúsculas;
+  7. login con correo o celular;
+  8. transferencias internas a contactos, sin SPEI ni CLABE;
+  9. un tope de $50,000 que es de demostración, no regulatorio;
+  10. sin comisiones.
+- README: sección _Supuestos de alcance_ con un resumen y enlace al ADR.
+- Plan: una regla nueva. Todo supuesto se justifica en ADR-020 en el mismo commit que lo introduce.
+- Código: comentarios que apuntan al supuesto correspondiente en `money.ts`, `identifier.ts` y `rules.ts` (sin cambios de comportamiento).
+
+**Por qué:** en la Fase 2 el dominio quedó escrito para México (+52, MXN, formato es-MX, tope por envío) sin que esos supuestos estuvieran justificados en ningún documento. ADR-001 solo cubría el idioma y los formatos de presentación. El enunciado del reto no define país, moneda, límites ni tipo de transferencia. Un supuesto que solo existe en el código parece un descuido; documentado, con su justificación y con lo que costaría cambiarlo, es una decisión de producto.
+
+**Estado actual:** sin cambios funcionales; 133 tests en verde. Los supuestos que tienen tests (el `52` sin `+` y el formato `1.000,50`) ya estaban cubiertos.
+
+**Cómo verificar:** [ADR-020](../DECISIONS.md#adr-020--supuestos-de-alcance-una-wallet-para-el-mercado-mexicano) y la sección _Supuestos de alcance_ del README.
+
+---
+
 ## 2026-12-15 — feat(domain): reglas de negocio de la transferencia · Fase 2 · rama `feat/domain` · #16
 
 **Qué cambió:**

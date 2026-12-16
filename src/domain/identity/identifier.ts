@@ -22,7 +22,7 @@ const MX_NATIONAL_NUMBER = /^[2-9]\d{9}$/;
 const emailFormat = z.email();
 
 /**
- * Login identifier: an email or a Mexican mobile number, the two ways people sign in
+ * Login identifier: an email or a Mexican mobile number (ADR-020, S4–S7), the two ways people sign in
  * to Mexican wallets. Input made only of digits and phone separators is a phone;
  * anything else is treated as an email, which is what the person most likely meant.
  */

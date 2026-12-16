@@ -4,6 +4,8 @@
 > Marca cada casilla `[x]` al completarla. Este archivo es el tablero de control del challenge.
 > **Pasos pequeños:** cada casilla (o grupo mínimo de casillas) es un commit propio, verificado y documentado. Nunca se implementa una fase completa de un jalón.
 > **Idioma:** interfaz y docs en español (es-MX), código en inglés. Ver [ADR-001](../DECISIONS.md).
+>
+> **Supuestos:** todo supuesto que no venga del enunciado (país, moneda, límites, formatos) se justifica en [ADR-020](../DECISIONS.md#adr-020--supuestos-de-alcance-una-wallet-para-el-mercado-mexicano) en el mismo commit que lo introduce.
 
 ---
 
