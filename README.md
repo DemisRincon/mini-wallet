@@ -11,10 +11,10 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 |                             |                                                                                                                                             |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Fase**                    | 1 — Fundaciones y tooling (en curso): `.gitattributes` ✅ · deploy ✅ · tablero ✅ · `src/` + TS estricto ✅ · ESLint/Prettier ✅ · Jest ✅ |
-| **Qué se puede probar hoy** | La URL de producción ya responde, pero todavía muestra la plantilla base de Next.js.                                                        |
+| **Qué se puede probar hoy** | Una portada temporal en español (`bun dev`). La URL de producción la mostrará al integrar la Fase 1.                                        |
 | **Por qué está así**        | Se priorizó definir arquitectura, reglas de negocio y estrategia de testing antes de escribir código.                                       |
 | **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                         |
-| **En curso**                | Rama `chore/tooling` · siguiente: limpiar plantilla, `next.config` y validación de env (#9)                                                 |
+| **En curso**                | Rama `chore/tooling` · #9: plantilla en español ✅ · siguiente: `next.config` y validación de env                                           |
 
 ### ¿Por qué en español?
 

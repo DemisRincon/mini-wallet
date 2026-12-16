@@ -15,6 +15,24 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — chore: reemplazar la plantilla por una página en español · Fase 1 · rama `chore/tooling` · #9 (1/3)
+
+**Qué cambió:**
+
+- Se eliminaron los SVG de la plantilla de create-next-app y la página de bienvenida de Next.
+- `src/app/page.tsx` es ahora una portada temporal en español: "Mini Wallet" y qué se está construyendo.
+- `layout.tsx`: `<html lang="es-MX">`, metadata en español con plantilla de título (`%s · Mini Wallet`), para que cada pantalla futura solo declare su propio título.
+- `globals.css`: el `body` usaba Arial y pisaba la fuente Geist que carga el layout; ahora usa `var(--font-sans)`.
+- Primer test de una página real (`page.test.tsx`): verifica el encabezado y el texto en español.
+
+**Por qué:** ADR-001 define la interfaz en español de México. `lang="es-MX"` hace que los lectores de pantalla pronuncien en español y que el navegador no ofrezca traducir. La portada temporal evita mostrar en producción la plantilla de Next mientras se construye la wallet. Los tokens de diseño reales llegan en la Fase 3; aquí solo se corrigió la fuente.
+
+**Estado actual:** producción mostrará esta portada al integrar el PR de la Fase 1. Se verificó con `next start` que el HTML sirve `lang="es-MX"`, el título y el texto. El header `X-Powered-By: Next.js` sigue apareciendo: se quita en el siguiente commit (`next.config`). `public/` queda vacío.
+
+**Cómo verificar:** `bun run check` · `bun run build && bun start` → http://localhost:3000.
+
+---
+
 ## 2026-12-15 — fix: `typecheck` genera los tipos de Next antes de `tsc` · Fase 1 · rama `chore/tooling` · #7
 
 **Qué cambió:** el script `typecheck` pasa de `tsc --noEmit` a `next typegen && tsc --noEmit`.
