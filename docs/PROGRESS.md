@@ -15,6 +15,31 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — ci: pipeline de integración continua con GitHub Actions · Fase 1 · rama `chore/tooling` · #10
+
+**Qué cambió:** se agrega `.github/workflows/ci.yml`, que corre en cada pull request y en cada push a `main`:
+
+1. Checkout, Node 24 y bun (versión leída de `packageManager` en `package.json`).
+2. `bun install --frozen-lockfile`: falla si el lockfile no coincide con `package.json`.
+3. Lint → type check (`next typegen && tsc`) → formato → tests con cobertura (`--ci`) → build de producción.
+4. El reporte de cobertura se sube como artefacto (7 días).
+
+Detalles de diseño:
+
+- **Actions fijadas a SHA de commit**, con la versión en un comentario. Una etiqueta como `v7` se puede mover para apuntar a otro código; un SHA no. Dependabot (#11) los mantiene actualizados.
+- **Permisos mínimos** (`contents: read`) y `timeout-minutes: 15`.
+- **`concurrency`**: un push nuevo al mismo PR cancela la ejecución anterior.
+- **Caché** del store de bun (por hash del lockfile) y de `.next/cache` (acelera el build).
+- `MOCK_SCENARIOS_OVERRIDE=true`, igual que en Preview, para los tests de escenarios futuros (ADR-014).
+
+**Por qué:** ADR-002 dice que `main` siempre está estable y ADR-017 lo automatiza. El orden de los pasos va del más rápido y barato al más lento, para fallar pronto. Se usa el mismo script que en local (`bun run …`), así que lo que pasa en tu máquina pasa en CI y al revés.
+
+**Estado actual:** el paso de tests se probó localmente con los mismos flags (`jest --coverage --ci`): 10 tests y 100 % de cobertura sobre el poco código que existe hoy. La ejecución real en GitHub se verifica al abrir el PR de la Fase 1 como borrador; el resultado queda registrado en el siguiente commit. Todavía no hay protección de `main` que exija este check (#11).
+
+**Cómo verificar:** pestaña _Actions_ del repositorio o los checks del PR de la Fase 1.
+
+---
+
 ## 2026-12-15 — feat: validación de variables de entorno con Zod · Fase 1 · rama `chore/tooling` · #9 (3/3)
 
 **Qué cambió:**

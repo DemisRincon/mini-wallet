@@ -14,7 +14,7 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 | **Qué se puede probar hoy** | Una portada temporal en español (`bun dev`). La URL de producción la mostrará al integrar la Fase 1.                                                                            |
 | **Por qué está así**        | Se priorizó definir arquitectura, reglas de negocio y estrategia de testing antes de escribir código.                                                                           |
 | **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                             |
-| **En curso**                | Rama `chore/tooling` · siguiente: CI con GitHub Actions (#10)                                                                                                                   |
+| **En curso**                | Rama `chore/tooling` · CI con GitHub Actions (#10): verificando en el PR de la Fase 1                                                                                           |
 
 ### ¿Por qué en español?
 
