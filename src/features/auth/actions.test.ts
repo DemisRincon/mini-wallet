@@ -174,6 +174,36 @@ describe("login action", () => {
     expect(cookieCalls).toEqual([]);
   });
 
+  it("off Vercel, a forged x-forwarded-for does not escape the per-IP limit (G11)", async () => {
+    for (let i = 0; i < 20; i++) {
+      clientIp = `198.51.100.${i}`;
+      await run(actions.login(initialLoginState, form({ identifier: `user${i}@wallet.test` })));
+    }
+    clientIp = "198.51.100.200";
+    const { state } = await run(
+      actions.login(initialLoginState, form({ identifier: "demo@wallet.test" })),
+    );
+    expect(state).toMatchObject({ formError: { title: "Demasiados intentos" } });
+  });
+
+  it("on Vercel, where the platform sets x-forwarded-for, each client has its own limit", async () => {
+    const { env } = await import("@/server/env");
+    const mutable = env as { VERCEL: boolean };
+    mutable.VERCEL = true;
+    try {
+      for (let i = 0; i < 20; i++) {
+        await run(actions.login(initialLoginState, form({ identifier: `user${i}@wallet.test` })));
+      }
+      clientIp = "198.51.100.200";
+      const { redirectedTo } = await run(
+        actions.login(initialLoginState, form({ identifier: "demo@wallet.test" })),
+      );
+      expect(redirectedTo).toBe("/home");
+    } finally {
+      mutable.VERCEL = false;
+    }
+  });
+
   it("counts attempts so the form can tell answers apart", async () => {
     const first = (await run(actions.login(initialLoginState, form({ identifier: "x" })))).state;
     const second = first && (await run(actions.login(first, form({ identifier: "x" })))).state;

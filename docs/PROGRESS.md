@@ -15,6 +15,28 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — fix(security): tres hallazgos de la revisión de seguridad (G11) · Fase 8.5 · rama `feat/security-csp` · #69
+
+**Qué encontró la revisión manual de todo el código, y cómo se corrigió:**
+
+1. **Cookie con firma malformada → 500.** Si la firma en base64 tenía una longitud de 4n+1, `atob` lanzaba una excepción y el proxy y la API respondían 500. Ahora se rechaza antes de decodificarla: 307 al login y 401 en la API.
+2. **`x-forwarded-for` falsificable fuera de Vercel.** Con `next start`, el cliente podía mandar un valor nuevo en cada intento y nunca topar con el límite por IP. Ahora el header solo se usa en Vercel (`VERCEL=1`); en otro lugar todos comparten un bucket.
+3. **El borrador sobrevivía a la sesión.** El contacto y el monto quedaban en `sessionStorage` tras cerrar sesión. Ahora la página de login lo borra.
+
+**Verificado:**
+
+- **Build de producción:** la cookie malformada da 307 y 401, y el log ya no tiene la excepción.
+- **Chrome:** el borrador existía antes de la salida y ya no existe después.
+- **Pruebas nuevas:**
+  - el token con longitud 4n+1;
+  - un `x-forwarded-for` falsificado no escapa del límite, y en Vercel cada cliente tiene el suyo;
+  - `VERCEL=1` se lee como verdadero;
+  - el borrador se borra.
+
+**Cómo verificar:** `bun run test -- session-token client-ip actions fresh-document env`.
+
+---
+
 ## 2026-12-16 — feat(security): auditoría estructurada sin datos personales (G8) · Fase 8.5 · rama `feat/security-csp` · #69
 
 **Qué:**

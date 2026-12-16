@@ -253,6 +253,7 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<mód
 | `http/handler.ts`                               | `handle`, `withSession`, `withUserRateLimit` (429 con `Retry-After`), `sameOrigin`, `validationProblem`, `readJson`                                            |
 | `security/rate-limit.ts` · `security/limits.ts` | Ventana deslizante con reloj inyectable; los límites del login, las transferencias y los contactos (ADR-022, G2; S18)                                          |
 | `security/csp.ts`                               | `contentSecurityPolicy(nonce)` y `newNonce()`: la política de G1, pura para que el proxy la use sin cargar servicios (ADR-029)                                 |
+| `security/client-ip.ts`                         | `clientIp(xff, trust)`: la IP del límite de login. Se confía en `x-forwarded-for` solo en Vercel (G11)                                                         |
 | `audit/audit.ts`                                | `audit(event, requestId)`: una línea JSON por evento en stdout; `pseudonym()` (HMAC) para quien aún no tiene cuenta identificada (ADR-022, G8)                 |
 | `http/problem.ts`                               | Respuestas RFC 9457 (ADR-013)                                                                                                                                  |
 | `http/serialize.ts`                             | Dominio → DTO                                                                                                                                                  |

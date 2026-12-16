@@ -993,6 +993,24 @@ Se usa el **App Router**.
 >   - El proxy solo revisa la firma y la expiración: es optimista, y en serverless puede correr donde el registro no está compartido.
 >   - El módulo `session-cookie.ts` no carga los servicios, para que el proxy no dependa de la DB.
 > - **Bug corregido.** Antes, una sesión con firma válida pero inútil (cuenta borrada y, con G5, sesión revocada) rebotaba entre el DAL (`/login`) y el proxy (`/home`) en un bucle de redirecciones. Ahora el DAL envía a `/login?reason=expired`; el proxy deja pasar esa URL, borra la cookie y el login muestra el aviso.
+> - **G11 (2026-12-16, Fase 8.5), revisión manual de todo el código:** tres hallazgos, cada uno con su prueba.
+>
+>   | Hallazgo                                                                                                                                              | Riesgo                                                                                                                          | Corrección                                                                                                                                                                                                 |
+>   | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+>   | Una cookie con una firma en base64 de longitud 4n+1 hacía que `atob` lanzara una excepción: **500** en el proxy y en la API, en lugar de "sin sesión" | Cualquiera podía provocar errores 500 a voluntad y llenar el log de excepciones                                                 | `fromBase64Url` rechaza esa longitud. Ahora: 307 al login y 401 en la API, verificado en el build de producción                                                                                            |
+>   | Next solo rellena `x-forwarded-for` cuando falta (`??=`). Con `next start`, que es como se correrá el reto, el cliente lo controla                    | Con un valor nuevo en cada intento, el límite de login por IP (G2) no se activaba nunca                                         | `server/security/client-ip.ts`: se confía en el header solo en Vercel (`VERCEL=1`), que lo sobrescribe. En otro lugar todos comparten un bucket. El límite por identificador sigue protegiendo cada cuenta |
+>   | El borrador de la transferencia (un contacto y un monto) seguía en `sessionStorage` después de cerrar sesión                                          | Datos de la sesión anterior en la pestaña. Otra cuenta no los veía (el borrador está ligado a `ownerId`), pero no debían quedar | La página de login borra el borrador al montarse. Verificado en Chrome: estaba antes de la salida y ya no está después                                                                                     |
+>
+>   **Sin hallazgos en:**
+>   - la firma y vigencia de la sesión: comparación en tiempo constante, tokens del futuro rechazados;
+>   - `returnTo`;
+>   - que los folios y las llaves de idempotencia sean de cada usuario;
+>   - los escenarios forzados, apagados en producción;
+>   - el CSRF de las Server Actions y de la API;
+>   - `x-request-id`, limitado a `[A-Za-z0-9_-]`;
+>   - los errores, que no filtran detalles;
+>   - `dangerouslySetInnerHTML` y `eval`, que no se usan.
+>
 > - **G8 (2026-12-16, Fase 8.5):** auditoría en `server/audit`: una línea JSON por evento en stdout, donde Vercel o cualquier colector la recoge.
 >   - **Eventos:**
 >     - el inicio de sesión: logrado, fallido y bloqueado;

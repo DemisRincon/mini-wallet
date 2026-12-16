@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { audit, pseudonym } from "@/server/audit/audit";
 import { createSession, deleteSession } from "@/server/auth/session";
 import { getServices } from "@/server/container";
+import { env } from "@/server/env";
+import { clientIp } from "@/server/security/client-ip";
 import { getLimits, minutesText } from "@/server/security/limits";
 import { loginErrorMessages, tooManyAttemptsMessage } from "./messages";
 import { safeReturnTo } from "./return-to";
@@ -38,7 +40,7 @@ export async function login(previous: LoginState, formData: FormData): Promise<L
   const limits = getLimits();
   const identifierKey = `${parsed.data.identifier.kind}:${parsed.data.identifier.value}`;
   const blocked = [
-    limits.loginPerIp.hit(await clientIp(), now),
+    limits.loginPerIp.hit(clientIp((await headers()).get("x-forwarded-for"), env.VERCEL), now),
     limits.loginFailuresPerIdentifier.check(identifierKey, now),
   ].find((result) => !result.allowed);
   if (blocked && !blocked.allowed) {
@@ -86,14 +88,4 @@ export async function login(previous: LoginState, formData: FormData): Promise<L
 export async function logout(): Promise<void> {
   audit({ type: "auth.logout", userId: await deleteSession() });
   redirect("/login");
-}
-
-/**
- * The client address for rate limiting. On Vercel, `x-forwarded-for` is set by the
- * platform and its first entry is the real client; elsewhere every request shares
- * one bucket, which only makes the limit stricter.
- */
-async function clientIp(): Promise<string> {
-  const forwarded = (await headers()).get("x-forwarded-for");
-  return forwarded?.split(",")[0]?.trim() || "unknown";
 }

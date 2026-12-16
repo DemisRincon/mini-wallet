@@ -103,6 +103,8 @@ describe("session token", () => {
     "usr_demo.AAAAAAAAAAAAAAAAAAAAAA.1.2.not base64!",
     "a.b.c.d.e.f",
     "bad id.AAAAAAAAAAAAAAAAAAAAAA.1.2.sig",
+    // Base64 of length 4n+1 is not decodable: atob throws (G11 review).
+    "usr_demo.AAAAAAAAAAAAAAAAAAAAAA.1.2.abcde",
   ])("rejects the malformed token %p without throwing", async (token) => {
     await expect(verifySessionToken(token, SECRET)).resolves.toBeNull();
   });
