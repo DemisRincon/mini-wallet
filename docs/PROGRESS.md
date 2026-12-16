@@ -15,6 +15,31 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(auth): sesión y Data Access Layer · Fase 5 · rama `feat/auth` · #26
+
+**Qué cambió:**
+
+- **`server/auth/session.ts`:** `createSession` y `deleteSession` escriben y borran la cookie con `cookies()`. La cookie es `httpOnly`, `SameSite=Lax`, `Secure` en producción, `path=/` y vence junto con el token (2 h). `currentSessionUserId` la lee en Server Components y Server Actions.
+- **`server/dal.ts`** (ADR-006):
+
+  | Función            | Qué hace                                                                                                                                                                                                                                                  |
+  | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `verifySession()`  | La autorización real: sin sesión válida, `redirect("/login")`                                                                                                                                                                                             |
+  | `getCurrentUser()` | Con `'use cache: private'` y `cacheLife({ stale: 60 })`, como indica la guía de autenticación de esta versión de Next. Devuelve solo el nombre y el identificador. Si la cuenta ya no existe (por ejemplo, porque se reinició la demo), redirige al login |
+
+- **`auth.findUser`:** devuelve la cuenta detrás de una sesión.
+- **`/login`:** página mínima, porque `typedRoutes` exige que la ruta exista. El formulario llega en #27.
+
+**Por qué:** el `proxy` (#28) solo redirige de forma optimista. Quien protege los datos es el DAL, en cada página y acción, así que una regla del `proxy` mal escrita nunca expone información.
+
+**Hallazgo de herramientas:** con `injectGlobals: false`, `jest.mock` no se eleva por encima de los imports estáticos. Los tests del DAL cargan los módulos con `import()` después de declarar los mocks de `next/headers` y `next/cache`.
+
+**Estado actual:** 444 tests en verde, con `dal.ts` al 100 %. `createSession` y `deleteSession` se cubren con la acción de login en #27.
+
+**Cómo verificar:** `bun run test -- dal session`.
+
+---
+
 ## 2026-12-16 — test(api): handlers y escenarios · Fase 4 · rama `feat/server` · #25
 
 **Qué cambió:** `src/app/api/scenarios.test.ts` prueba la API por HTTP, con un `Request` real:

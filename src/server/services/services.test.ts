@@ -55,6 +55,13 @@ describe("auth", () => {
   });
 });
 
+describe("auth: session user", () => {
+  it("finds the user behind a session, or null if the account is gone", async () => {
+    expect((await services.auth.findUser(DEMO))?.name).toBe("Ana López");
+    expect(await services.auth.findUser(user("usr_gone"))).toBeNull();
+  });
+});
+
 describe("wallet", () => {
   it("returns the user and balance", async () => {
     const summary = await services.wallet.getSummary(DEMO);
