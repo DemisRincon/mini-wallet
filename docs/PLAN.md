@@ -65,10 +65,10 @@ Auditoría del 2026-12-16, al cerrar la Fase 6. Se revisa en cada PR: ningún re
 | **Transacción:** ingresar monto                                                    | Fase 7 · `TransferForm`                                                              | ✅                  |
 | Transacción: contacto favorito o nuevo, guardado (mock)                            | Fase 7 · `RecipientPicker` + `NewContactForm` (S20)                                  | ✅                  |
 | Transacción: resumen antes de confirmar                                            | Fase 7 · `/transfer/review`                                                          | ✅                  |
-| Transacción: confirmar con respuesta mockeada                                      | Fase 8 · API `/api/transfers` lista desde la Fase 4                                  | ⏳ UI               |
+| Transacción: confirmar con respuesta mockeada                                      | Fase 8 · "Enviar" en `/transfer/review` con `useTransferSubmission` (ADR-027)        | ✅                  |
 | Transacción: comprobante o pantalla de éxito                                       | Fase 8 · `/transfer/receipt/[transferId]`, renderizado en el servidor                | ✅                  |
 | **Reglas:** monto > 0, saldo suficiente, destinatario obligatorio                  | Fase 2 (dominio) + Fase 4 (servidor, autoridad) + Fase 7 (UI, `checkTransferForm`)   | ✅                  |
-| **Confirmación aleatoria:** éxito, red con reintento, fondos, timeout, desconocido | Fase 4 (servidor, ADR-014) · en la UI, Fase 8                                        | ✅ servidor · ⏳ UI |
+| **Confirmación aleatoria:** éxito, red con reintento, fondos, timeout, desconocido | Fase 4 (servidor, ADR-014) · Fase 8 (UI: `TransferResult`, ADR-027)                  | ✅                  |
 | Next.js + TypeScript                                                               | Fase 1                                                                               | ✅                  |
 | Rendering SSR, CSR o mixto, justificado                                            | ADR-015                                                                              | ✅                  |
 | Pages o App Router, justificado                                                    | ADR-023                                                                              | ✅                  |
@@ -395,15 +395,15 @@ bun run lint && bun run typecheck && bun run test && bun run build
 
 - [x] `shared/api/client.ts` (adelantado a la Fase 7 para guardar contactos): `fetch` tipado que **nunca lanza** → `Result<T, ApiError>`; timeout con `AbortSignal.timeout`; mapea `TypeError` → `NETWORK_ERROR`, `AbortError` → `TIMEOUT`, problem+json → código de dominio, resto → `UNKNOWN`
 - [x] `useTransferSubmission` (ADR-027): reducer `idle | submitting | slow | success | failed{kind}`; evita doble envío; reutiliza idempotency key en reintentos; acción `verifyStatus` para timeout
-- [ ] `TransferResult`: `switch` exhaustivo por estado (TS falla si falta un caso):
+- [x] `TransferResult`: `switch` exhaustivo por estado (TS falla si falta un caso):
   - éxito → navegar a `/transfer/receipt/[id]`
   - red → "Reintentar"
   - fondos → mensaje + saldo actual + "Editar monto"
   - timeout → "Verificar estado" → éxito o permitir reintento
   - desconocido → genérico + código de soporte
 - [x] Comprobante SSR (`/transfer/receipt/[transferId]`): folio, fecha/hora, monto, destinatario, saldo resultante, estado; "Volver al inicio", compartir (Web Share API con fallback a copiar)
-- [ ] Al éxito: limpiar borrador, `router.refresh()`; el botón atrás no permite re-enviar
-- [ ] Indicador offline (`navigator.onLine`) que deshabilita "Confirmar"
+- [x] Al éxito: limpiar borrador y `router.replace` al comprobante; el botón atrás no permite re-enviar. No hace falta `router.refresh()`: las páginas dinámicas no se guardan en la caché del router (`staleTimes.dynamic` es 0 desde Next 15)
+- [x] Indicador offline (`navigator.onLine`): un aviso, **sin deshabilitar** "Enviar" (ADR-026); un envío sin red cae en el escenario de red con "Reintentar" (ADR-027)
 
 **Tests:** `api-client` (fake timers: timeout, red, problem+json), `useTransferSubmission` con `renderHook` y la API simulada en la frontera del módulo, sin MSW (ADR-027) (cada escenario, reintento misma key, doble click), `TransferResult` por estado.
 **Commits:**

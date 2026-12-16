@@ -15,6 +15,37 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(transfer): "Enviar" y la pantalla de cada escenario · Fase 8 · rama `feat/transfer-submit` · #38
+
+**Qué:**
+
+- **"Enviar $X" en el resumen** (`TransferConfirmation`):
+  - mientras envía, muestra un spinner y no acepta un segundo clic;
+  - a los 3 s dice "Está tardando más de lo normal. No cierres esta pantalla.";
+  - si falla, la pantalla del fallo reemplaza los botones y el foco va ahí.
+- **`TransferResult`**, con un `switch` exhaustivo, cubre los cinco escenarios del reto y dos casos más:
+
+  | Escenario            | Qué dice                                                      | Acción                                                                            |
+  | -------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+  | Error de red         | "nunca te cobraremos dos veces"                               | Reintentar, con la misma clave                                                    |
+  | Timeout              | "Es posible que el envío sí se haya hecho"                    | Verificar estado: si se hizo, éxito; si no, "El envío no se realizó" y Reintentar |
+  | Fondos insuficientes | Saldo actual                                                  | Editar monto                                                                      |
+  | Desconocido          | Código de soporte (los primeros 8 caracteres del `requestId`) | Volver al inicio                                                                  |
+  | Reglas del servidor  | Sus mensajes                                                  | Editar datos                                                                      |
+  | Sesión vencida       | "No se hizo ningún envío"                                     | Entrar de nuevo                                                                   |
+
+- **Éxito:** se olvida el borrador y el comprobante reemplaza al resumen en el historial. "Atrás" lleva a un paso 1 vacío, nunca a un segundo "Enviar".
+- **`OfflineNotice` + `useOnlineStatus`:** avisa sin deshabilitar "Enviar" (ADR-026). Un envío sin red cae en el escenario de red.
+- **ADR-027** suma estas decisiones en "Consecuencias".
+
+**Por qué:** cada fallo se describe por lo que la persona puede hacer, no por el código HTTP. En particular, un timeout no se reintenta a ciegas: el dinero pudo haberse movido.
+
+**Estado actual:** el flujo completo funciona: login → Home → monto y destinatario → resumen → enviar → comprobante. Los cinco escenarios del reto tienen pantalla. Falta verificarlo en el navegador y abrir el PR.
+
+**Cómo verificar:** `bun run dev` con `MOCK_SCENARIOS_OVERRIDE=true` y el header `x-mock-scenario`, o enviando varias veces: el sorteo es 60 % éxito y 10 % para cada fallo.
+
+---
+
 ## 2026-12-16 — feat(transfer): comprobante renderizado en el servidor · Fase 8 · rama `feat/transfer-submit` · #39
 
 **Qué:**

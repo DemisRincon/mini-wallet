@@ -1143,3 +1143,6 @@ Se usa el **App Router**.
 
 - La pantalla de resultado (Fase 8, commit siguiente) hace un `switch` exhaustivo sobre la clase del fallo: si se agrega una clase nueva, la compilación falla hasta que tenga su pantalla.
 - `RATE_LIMITED` y `SERVICE_UNAVAILABLE` se tratan como `network`: son temporales y reintentar con la misma clave es seguro.
+- **Sin conexión, "Enviar" sigue activo (ADR-026).** El PLAN pedía deshabilitarlo, pero eso no explica nada. En su lugar aparece el aviso "Estás sin conexión"; si la persona envía de todos modos, `fetch` falla al instante y la pantalla es la de red, con "Reintentar". Además, `navigator.onLine` puede decir "en línea" en una red que no llega a ningún lado, así que no sirve como única defensa.
+- **Sesión vencida durante el envío:** la pantalla dice "No se hizo ningún envío" y ofrece "Entrar de nuevo", en lugar de redirigir sola como el formulario de contacto. Con dinero de por medio, la persona necesita saber que el cobro no ocurrió antes de que la página cambie.
+- **Al terminar con éxito:** se olvida el borrador (con una clave nueva) y el comprobante **reemplaza** al resumen en el historial. "Atrás" lleva a un paso 1 vacío; nunca a un segundo "Enviar" con la misma transferencia.

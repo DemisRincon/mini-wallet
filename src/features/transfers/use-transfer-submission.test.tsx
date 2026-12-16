@@ -1,3 +1,4 @@
+import type { Cents } from "@/domain/money/money.types";
 import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { err, ok } from "@/domain/shared/result";
@@ -29,7 +30,7 @@ beforeEach(() => {
 const REQUEST: TransferRequest = {
   key: "0b5c1f7e-4d2a-4c3b-9e8f-1a2b3c4d5e6f",
   contactId: "ct_luis",
-  amount: 125_050,
+  amount: 125_050 as Cents,
 };
 const TRANSFER = { transactionId: "tx_1", idempotencyKey: REQUEST.key } as TransferDto;
 const failure = (code: ApiFailure["code"]): Outcome =>

@@ -1,7 +1,8 @@
+import type { Cents } from "@/domain/money/money.types";
 import type { TransferDto } from "./contracts";
 
 /** What is sent: the draft's key plus the amount in cents and the contact's id. */
-export type TransferRequest = { key: string; contactId: string; amount: number };
+export type TransferRequest = { key: string; contactId: string; amount: Cents };
 
 /**
  * Why a transfer did not finish, by what the person can do next. The UI switches on

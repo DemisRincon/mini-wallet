@@ -1,4 +1,5 @@
 /** @jest-environment node */
+import type { Cents } from "@/domain/money/money.types";
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
 import { getTransferStatus, sendTransfer } from "./api";
 import type { TransferDto } from "./contracts";
@@ -23,7 +24,7 @@ const TRANSFER: TransferDto = {
 describe("transfers api", () => {
   it("sends the amount and contact in the body and the key in the header", async () => {
     fetchMock.mockResolvedValue(Response.json(TRANSFER, { status: 201 }));
-    const result = await sendTransfer({ key: KEY, contactId: "ct_luis", amount: 125_050 });
+    const result = await sendTransfer({ key: KEY, contactId: "ct_luis", amount: 125_050 as Cents });
     expect(result).toEqual({ ok: true, value: TRANSFER });
     const [url, init] = fetchMock.mock.calls[0] ?? [];
     expect(url).toBe("/api/transfers");

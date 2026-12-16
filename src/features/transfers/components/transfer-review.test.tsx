@@ -1,7 +1,9 @@
 import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { Cents } from "@/domain/money/money.types";
 import type { UserId } from "@/domain/shared/ids.types";
+import { ok } from "@/domain/shared/result";
 import type { TransferFormData } from "@/server/queries/transfer.types";
 import { expectNoAxeViolations } from "@/test/axe";
 import { TransferDraftProvider } from "../draft/transfer-draft-provider";
@@ -10,6 +12,11 @@ import type * as Review from "./transfer-review";
 
 const replace = jest.fn();
 jest.mock("next/navigation", () => ({ useRouter: () => ({ replace, push: jest.fn() }) }));
+const sendTransfer = jest.fn<(request: unknown) => Promise<unknown>>();
+jest.mock("../api", () => ({
+  sendTransfer: (r: never) => sendTransfer(r),
+  getTransferStatus: jest.fn(),
+}));
 
 // Loaded after the mock: jest.mock is not hoisted above static imports here.
 let TransferReview: typeof Review.TransferReview;
@@ -19,6 +26,7 @@ beforeAll(async () => {
 beforeEach(() => {
   sessionStorage.clear();
   replace.mockReset();
+  sendTransfer.mockReset();
 });
 
 const DATA: TransferFormData = {
@@ -29,11 +37,13 @@ const DATA: TransferFormData = {
   ],
 };
 
+const KEY = "0b5c1f7e-4d2a-4c3b-9e8f-1a2b3c4d5e6f";
+
 function saveDraft(amount: string, contactId: string | null) {
   sessionStorage.setItem(
     DRAFT_STORAGE_KEY,
     JSON.stringify({
-      state: { ownerId: "usr_demo", amount, contactId, idempotencyKey: "k" },
+      state: { ownerId: "usr_demo", amount, contactId, idempotencyKey: KEY },
       version: 1,
     }),
   );
@@ -73,5 +83,23 @@ describe("TransferReview", () => {
     saveDraft("250.50", "ct_demo_1");
     renderReview({ ...DATA, balance: 100 as Cents });
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/transfer"));
+  });
+
+  it("sends with the draft's key, forgets the draft and replaces the page with the receipt", async () => {
+    saveDraft("250.50", "ct_demo_1");
+    sendTransfer.mockResolvedValue(ok({ transactionId: "tr_1" }));
+    renderReview();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Enviar $250.50" }));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/transfer/receipt/tr_1"));
+    expect(sendTransfer).toHaveBeenCalledWith({ key: KEY, contactId: "ct_demo_1", amount: 25_050 });
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Envío realizado. Abriendo tu comprobante…",
+    );
+    const saved = JSON.parse(sessionStorage.getItem(DRAFT_STORAGE_KEY) ?? "{}");
+    expect(saved.state).toMatchObject({ amount: "", contactId: null });
+    expect(saved.state.idempotencyKey).not.toBe(KEY);
+    // Forgetting the draft must not bounce the page back to step 1.
+    expect(replace).not.toHaveBeenCalledWith("/transfer");
   });
 });

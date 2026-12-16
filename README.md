@@ -14,7 +14,7 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 | **Qué se puede probar hoy** | Login y logout; Home con saldo, movimientos por día y estados de carga, vacío (empty@) y error con reintento (error@); `/design-system` en local                                                                                                                      |
 | **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                                                                                                                          |
 | **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                                                                                                                   |
-| **En curso**                | Fase 8 en `feat/transfer-submit`: hook de envío ([ADR-027](DECISIONS.md#adr-027--envío-de-la-transferencia-máquina-de-estados-con-usereducer-y-pruebas-sin-msw)) y comprobante en el servidor · siguiente: botón "Enviar" y pantalla de resultado de los 5 escenarios |
+| **En curso**                | Fase 8 en `feat/transfer-submit`: "Enviar", los 5 escenarios en pantalla ([ADR-027](DECISIONS.md#adr-027--envío-de-la-transferencia-máquina-de-estados-con-usereducer-y-pruebas-sin-msw)) y comprobante en el servidor · siguiente: verificación en el navegador y PR |
 
 ### ¿Por qué en español?
 
