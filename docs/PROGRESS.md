@@ -15,6 +15,37 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(auth): proteger rutas con `proxy.ts` · Fase 5 · rama `feat/auth` · #28
+
+**Qué cambió:**
+
+- **`src/proxy.ts`:** redirección optimista **antes de renderizar**. Revisa la firma y la vigencia de la cookie, sin consultar la base:
+
+  | Visita                            | Destino                  |
+  | --------------------------------- | ------------------------ |
+  | `/home` o `/transfer…` sin sesión | `/login?returnTo=<ruta>` |
+  | `/login` con sesión               | `/home`                  |
+  | `/`                               | `/home` o `/login`       |
+
+- **El matcher** solo cubre esas páginas. La API responde sus propios 401, y los assets no pasan por el `proxy`. Lo verifica `unstable_doesMiddlewareMatch`.
+- **`src/app/page.tsx`:** la portada provisional se reemplaza por un `redirect("/home")` de respaldo. Con ella se va la leyenda "Reto técnico · Spin by OXXO", a pedido.
+
+**Por qué:** cierra el hallazgo de #27. Sin sesión, `/home` mostraba primero el shell y redirigía en el streaming; ahora responde un 307 directo. La autorización sigue en el DAL (ADR-006), así que un error en el matcher no expone datos.
+
+**Estado actual:** 497 tests en verde, con `proxy.ts` al 100 %. **Verificación:**
+
+| Prueba                                            | Resultado                                 |
+| ------------------------------------------------- | ----------------------------------------- |
+| `curl` sin sesión a `/`, `/home`, `/transfer?x=1` | 307 a `/login` con el `returnTo` correcto |
+| `curl` sin sesión a `/login`                      | 200                                       |
+| Chrome con sesión: `/login` y `/`                 | Llevan a `/home`                          |
+| Chrome tras cerrar sesión: `/home`                | Lleva directo a `/login?returnTo=%2Fhome` |
+| Consola                                           | Sin errores                               |
+
+**Cómo verificar:** `bun dev` y abrir `/home` sin sesión.
+
+---
+
 ## 2026-12-16 — feat(auth): Server Action de login y formulario · Fase 5 · rama `feat/auth` · #27
 
 **Qué cambió:**

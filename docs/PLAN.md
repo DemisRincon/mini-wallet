@@ -297,8 +297,8 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [x] Cookie de sesión (escribir y borrar; el token firmado y su lectura ya existen desde #23: `server/auth/session-token.ts`) y `dal.ts` (`verifySession`, `getCurrentUser` con `'use cache: private'`)
 - [x] Server Action `login` (Zod → servicio → cookie → `redirect(returnTo ?? '/home')`), `logout`
 - [x] `LoginForm` (Client): `useActionState`, validación en cliente con el mismo schema (al blur y al submit), estado de carga (`useFormStatus`), error simulado mostrado en `Alert`, foco al primer campo con error
-- [ ] `proxy.ts`: sin cookie en rutas `(wallet)` → `/login?returnTo=…`; con cookie en `/login` → `/home`
-- [ ] Persistencia: recargar mantiene sesión; logout la elimina
+- [x] `proxy.ts`: sin cookie en rutas `(wallet)` → `/login?returnTo=…`; con cookie en `/login` → `/home`
+- [x] Persistencia: recargar mantiene sesión; logout la elimina
 
 **Tests:** schema, `LoginForm` (requerido, formato inválido, loading, error del servidor), sanitización de `returnTo`.
 **Verificación manual:** login con email y con teléfono, error, recarga, logout, acceso directo a `/home` sin sesión.
