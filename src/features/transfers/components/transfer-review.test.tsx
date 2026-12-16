@@ -1,0 +1,77 @@
+import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { render, screen, waitFor } from "@testing-library/react";
+import type { Cents } from "@/domain/money/money.types";
+import type { UserId } from "@/domain/shared/ids.types";
+import type { TransferFormData } from "@/server/queries/transfer.types";
+import { expectNoAxeViolations } from "@/test/axe";
+import { TransferDraftProvider } from "../draft/transfer-draft-provider";
+import { DRAFT_STORAGE_KEY } from "../draft/transfer-draft-store";
+import type * as Review from "./transfer-review";
+
+const replace = jest.fn();
+jest.mock("next/navigation", () => ({ useRouter: () => ({ replace, push: jest.fn() }) }));
+
+// Loaded after the mock: jest.mock is not hoisted above static imports here.
+let TransferReview: typeof Review.TransferReview;
+beforeAll(async () => {
+  ({ TransferReview } = await import("./transfer-review"));
+});
+beforeEach(() => {
+  sessionStorage.clear();
+  replace.mockReset();
+});
+
+const DATA: TransferFormData = {
+  senderId: "usr_demo" as UserId,
+  balance: 100_000 as Cents,
+  contacts: [
+    { id: "ct_demo_1", name: "Luis Pérez", identifier: { kind: "phone", value: "5534567890" } },
+  ],
+};
+
+function saveDraft(amount: string, contactId: string | null) {
+  sessionStorage.setItem(
+    DRAFT_STORAGE_KEY,
+    JSON.stringify({
+      state: { ownerId: "usr_demo", amount, contactId, idempotencyKey: "k" },
+      version: 1,
+    }),
+  );
+}
+
+const renderReview = (data = DATA) =>
+  render(
+    <TransferDraftProvider ownerId="usr_demo">
+      <TransferReview {...data} />
+    </TransferDraftProvider>,
+  );
+
+describe("TransferReview", () => {
+  it("summarizes amount, recipient, fee and the balance left", async () => {
+    saveDraft("250.50", "ct_demo_1");
+    const { container } = renderReview();
+    await screen.findByText("Vas a enviar");
+    expect(screen.getByText("$250.50")).toBeInTheDocument();
+    expect(screen.getByText("Luis Pérez")).toBeInTheDocument();
+    expect(screen.getByText("55 •••• 7890")).toBeInTheDocument();
+    expect(screen.getByText("Comisión").nextElementSibling).toHaveTextContent("$0.00");
+    expect(screen.getByText("Tu saldo después del envío").nextElementSibling).toHaveTextContent(
+      "$749.50",
+    );
+    expect(screen.getByRole("link", { name: "Editar datos" })).toHaveAttribute("href", "/transfer");
+    expect(replace).not.toHaveBeenCalled();
+    await expectNoAxeViolations(container);
+  });
+
+  it("sends a direct visit without a draft back to step 1", async () => {
+    renderReview();
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/transfer"));
+    expect(screen.getByText("Cargando resumen…")).toBeInTheDocument();
+  });
+
+  it("sends the person back when the balance no longer covers the draft", async () => {
+    saveDraft("250.50", "ct_demo_1");
+    renderReview({ ...DATA, balance: 100 as Cents });
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/transfer"));
+  });
+});

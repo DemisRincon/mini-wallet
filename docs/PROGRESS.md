@@ -15,6 +15,38 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(transfer): "Continuar" y resumen antes de confirmar · rama `feat/transfer-form` · #35
+
+**Qué:**
+
+- **"Continuar" siempre activo (ADR-026):** al presionarlo muestra todos los problemas, uno por campo, y enfoca el primero. Con datos válidos (también con Enter) lleva a `/transfer/review`.
+- **"Cancelar"** olvida el borrador y vuelve al Home.
+- **`/transfer/review`:**
+  - el `Stepper` en el paso 2;
+  - `TransferSummary`: monto, destinatario con el identificador enmascarado, comisión $0.00 (S10) y saldo después del envío, en una `dl`;
+  - "Editar datos" regresa al paso 1.
+- **Guarda:** `buildReview` exige un borrador válido contra el saldo y los contactos **frescos** del servidor. Sin borrador, con un contacto que ya no existe o con un saldo que ya no alcanza, la pantalla regresa al paso 1 con `replace`, así que "atrás" no rebota.
+- **"Atrás" conserva los datos:** el borrador vive en `sessionStorage`.
+
+**Por qué el botón no se deshabilita (ADR-026):**
+
+- un botón deshabilitado no recibe el foco, no explica qué falta y se lee mal;
+- los errores siguen el criterio del login: en vivo solo los que empeoran, al salir del campo los de formato y al enviar los de campos que no se tocaron.
+
+**Verificado en Chrome:**
+
+- monto $1,250.50 a Carlos: el resumen muestra un saldo final de $11,230.00 (= $12,480.50 − $1,250.50);
+- "atrás" conserva el monto y el destinatario;
+- "Cancelar" deja el formulario vacío;
+- abrir `/transfer/review` directo regresa al paso 1;
+- sin errores en la consola.
+
+**Pendiente (Fase 8):** el botón "Enviar" del resumen, con los cinco escenarios y el comprobante.
+
+**Estado actual:** 646 tests en verde.
+
+---
+
 ## 2026-12-16 — feat(transfer): selección de destinatario y contacto nuevo · rama `feat/transfer-form` · #34
 
 **Qué:**

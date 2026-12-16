@@ -9,7 +9,8 @@ import { TransferDraftProvider } from "../draft/transfer-draft-provider";
 import { DRAFT_STORAGE_KEY } from "../draft/transfer-draft-store";
 import type * as Form from "./transfer-form";
 
-jest.mock("next/navigation", () => ({ useRouter: () => ({ replace: jest.fn() }) }));
+const push = jest.fn();
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: jest.fn() }) }));
 
 // Loaded after the mock: jest.mock is not hoisted above static imports here.
 let TransferForm: typeof Form.TransferForm;
@@ -34,7 +35,10 @@ function renderForm() {
   return { user, amount, ...view };
 }
 
-beforeEach(() => sessionStorage.clear());
+beforeEach(() => {
+  sessionStorage.clear();
+  push.mockReset();
+});
 
 describe("TransferForm — amount step", () => {
   it("shows the available balance next to the amount", async () => {
@@ -117,5 +121,43 @@ describe("TransferForm — amount step", () => {
     const { amount } = renderForm();
     await waitFor(() => expect(amount).toHaveValue("10"));
     for (const radio of screen.getAllByRole("radio")) expect(radio).not.toBeChecked();
+  });
+});
+
+describe("TransferForm — continuing", () => {
+  it("on an empty form shows every rule and focuses the amount", async () => {
+    const { user, amount } = renderForm();
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
+    expect(amount).toHaveAccessibleDescription(
+      expect.stringContaining("Ingresa el monto que quieres enviar."),
+    );
+    expect(
+      screen.getByRole("group", { name: "¿A quién se lo envías?" }),
+    ).toHaveAccessibleDescription("Elige a quién le vas a enviar dinero.");
+    expect(amount).toHaveFocus();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("with a valid amount but nobody chosen, focuses the recipients", async () => {
+    const { user, amount } = renderForm();
+    await user.type(amount, "250");
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
+    expect(screen.getByRole("group", { name: "¿A quién se lo envías?" })).toHaveFocus();
+  });
+
+  it("goes to the review with a valid draft, also with Enter", async () => {
+    const { user, amount } = renderForm();
+    await user.click(screen.getByText("Luis Pérez"));
+    await user.type(amount, "250{Enter}");
+    expect(push).toHaveBeenCalledWith("/transfer/review");
+  });
+
+  it("cancel forgets the draft and goes home", async () => {
+    const { user, amount } = renderForm();
+    await user.type(amount, "250");
+    await user.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(push).toHaveBeenCalledWith("/home");
+    const saved = JSON.parse(sessionStorage.getItem(DRAFT_STORAGE_KEY) ?? "{}");
+    expect(saved.state).toMatchObject({ amount: "", contactId: null });
   });
 });

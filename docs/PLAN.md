@@ -62,12 +62,12 @@ Auditoría del 2026-12-16, al cerrar la Fase 6. Se revisa en cada PR: ningún re
 | Home: estados de carga, vacío y error                                              | Fase 6 · skeletons, `TransactionsEmpty`, `SectionErrorBoundary`                       | ✅                  |
 | Home: botón para iniciar una transacción                                           | Fase 6 · "Enviar dinero"                                                              | ✅                  |
 | Home: diseño responsivo                                                            | Fase 6 (layout móvil primero) · se verifica en la Fase 9 (E2E en iPhone)              | ⚠️ pendiente de E2E |
-| **Transacción:** ingresar monto                                                    | Fase 7                                                                                | ⏳                  |
+| **Transacción:** ingresar monto                                                    | Fase 7 · `TransferForm`                                                               | ✅                  |
 | Transacción: contacto favorito o nuevo, guardado (mock)                            | Fase 7 · `RecipientPicker` + `NewContactForm` (S20)                                   | ✅                  |
-| Transacción: resumen antes de confirmar                                            | Fase 7                                                                                | ⏳                  |
+| Transacción: resumen antes de confirmar                                            | Fase 7 · `/transfer/review`                                                           | ✅                  |
 | Transacción: confirmar con respuesta mockeada                                      | Fase 8 · API `/api/transfers` lista desde la Fase 4                                   | ⏳ UI               |
 | Transacción: comprobante o pantalla de éxito                                       | Fase 8                                                                                | ⏳                  |
-| **Reglas:** monto > 0, saldo suficiente, destinatario obligatorio                  | Fase 2 (dominio) + Fase 4 (servidor, autoridad) · en la UI, Fase 7                    | ✅ servidor · ⏳ UI |
+| **Reglas:** monto > 0, saldo suficiente, destinatario obligatorio                  | Fase 2 (dominio) + Fase 4 (servidor, autoridad) + Fase 7 (UI, `checkTransferForm`)    | ✅                  |
 | **Confirmación aleatoria:** éxito, red con reintento, fondos, timeout, desconocido | Fase 4 (servidor, ADR-014) · en la UI, Fase 8                                         | ✅ servidor · ⏳ UI |
 | Next.js + TypeScript                                                               | Fase 1                                                                                | ✅                  |
 | Rendering SSR, CSR o mixto, justificado                                            | ADR-015                                                                               | ✅                  |
@@ -377,9 +377,9 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [x] Paso 1 `/transfer`: `AmountInput` con saldo disponible visible; validación en vivo con `validateTransfer` (`checkTransferForm`)
 - [x] `RecipientPicker`: lista de favoritos (RSC → props), búsqueda sin acentos y por dígitos, selección accesible (radios nativos en `fieldset`), identificadores enmascarados (G6)
 - [x] `NewContactForm`: teléfono/email + nombre opcional → `POST /api/contacts` (mock), duplicados y cuentas inexistentes en el campo; siempre se guarda (S20)
-- [ ] Botón "Continuar" deshabilitado + mensajes por regla incumplida
-- [ ] Paso 2 `/transfer/review`: `TransferSummary` (monto, destinatario, saldo resultante); guard: sin borrador → redirect a `/transfer`
-- [ ] `Stepper` de progreso; botón atrás conserva datos
+- [x] Botón "Continuar" **siempre activo** (ADR-026): muestra los mensajes por regla incumplida y enfoca el primer error; "Cancelar" olvida el borrador
+- [x] Paso 2 `/transfer/review`: `TransferSummary` (monto, destinatario, comisión $0, saldo resultante); guard: sin borrador válido → `replace` a `/transfer`
+- [x] `Stepper` de progreso; botón atrás conserva datos (borrador en `sessionStorage`)
 
 **Tests:** store (set/reset/persist), `RecipientPicker`, `NewContactForm` (validación, guardar), cada regla de negocio visible en UI.
 **Commits:**

@@ -29,6 +29,7 @@ Registro de decisiones en formato ADR (_Architecture Decision Record_): contexto
 | [023](#adr-023--app-router-en-lugar-de-pages-router)                                                                | App Router en lugar de Pages Router                                                 |
 | [024](#adr-024--datos-mock-en-memoria-el-proyecto-se-evalúa-en-local-sin-base-de-datos)                             | Datos mock en memoria: el proyecto se evalúa en local, sin base de datos            |
 | [025](#adr-025--manejo-de-estado-cada-tipo-de-estado-en-su-lugar-zustand-solo-para-el-borrador-de-la-transferencia) | Manejo de estado: cada tipo de estado en su lugar; Zustand solo para el borrador    |
+| [026](#adr-026--formularios-cuándo-se-muestra-cada-error-y-el-botón-principal-nunca-se-deshabilita)                 | Formularios: cuándo se muestra cada error; el botón principal nunca se deshabilita  |
 
 ---
 
@@ -1063,3 +1064,36 @@ Se usa el **App Router**.
 
 - Se agrega la dependencia `zustand`.
 - Para mostrar el borrador hay que esperar la rehidratación: las pantallas muestran el estado vacío del formulario por un instante, no un parpadeo de datos de otra persona.
+
+---
+
+## ADR-026 — Formularios: cuándo se muestra cada error, y el botón principal nunca se deshabilita
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** el PLAN decía "botón Continuar deshabilitado + mensajes por regla incumplida". Al construir el paso 1 de la transferencia, y para que coincida con el login, se fijó una regla común para todos los formularios.
+
+### Decisión
+
+1. **El botón principal ("Entrar", "Continuar", "Guardar y elegir") nunca se deshabilita.** Al presionarlo con datos inválidos:
+   - se muestran todos los problemas a la vez, uno por campo;
+   - el foco va al primer campo con error.
+2. **Los errores aparecen en tres momentos:**
+   - **Mientras se escribe:** solo los que empeoran si se sigue escribiendo, como "No tienes saldo suficiente" o "El monto máximo por envío…". Avisar en ese momento ahorra un paso.
+   - **Al salir del campo,** si se escribió algo: los de formato o de valor ("mayor a $0", "correo inválido").
+   - **Al presionar el botón:** los de campos que no se tocaron ("Ingresa el monto", "Elige a quién…").
+3. **Cada mensaje está ligado a su campo** con `aria-describedby` y `aria-invalid`. En un grupo de radios, el mensaje va en el `fieldset`.
+
+### Por qué
+
+- **Un botón deshabilitado no explica nada:**
+  - no recibe el foco, así que con teclado o lector de pantalla no hay forma de saber qué falta;
+  - su contraste bajo (WCAG 1.4.3 no lo exige para controles deshabilitados) lo hace difícil de leer.
+
+  Lo recomiendan, entre otros, el GOV.UK Design System y el sistema de diseño de Adobe.
+
+- **No regañar antes de tiempo:** un "campo requerido" que aparece al pasar por el campo castiga a quien todavía no termina. El criterio es el mismo que en el login, así que la app se comporta igual en todas partes.
+- **La regla de negocio es una sola:** los mensajes salen de `validateTransfer` del dominio (ADR-003). La UI solo decide **cuándo** mostrarlos (`shouldShowAmountProblem`).
+
+### Consecuencias
+
+- `checkTransferForm` devuelve el código de cada problema, no solo el texto, para que la UI pueda decidir el momento.
+- Los tests cubren los tres momentos y el foco al primer error.

@@ -1,4 +1,5 @@
 import type { AmountError, Cents } from "@/domain/money/money.types";
+import type { ContactDto } from "@/features/contacts/contracts";
 import type { ContactId, UserId } from "@/domain/shared/ids.types";
 import type { TransferRuleViolation } from "@/domain/transfer/transfer.types";
 
@@ -23,3 +24,11 @@ export type TransferFormCheck =
       amount?: FieldProblem<AmountProblem>;
       recipient?: FieldProblem<TransferRuleViolation>;
     };
+
+/** Everything the review step shows, already checked against the rules. */
+export type TransferReview = {
+  amount: Cents;
+  recipient: ContactDto;
+  /** Balance once the transfer goes through; there are no fees (ADR-020, S10). */
+  balanceAfter: Cents;
+};

@@ -28,7 +28,8 @@ Solo contiene archivos que Next reconoce. Cada página compone componentes de `f
 | `(public)/login/page.tsx`                 | `/login`                            | shell estático + streaming (◐) | `LoginFormSection` en `Suspense`, `DemoAccounts`                                                                                           |
 | `(wallet)/layout.tsx`                     | área con sesión                     | shell estático + streaming     | `SkipLink`, `AppHeader` con `SignedInUser` y `LogoutButton`                                                                                |
 | `(wallet)/home/page.tsx`                  | `/home`                             | shell estático + streaming (◐) | `Greeting`, `BalanceSection` y `TransactionsSection`, cada uno en su `Suspense`; saldo y movimientos, además, en su `SectionErrorBoundary` |
-| `(wallet)/transfer/page.tsx`              | `/transfer`                         | estático                       | Marcador temporal: la Fase 7 construye el flujo                                                                                            |
+| `(wallet)/transfer/page.tsx`              | `/transfer`                         | shell estático + streaming (◐) | Paso 1: `TransferSteps` y `TransferFormSection` en `Suspense` y `SectionErrorBoundary`                                                     |
+| `(wallet)/transfer/review/page.tsx`       | `/transfer/review`                  | shell estático + streaming (◐) | Paso 2: `TransferSteps` y `TransferReviewSection` en `Suspense` y `SectionErrorBoundary`                                                   |
 | `design-system/page.tsx`                  | `/design-system`                    | dinámico; 404 en producción    | Vitrina con `ShowcaseSection` y las demos                                                                                                  |
 | `api/me/route.ts`                         | `GET /api/me`                       | dinámico                       | `wallet.getSummary`                                                                                                                        |
 | `api/transactions/route.ts`               | `GET /api/transactions`             | dinámico                       | `wallet.listTransactions`                                                                                                                  |
@@ -111,13 +112,23 @@ Un componente por archivo; el nombre del archivo es el del componente en kebab-c
 
 ### `features/transfers/`
 
-| Módulo                              | S/C | Qué es                                                                                        |
-| ----------------------------------- | --- | --------------------------------------------------------------------------------------------- |
-| `contracts.ts`                      | —   | Schemas Zod de `/api/transfers`                                                               |
-| `draft/transfer-draft-store.ts`     | —   | `createTransferDraftStore`: Zustand con `persist(sessionStorage)` y `skipHydration` (ADR-025) |
-| `draft/transfer-draft-provider.tsx` | C   | `TransferDraftProvider`: un store por flujo; rehidrata después de montar                      |
-| `draft/transfer-draft-context.ts`   | C   | Contexto que lleva el store y si ya se rehidrató                                              |
-| `draft/use-transfer-draft.ts`       | C   | `useTransferDraft(selector)`, `useTransferDraftHydrated()`                                    |
+| Módulo                                    | S/C | Qué es                                                                                                               |
+| ----------------------------------------- | --- | -------------------------------------------------------------------------------------------------------------------- |
+| `contracts.ts`                            | —   | Schemas Zod de `/api/transfers`                                                                                      |
+| `transfer-form.ts`                        | —   | `checkTransferForm`: reglas del dominio por campo; `shouldShowAmountProblem`: en vivo o al salir del campo (ADR-026) |
+| `review.ts`                               | —   | `buildReview`: resumen validado, o `null` si no hay borrador, el contacto ya no existe o el saldo cambió             |
+| `draft/transfer-draft-store.ts`           | —   | `createTransferDraftStore`: Zustand con `persist(sessionStorage)` y `skipHydration` (ADR-025)                        |
+| `draft/transfer-draft-provider.tsx`       | C   | `TransferDraftProvider ownerId`: uno por paso; rehidrata, reclama el borrador y luego marca `hydrated`               |
+| `draft/transfer-draft-context.ts`         | C   | Contexto que lleva el store y si ya se rehidrató                                                                     |
+| `draft/use-transfer-draft.ts`             | C   | `useTransferDraft(selector)`, `useTransferDraftHydrated()`                                                           |
+| `components/transfer-steps.tsx`           | S   | `Stepper` con los tres pasos: Datos, Revisar, Comprobante                                                            |
+| `components/transfer-form-section.tsx`    | S   | Lee sesión, saldo y contactos; monta provider y formulario                                                           |
+| `components/transfer-form.tsx`            | C   | Paso 1: monto, destinatario y contacto nuevo. "Continuar" siempre activo (ADR-026); "Cancelar" olvida el borrador    |
+| `components/transfer-form-skeleton.tsx`   | S   | Esqueleto del formulario                                                                                             |
+| `components/transfer-review-section.tsx`  | S   | Lee saldo y contactos frescos; monta provider y resumen                                                              |
+| `components/transfer-review.tsx`          | C   | Paso 2: espera el borrador; muestra el resumen o regresa al paso 1 con `replace`                                     |
+| `components/transfer-summary.tsx`         | S   | Monto, destinatario, comisión y saldo después del envío, en una `dl`                                                 |
+| `components/transfer-review-skeleton.tsx` | S   | Esqueleto del resumen                                                                                                |
 
 ### `features/contacts/`
 
@@ -157,7 +168,7 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<mód
 | `features/auth/auth.types.ts`                                        | `LoginState`                                                                                                                     |
 | `features/contacts/contacts.types.ts`                                | `ContactSaveProblem`                                                                                                             |
 | `shared/api/client.types.ts`                                         | `ApiFailure`, `RequestOptions`                                                                                                   |
-| `features/transfers/transfer-form.types.ts`                          | `TransferFormInput`, `AmountProblem`, `FieldProblem`, `TransferFormCheck`                                                        |
+| `features/transfers/transfer-form.types.ts`                          | `TransferFormInput`, `AmountProblem`, `FieldProblem`, `TransferFormCheck`, `TransferReview`                                      |
 | `server/queries/transfer.types.ts`                                   | `TransferFormData`                                                                                                               |
 | `features/transfers/draft/transfer-draft.types.ts`                   | `TransferDraftData`, `TransferDraftActions`, `TransferDraftState`                                                                |
 | `features/wallet/wallet.types.ts`                                    | `TransactionGroup`                                                                                                               |
