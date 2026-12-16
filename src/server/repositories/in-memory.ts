@@ -1,18 +1,19 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import type { Contact } from "@/domain/contact.types";
-import type { Identifier } from "@/domain/identity/identifier";
+import type { Identifier } from "@/domain/identity/identifier.types";
 import { add, subtract } from "@/domain/money/money";
-import { parseContactId, parseTransferId, type UserId } from "@/domain/shared/ids";
+import { parseContactId, parseTransferId } from "@/domain/shared/ids";
+import type { UserId } from "@/domain/shared/ids.types";
 import { err, ok } from "@/domain/shared/result";
 import type { Transaction } from "@/domain/transaction.types";
-import type { MockDb, TransferRecord, UserRecord } from "@/server/db/types";
+import type { MockDb, TransferRecord, UserRecord } from "@/server/db/mock-db.types";
 import type {
   ContactRepository,
   TransferRepository,
   UserRepository,
   WalletRepository,
-} from "./ports";
+} from "./ports.types";
 
 const sameIdentifier = (a: Identifier, b: Identifier) => a.kind === b.kind && a.value === b.value;
 

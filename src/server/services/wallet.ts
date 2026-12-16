@@ -1,20 +1,20 @@
 import "server-only";
-import type { Cents } from "@/domain/money/money";
-import type { UserId } from "@/domain/shared/ids";
-import { err, ok, type Result } from "@/domain/shared/result";
+import type { Cents } from "@/domain/money/money.types";
+import type { UserId } from "@/domain/shared/ids.types";
+import { err, ok } from "@/domain/shared/result";
+import type { Result } from "@/domain/shared/result.types";
 import type { Transaction } from "@/domain/transaction.types";
 import type { User } from "@/domain/user.types";
-import type { Delay } from "@/server/mock/latency";
-import type { Page, UserRepository, WalletRepository } from "@/server/repositories/ports";
-
-type Unavailable = "ACCOUNT_NOT_FOUND" | "SERVICE_UNAVAILABLE";
+import type { Delay } from "@/server/mock/latency.types";
+import type { Page, UserRepository, WalletRepository } from "@/server/repositories/ports.types";
+import type { WalletUnavailable } from "./wallet.types";
 
 export function createWalletService(deps: {
   users: UserRepository;
   wallet: WalletRepository;
   delay: Delay;
 }) {
-  async function available(userId: UserId): Promise<Result<User, Unavailable>> {
+  async function available(userId: UserId): Promise<Result<User, WalletUnavailable>> {
     await deps.delay();
     const account = await deps.users.findById(userId);
     if (!account) return err("ACCOUNT_NOT_FOUND");
@@ -24,7 +24,9 @@ export function createWalletService(deps: {
   }
 
   return {
-    async getSummary(userId: UserId): Promise<Result<{ user: User; balance: Cents }, Unavailable>> {
+    async getSummary(
+      userId: UserId,
+    ): Promise<Result<{ user: User; balance: Cents }, WalletUnavailable>> {
       const user = await available(userId);
       if (!user.ok) return user;
       return ok({ user: user.value, balance: await deps.wallet.getBalance(userId) });
@@ -33,7 +35,7 @@ export function createWalletService(deps: {
     async listTransactions(
       userId: UserId,
       page: { cursor?: string | null; limit: number },
-    ): Promise<Result<Page<Transaction>, Unavailable | "INVALID_CURSOR">> {
+    ): Promise<Result<Page<Transaction>, WalletUnavailable | "INVALID_CURSOR">> {
       const user = await available(userId);
       if (!user.ok) return user;
       return deps.wallet.listTransactions(userId, page);

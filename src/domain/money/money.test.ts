@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
-import { add, compare, formatMXN, parseAmount, subtract, toCents, type Cents } from "./money";
+import { add, compare, formatMXN, parseAmount, subtract, toCents } from "./money";
+import type { Cents } from "./money.types";
 
 /** Test helper: builds Cents from a literal that is known to be valid. */
 function c(value: number): Cents {

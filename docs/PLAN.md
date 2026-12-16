@@ -50,6 +50,8 @@
 
 ### 2.1 Estructura (`src/`, organización por feature + capas)
 
+> El árbol de abajo es el plan original. El mapa vigente, archivo por archivo, está en [`docs/ARCHITECTURE.md`](ARCHITECTURE.md), y las reglas (un componente por archivo, tipos en `*.types.ts`, sin barrels) en [ADR-021](../DECISIONS.md#adr-021--estructura-del-proyecto-según-nextjs-capas-un-componente-por-archivo-y-tipos-separados).
+
 ```
 src/
   app/                          # Solo routing/composición. Nada de lógica de negocio.

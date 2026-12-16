@@ -1,4 +1,5 @@
-import { parseUserId, type UserId } from "@/domain/shared/ids";
+import { parseUserId } from "@/domain/shared/ids";
+import type { UserId } from "@/domain/shared/ids.types";
 
 /**
  * Session token: `userId.expiresAt.signature`, signed with HMAC-SHA256 through Web

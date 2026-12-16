@@ -1,4 +1,5 @@
-import { formatMXN, type Cents } from "@/domain/money/money";
+import { formatMXN } from "@/domain/money/money";
+import type { Cents } from "@/domain/money/money.types";
 import type { Transaction } from "@/domain/transaction.types";
 import { cn } from "@/shared/lib/cn";
 

@@ -1,9 +1,12 @@
 import { describe, expect, it } from "@jest/globals";
 import { render, screen } from "@testing-library/react";
-import { toCents, type Cents } from "@/domain/money/money";
+import { toCents } from "@/domain/money/money";
+import type { Cents } from "@/domain/money/money.types";
 import { expectNoAxeViolations } from "@/test/axe";
-import { Avatar, avatarTone, initialsOf } from "./avatar";
-import { Badge, StatusPill } from "./badge";
+import { Avatar } from "./avatar";
+import { avatarTone, initialsOf } from "./avatar.utils";
+import { Badge } from "./badge";
+import { StatusPill } from "./status-pill";
 import { Card } from "./card";
 import { ListItem } from "./list-item";
 import { Money } from "./money";

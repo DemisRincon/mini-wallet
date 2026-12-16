@@ -1,6 +1,6 @@
-import type { Identifier } from "./identity/identifier";
-import type { Cents } from "./money/money";
-import type { TransferId } from "./shared/ids";
+import type { Identifier } from "./identity/identifier.types";
+import type { Cents } from "./money/money.types";
+import type { TransferId } from "./shared/ids.types";
 
 export type TransactionStatus = "completed" | "pending" | "failed";
 

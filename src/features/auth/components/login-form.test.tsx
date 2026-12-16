@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expectNoAxeViolations } from "@/test/axe";
-import type { LoginState } from "../schemas";
+import type { LoginState } from "../auth.types";
 import type * as LoginFormModule from "./login-form";
 
 type LoginAction = (previous: LoginState, formData: FormData) => Promise<LoginState>;

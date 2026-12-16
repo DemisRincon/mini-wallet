@@ -1,12 +1,12 @@
 import "server-only";
-import type { Identifier } from "@/domain/identity/identifier";
-import type { UserId } from "@/domain/shared/ids";
-import { err, ok, type Result } from "@/domain/shared/result";
+import type { Identifier } from "@/domain/identity/identifier.types";
+import type { UserId } from "@/domain/shared/ids.types";
+import { err, ok } from "@/domain/shared/result";
+import type { Result } from "@/domain/shared/result.types";
 import type { User } from "@/domain/user.types";
-import type { Delay } from "@/server/mock/latency";
-import type { UserRepository } from "@/server/repositories/ports";
-
-export type LoginError = "ACCOUNT_NOT_FOUND" | "SERVICE_UNAVAILABLE";
+import type { Delay } from "@/server/mock/latency.types";
+import type { UserRepository } from "@/server/repositories/ports.types";
+import type { LoginError } from "./auth.types";
 
 /** Mock authentication: the identifier is enough (ADR-020, S7). */
 export function createAuthService(deps: { users: UserRepository; delay: Delay }) {

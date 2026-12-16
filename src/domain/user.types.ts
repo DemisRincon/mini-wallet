@@ -1,5 +1,5 @@
-import type { Identifier } from "./identity/identifier";
-import type { UserId } from "./shared/ids";
+import type { Identifier } from "./identity/identifier.types";
+import type { UserId } from "./shared/ids.types";
 
 export type User = {
   readonly id: UserId;

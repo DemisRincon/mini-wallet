@@ -4,7 +4,7 @@ import type { Transaction } from "@/domain/transaction.types";
 import type { ContactDto } from "@/features/contacts/contracts";
 import type { TransferDto } from "@/features/transfers/contracts";
 import type { TransactionDto } from "@/features/wallet/contracts";
-import type { TransferRecord } from "@/server/db/types";
+import type { TransferRecord } from "@/server/db/mock-db.types";
 
 /** Domain → contract. Only what the client needs leaves the server. */
 export const toTransactionDto = (t: Transaction): TransactionDto => ({

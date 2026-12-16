@@ -1,7 +1,7 @@
 import type { Contact } from "@/domain/contact.types";
-import type { Identifier } from "@/domain/identity/identifier";
-import type { Cents } from "@/domain/money/money";
-import type { IdempotencyKey, TransferId, UserId } from "@/domain/shared/ids";
+import type { Identifier } from "@/domain/identity/identifier.types";
+import type { Cents } from "@/domain/money/money.types";
+import type { IdempotencyKey, TransferId, UserId } from "@/domain/shared/ids.types";
 import type { Transaction } from "@/domain/transaction.types";
 import type { User } from "@/domain/user.types";
 

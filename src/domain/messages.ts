@@ -1,6 +1,8 @@
-import type { IdentifierError } from "./identity/identifier";
-import { formatMXN, type AmountError } from "./money/money";
-import type { TransferFailure, TransferRuleViolation } from "./transfer/errors";
+import type { IdentifierError } from "./identity/identifier.types";
+import { formatMXN } from "./money/money";
+import type { AmountError } from "./money/money.types";
+import type { TransferFailure } from "./transfer/errors";
+import type { TransferRuleViolation } from "./transfer/transfer.types";
 import { TRANSFER_LIMIT } from "./transfer/rules";
 import type { TransactionStatus } from "./transaction.types";
 

@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { getCurrentUser } from "@/server/dal";
+import { Greeting } from "@/features/wallet/components/greeting";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 export const metadata: Metadata = { title: "Inicio" };
-
-async function Greeting() {
-  const user = await getCurrentUser();
-  return <h1 className="text-title">Hola, {user.name.split(" ")[0]}</h1>;
-}
 
 export default function HomePage() {
   return (

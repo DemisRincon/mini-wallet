@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife } from "next/cache";
 import { redirect } from "next/navigation";
-import type { UserId } from "@/domain/shared/ids";
+import type { UserId } from "@/domain/shared/ids.types";
 import type { User } from "@/domain/user.types";
 import { currentSessionUserId } from "@/server/auth/session";
 import { getServices } from "@/server/container";

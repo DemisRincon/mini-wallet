@@ -1,11 +1,14 @@
 import "server-only";
 import type { Contact } from "@/domain/contact.types";
-import { parseIdentifier, type Identifier } from "@/domain/identity/identifier";
-import { toCents, type Cents } from "@/domain/money/money";
-import { parseContactId, parseTransferId, parseUserId, type UserId } from "@/domain/shared/ids";
-import type { Result } from "@/domain/shared/result";
+import { parseIdentifier } from "@/domain/identity/identifier";
+import type { Identifier } from "@/domain/identity/identifier.types";
+import { toCents } from "@/domain/money/money";
+import type { Cents } from "@/domain/money/money.types";
+import { parseContactId, parseTransferId, parseUserId } from "@/domain/shared/ids";
+import type { UserId } from "@/domain/shared/ids.types";
+import type { Result } from "@/domain/shared/result.types";
 import type { Transaction, TransactionStatus } from "@/domain/transaction.types";
-import type { MockDb, UserRecord } from "./types";
+import type { MockDb, UserRecord } from "./mock-db.types";
 
 /** Seed values are literals written here: if one is invalid it is a bug, so throw. */
 function must<T>(result: Result<T, unknown>, what: string): T {

@@ -1,17 +1,8 @@
 import { z } from "zod";
 import { identifierErrorMessages } from "../messages";
-import type { Brand } from "../shared/brand.types";
-import { err, ok, type Result } from "../shared/result";
-
-export type Email = Brand<string, "Email">;
-/** 10-digit Mexican national number, without country code: "5512345678". */
-export type MxPhone = Brand<string, "MxPhone">;
-
-export type Identifier =
-  | { readonly kind: "email"; readonly value: Email }
-  | { readonly kind: "phone"; readonly value: MxPhone };
-
-export type IdentifierError = "IDENTIFIER_REQUIRED" | "INVALID_EMAIL" | "INVALID_PHONE";
+import { err, ok } from "../shared/result";
+import type { Result } from "../shared/result.types";
+import type { Email, Identifier, IdentifierError, MxPhone } from "./identifier.types";
 
 const MAX_EMAIL_LENGTH = 254; // RFC 5321
 const PHONE_CHARACTERS = /^[\d\s().+-]+$/;

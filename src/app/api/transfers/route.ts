@@ -20,7 +20,8 @@ import {
 import { problem } from "@/server/http/problem";
 import { toTransferDto } from "@/server/http/serialize";
 import { createLatency } from "@/server/mock/latency";
-import { isScenario, weightedPicker, type ScenarioPicker } from "@/server/mock/scenarios";
+import { isScenario, weightedPicker } from "@/server/mock/scenarios";
+import type { ScenarioPicker } from "@/server/mock/scenarios.types";
 
 /** The timeout scenario answers this many times later than a normal response. */
 const TIMEOUT_FACTOR = 4;

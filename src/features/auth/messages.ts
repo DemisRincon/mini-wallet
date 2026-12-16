@@ -1,4 +1,4 @@
-import type { LoginError } from "@/server/services/auth";
+import type { LoginError } from "@/server/services/auth.types";
 
 /** Sign-in failures as the person reads them (es-MX). */
 export const loginErrorMessages: Record<

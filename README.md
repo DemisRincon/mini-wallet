@@ -14,7 +14,7 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 | **Qué se puede probar hoy** | En producción (https://mini-wallet-zeta.vercel.app): el login con las cuentas de prueba y un inicio provisional. En local con `bun dev`, además, la vitrina en `/design-system` y la API. `bun run test:coverage` prueba todo. |
 | **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                                                                                   |
 | **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                                                                            |
-| **En curso**                | Rama `feat/home` · siguiente: estructura del proyecto según Next.js, y luego saldo y movimientos (#30)                                                                                                                         |
+| **En curso**                | Rama `feat/home` · estructura según Next.js ✅ (ADR-021, `docs/ARCHITECTURE.md`) · siguiente: saldo y movimientos (#30)                                                                                                        |
 
 ### ¿Por qué en español?
 
@@ -34,6 +34,7 @@ El enunciado no define país, moneda, formato de teléfono, límites ni tipo de 
 ### Seguimiento del proyecto
 
 - Plan completo por fases: [`docs/PLAN.md`](docs/PLAN.md)
+- Arquitectura y mapa de componentes y tipos: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) ([ADR-021](DECISIONS.md#adr-021--estructura-del-proyecto-según-nextjs-capas-un-componente-por-archivo-y-tipos-separados))
 - Bitácora commit a commit (qué, por qué y estado): [`docs/PROGRESS.md`](docs/PROGRESS.md)
 - Tablero de trabajo: [GitHub Project](https://github.com/users/DemisRincon/projects/3) (Backlog → Ready → In progress → In review → Done), [issues](https://github.com/DemisRincon/mini-wallet/issues) y [milestones por fase](https://github.com/DemisRincon/mini-wallet/milestones) ([ADR-018](DECISIONS.md#adr-018--gestión-del-trabajo-con-github-projects-issues-y-milestones))
 - Flujo de trabajo: cada fase se desarrolla en una rama corta y entra a `main` por Pull Request ([ADR-002](DECISIONS.md#adr-002--flujo-de-git-ramas-cortas-por-fase-con-pull-request-a-main)). Los PRs del repositorio muestran el avance fase por fase.

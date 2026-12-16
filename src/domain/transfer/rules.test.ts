@@ -1,17 +1,14 @@
 import { describe, expect, it } from "@jest/globals";
 import type { Contact } from "../contact.types";
-import { parseIdentifier, type Identifier } from "../identity/identifier";
-import { toCents, type Cents } from "../money/money";
-import { parseContactId, parseUserId, type UserId } from "../shared/ids";
+import { parseIdentifier } from "../identity/identifier";
+import type { Identifier } from "../identity/identifier.types";
+import { toCents } from "../money/money";
+import type { Cents } from "../money/money.types";
+import { parseContactId, parseUserId } from "../shared/ids";
+import type { UserId } from "../shared/ids.types";
 import type { User } from "../user.types";
-import {
-  TRANSFER_LIMIT,
-  transferRules,
-  validateTransfer,
-  type TransferDraft,
-  type TransferRule,
-  type ValidTransfer,
-} from "./rules";
+import { TRANSFER_LIMIT, transferRules, validateTransfer } from "./rules";
+import type { TransferDraft, TransferRule, ValidTransfer } from "./transfer.types";
 
 function unwrap<T>(result: { ok: true; value: T } | { ok: false }): T {
   if (!result.ok) throw new Error("invalid fixture");

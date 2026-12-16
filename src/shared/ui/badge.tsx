@@ -1,7 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ReactNode } from "react";
-import { transactionStatusLabels } from "@/domain/messages";
-import type { TransactionStatus } from "@/domain/transaction.types";
 import { cn } from "@/shared/lib/cn";
 
 const badgeVariants = cva(
@@ -21,19 +19,11 @@ const badgeVariants = cva(
   },
 );
 
-type BadgeProps = VariantProps<typeof badgeVariants> & { children: ReactNode; className?: string };
+export type BadgeProps = VariantProps<typeof badgeVariants> & {
+  children: ReactNode;
+  className?: string;
+};
 
 export function Badge({ tone, children, className }: BadgeProps) {
   return <span className={cn(badgeVariants({ tone }), className)}>{children}</span>;
-}
-
-const STATUS_TONE = {
-  completed: "success",
-  pending: "warning",
-  failed: "danger",
-} as const satisfies Record<TransactionStatus, BadgeProps["tone"]>;
-
-/** Status of a transaction, in Spanish, with a colour that matches its meaning. */
-export function StatusPill({ status }: { status: TransactionStatus }) {
-  return <Badge tone={STATUS_TONE[status]}>{transactionStatusLabels[status]}</Badge>;
 }

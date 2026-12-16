@@ -15,6 +15,51 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — refactor: estructura según Next.js, componentes y tipos separados · Fase 6 · rama `feat/home`
+
+**Qué cambió** (pedido explícito: "componentes bien mapeados y separados", "una arquitectura correcta para Next", "tipos separados y escalables", "justifícalo todo"):
+
+- **ADR-021** registra las decisiones y justifica cada regla con la guía de estructura de proyecto de la versión instalada de Next.js:
+
+  | Regla                                        | En corto                                                |
+  | -------------------------------------------- | ------------------------------------------------------- |
+  | Estrategia "archivos fuera de `app/`"        | `app/` solo hace routing y composición                  |
+  | Un componente por archivo                    | El archivo lleva el nombre del componente en kebab-case |
+  | Funciones puras en `*.utils.ts`              | Separadas del marcado                                   |
+  | Server Components por defecto                | `"use client"` solo en las hojas interactivas           |
+  | Tipos escritos a mano en `<módulo>.types.ts` | Los derivados de un valor se quedan con su valor        |
+  | Sin barrels                                  | Cada import apunta al archivo real                      |
+  | Dirección de dependencias                    | `app → features → shared/server → domain`               |
+
+- **Componentes movidos a archivos propios:**
+
+  | Componente                                                                   | Nuevo archivo                        |
+  | ---------------------------------------------------------------------------- | ------------------------------------ |
+  | `StatusPill`                                                                 | `shared/ui/status-pill.tsx`          |
+  | `SkipLink`                                                                   | `shared/ui/skip-link.tsx`            |
+  | Funciones del avatar                                                         | `shared/ui/avatar.utils.ts`          |
+  | `LoginSubmitButton`, `LoginFormSkeleton`, `LoginFormSection`, `DemoAccounts` | `features/auth/components/`          |
+  | `SignedInUser`, `Greeting`                                                   | `features/wallet/components/`        |
+  | `ShowcaseSection` y las 4 demos (eliminando `app/design-system/_components`) | `features/design-system/components/` |
+
+- **13 archivos `*.types.ts` nuevos** para dominio, auth, puertos, servicios, HTTP y mock.
+- **Archivos renombrados:** `db/types.ts` → `mock-db.types.ts` y `repositories/ports.ts` → `ports.types.ts`.
+- **Mapa vivo:** **`docs/ARCHITECTURE.md`** describe capas, rutas, cada componente (Server o Client y para qué), cada archivo de tipos y los módulos del servidor. PLAN §2.1 y el README enlazan a él.
+
+**Cómo se hizo sin romper nada:**
+
+- un script movió las declaraciones de tipos y reescribió los imports (45 archivos);
+- otro, guiado por la salida JSON de ESLint, quitó los imports sobrantes y unió los duplicados;
+- typecheck, lint, el build y los 500 tests pasan sin cambios de comportamiento, y el dominio sigue al 100 % de cobertura.
+
+**Por qué:** el proyecto va a crecer en las Fases 6 a 8 con más pantallas y componentes. Con reglas explícitas y un mapa, cada pieza nueva tiene un lugar obvio y se revisa contra un criterio escrito.
+
+**Estado actual:** 500 tests en verde.
+
+**Cómo verificar:** `bun run check`; abrir `docs/ARCHITECTURE.md`.
+
+---
+
 ## 2026-12-16 — feat(wallet): AppShell · Fase 6 · rama `feat/home` · #29
 
 **Qué cambió:**

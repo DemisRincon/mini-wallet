@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
-import { err, ok, type Result } from "./result";
+import { err, ok } from "./result";
+import type { Result } from "./result.types";
 
 type DivisionError = "DIVISION_BY_ZERO";
 

@@ -1,11 +1,11 @@
 import type { Contact } from "@/domain/contact.types";
-import type { Identifier } from "@/domain/identity/identifier";
-import type { Cents } from "@/domain/money/money";
-import type { ContactId, IdempotencyKey, UserId } from "@/domain/shared/ids";
-import type { Result } from "@/domain/shared/result";
+import type { Identifier } from "@/domain/identity/identifier.types";
+import type { Cents } from "@/domain/money/money.types";
+import type { ContactId, IdempotencyKey, UserId } from "@/domain/shared/ids.types";
+import type { Result } from "@/domain/shared/result.types";
 import type { Transaction } from "@/domain/transaction.types";
 import type { User } from "@/domain/user.types";
-import type { TransferRecord } from "@/server/db/types";
+import type { TransferRecord } from "@/server/db/mock-db.types";
 
 /**
  * Ports (ADR-005): what the services need from storage, expressed as business

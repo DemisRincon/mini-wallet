@@ -2,28 +2,29 @@
 
 Registro de decisiones en formato ADR (_Architecture Decision Record_): contexto → decisión → alternativas → consecuencias. Se agrega una entrada cada vez que un commit toma o cambia una decisión.
 
-| #                                                                                           | Decisión                                                                    | Estado   |
-| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------- |
-| [001](#adr-001--idioma-interfaz-y-documentación-en-español-código-en-inglés)                | Interfaz y documentación en español (es-MX); código en inglés               | Aceptada |
-| [002](#adr-002--flujo-de-git-ramas-cortas-por-fase-con-pull-request-a-main)                 | Flujo de Git: ramas cortas por fase con Pull Request a `main`               | Aceptada |
-| [003](#adr-003--arquitectura-en-capas-con-puertos-y-adaptadores-hexagonal-ligera)           | Capas con puertos y adaptadores (hexagonal ligera)                          | Aceptada |
-| [004](#adr-004--organización-por-funcionalidad-feature-folders)                             | Organización del código por funcionalidad                                   | Aceptada |
-| [005](#adr-005--repository-pattern-con-interfaces)                                          | Repository pattern con interfaces                                           | Aceptada |
-| [006](#adr-006--data-access-layer-dal-y-server-only)                                        | Data Access Layer y `server-only`                                           | Aceptada |
-| [007](#adr-007--backend-for-frontend-con-route-handlers)                                    | Backend for Frontend con Route Handlers                                     | Aceptada |
-| [008](#adr-008--validación-en-las-fronteras-con-zod)                                        | Validación en las fronteras con Zod                                         | Aceptada |
-| [009](#adr-009--value-objects-y-tipos-de-marca-dinero-en-centavos)                          | Value Objects y tipos de marca (dinero en centavos)                         | Aceptada |
-| [010](#adr-010--errores-esperados-como-valores-resultt-e)                                   | Errores esperados como valores (`Result<T, E>`)                             | Aceptada |
-| [011](#adr-011--máquina-de-estados-con-uniones-discriminadas)                               | Máquina de estados con uniones discriminadas                                | Aceptada |
-| [012](#adr-012--idempotency-key-en-las-transferencias)                                      | Idempotency key en las transferencias                                       | Aceptada |
-| [013](#adr-013--errores-de-api-con-problem-details-rfc-9457)                                | Errores de API con Problem Details (RFC 9457)                               | Aceptada |
-| [014](#adr-014--strategy-para-los-escenarios-simulados)                                     | Strategy para los escenarios simulados                                      | Aceptada |
-| [015](#adr-015--server-components-obtienen-datos-client-components-presentan-e-interactúan) | Server Components obtienen datos; Client Components presentan e interactúan | Aceptada |
-| [016](#adr-016--design-system-basado-en-tokens-y-variantes)                                 | Design system basado en tokens y variantes                                  | Aceptada |
-| [017](#adr-017--cicd-github-actions--vercel-con-previews-por-pr)                            | CI/CD: GitHub Actions + Vercel con previews por PR                          | Aceptada |
-| [018](#adr-018--gestión-del-trabajo-con-github-projects-issues-y-milestones)                | Gestión del trabajo con GitHub Projects, issues y milestones                | Aceptada |
-| [019](#adr-019--tests-unitarios-con-jest-y-nextjest-en-lugar-de-vitest)                     | Tests unitarios con Jest y `next/jest` (en lugar de Vitest)                 | Aceptada |
-| [020](#adr-020--supuestos-de-alcance-una-wallet-para-el-mercado-mexicano)                   | Supuestos de alcance: una wallet para el mercado mexicano                   | Aceptada |
+| #                                                                                                       | Decisión                                                                     | Estado   |
+| ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | -------- |
+| [001](#adr-001--idioma-interfaz-y-documentación-en-español-código-en-inglés)                            | Interfaz y documentación en español (es-MX); código en inglés                | Aceptada |
+| [002](#adr-002--flujo-de-git-ramas-cortas-por-fase-con-pull-request-a-main)                             | Flujo de Git: ramas cortas por fase con Pull Request a `main`                | Aceptada |
+| [003](#adr-003--arquitectura-en-capas-con-puertos-y-adaptadores-hexagonal-ligera)                       | Capas con puertos y adaptadores (hexagonal ligera)                           | Aceptada |
+| [004](#adr-004--organización-por-funcionalidad-feature-folders)                                         | Organización del código por funcionalidad                                    | Aceptada |
+| [005](#adr-005--repository-pattern-con-interfaces)                                                      | Repository pattern con interfaces                                            | Aceptada |
+| [006](#adr-006--data-access-layer-dal-y-server-only)                                                    | Data Access Layer y `server-only`                                            | Aceptada |
+| [007](#adr-007--backend-for-frontend-con-route-handlers)                                                | Backend for Frontend con Route Handlers                                      | Aceptada |
+| [008](#adr-008--validación-en-las-fronteras-con-zod)                                                    | Validación en las fronteras con Zod                                          | Aceptada |
+| [009](#adr-009--value-objects-y-tipos-de-marca-dinero-en-centavos)                                      | Value Objects y tipos de marca (dinero en centavos)                          | Aceptada |
+| [010](#adr-010--errores-esperados-como-valores-resultt-e)                                               | Errores esperados como valores (`Result<T, E>`)                              | Aceptada |
+| [011](#adr-011--máquina-de-estados-con-uniones-discriminadas)                                           | Máquina de estados con uniones discriminadas                                 | Aceptada |
+| [012](#adr-012--idempotency-key-en-las-transferencias)                                                  | Idempotency key en las transferencias                                        | Aceptada |
+| [013](#adr-013--errores-de-api-con-problem-details-rfc-9457)                                            | Errores de API con Problem Details (RFC 9457)                                | Aceptada |
+| [014](#adr-014--strategy-para-los-escenarios-simulados)                                                 | Strategy para los escenarios simulados                                       | Aceptada |
+| [015](#adr-015--server-components-obtienen-datos-client-components-presentan-e-interactúan)             | Server Components obtienen datos; Client Components presentan e interactúan  | Aceptada |
+| [016](#adr-016--design-system-basado-en-tokens-y-variantes)                                             | Design system basado en tokens y variantes                                   | Aceptada |
+| [017](#adr-017--cicd-github-actions--vercel-con-previews-por-pr)                                        | CI/CD: GitHub Actions + Vercel con previews por PR                           | Aceptada |
+| [018](#adr-018--gestión-del-trabajo-con-github-projects-issues-y-milestones)                            | Gestión del trabajo con GitHub Projects, issues y milestones                 | Aceptada |
+| [019](#adr-019--tests-unitarios-con-jest-y-nextjest-en-lugar-de-vitest)                                 | Tests unitarios con Jest y `next/jest` (en lugar de Vitest)                  | Aceptada |
+| [020](#adr-020--supuestos-de-alcance-una-wallet-para-el-mercado-mexicano)                               | Supuestos de alcance: una wallet para el mercado mexicano                    | Aceptada |
+| [021](#adr-021--estructura-del-proyecto-según-nextjs-capas-un-componente-por-archivo-y-tipos-separados) | Estructura según Next.js: capas, un componente por archivo y tipos separados |
 
 ---
 
@@ -184,6 +185,8 @@ src/
 - Borrar o mover una funcionalidad es mover una carpeta.
 - Las revisiones de código quedan acotadas: un PR de transferencias toca `features/transfer/` y, si cambia una regla, `domain/`.
 - Hay que decidir conscientemente cuándo algo pasa a `shared/` (regla: cuando lo usan dos o más funcionalidades).
+
+> **Actualización (2026-12-16):** las reglas concretas (estrategia de Next, un componente por archivo, tipos en `*.types.ts`, sin barrels) están en [ADR-021](#adr-021--estructura-del-proyecto-según-nextjs-capas-un-componente-por-archivo-y-tipos-separados).
 
 ---
 
@@ -746,3 +749,105 @@ El enunciado del reto pide un flujo (login → inicio → nueva transferencia �
 - Cada supuesto está en un solo lugar del código (una función o una constante), así que cambiarlo es local.
 - Los tests documentan cada supuesto: por ejemplo, que `52 55 1234 5678` se rechaza y que `1.000,50` se rechaza.
 - **Regla de trabajo:** todo supuesto nuevo que no venga del enunciado se agrega a esta tabla en el mismo commit que lo introduce en el código.
+
+---
+
+## ADR-021 — Estructura del proyecto según Next.js: capas, un componente por archivo y tipos separados
+
+**Estado:** aceptada (2026-12-16); concreta y amplía [ADR-004](#adr-004--organización-por-funcionalidad-feature-folders) · **Contexto:** pedido explícito de que componentes y tipos estén "bien mapeados y separados", con "una arquitectura correcta para Next" y justificada.
+
+### Contexto
+
+La guía de estructura de proyecto de Next.js (`node_modules/next/dist/docs/app/getting-started/project-structure.md`, versión instalada) dice que el framework **no impone una organización**, pero pide **elegir una estrategia y aplicarla de forma consistente**. Propone tres:
+
+1. archivos del proyecto fuera de `app/`;
+2. carpetas compartidas dentro de `app/`;
+3. separados por feature o por ruta.
+
+Hasta la Fase 5 el proyecto usaba la primera, pero con excepciones:
+
+- la vitrina tenía `app/design-system/_components`;
+- las páginas definían componentes internos (`Greeting`, `SignedInUser`, el skeleton del login);
+- `badge.tsx` y las demos tenían varios componentes por archivo;
+- muchos tipos vivían mezclados con la implementación.
+
+### Decisión
+
+**1. Estrategia de Next: "archivos fuera de `app/`".**
+
+| Carpeta                   | Contenido                                                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `src/app/`                | Solo routing y composición: `page`, `layout`, `route`, archivos especiales y metadata                                          |
+| `src/features/<feature>/` | Lo que pertenece a un caso de uso: componentes, Server Actions, schemas, contratos y mensajes                                  |
+| `src/shared/`             | Design system (`ui/`), utilidades (`lib/`) y el contrato de errores de la API (`api/`)                                         |
+| `src/server/`             | Todo lo que solo corre en el servidor: DAL, sesión, servicios, repositorios, mock DB y HTTP. Cada módulo importa `server-only` |
+| `src/domain/`             | TypeScript puro: modelo, reglas y mensajes. No conoce React ni Next                                                            |
+
+_Por qué:_ separa el **routing** (que cambia con el producto) del **código** (que crece por feature). Coincide con la arquitectura hexagonal ya aceptada (ADR-005, ADR-006). Además, con `app/` limpio se ve el mapa de URLs de un vistazo, que es lo que esa carpeta comunica en Next.
+
+**2. Un componente por archivo,** con el archivo nombrado en kebab-case igual que el componente (`login-submit-button.tsx` → `LoginSubmitButton`).
+
+_Por qué:_ cada archivo tiene una sola razón para cambiar; los imports muestran las dependencias reales; el árbol de archivos funciona como índice; y es más fácil dividir el trabajo sin conflictos de merge.
+
+**3. Funciones auxiliares puras** de un componente en un archivo hermano: `avatar.utils.ts`, `amount-mask.ts`.
+
+_Por qué:_ se prueban sin React y no mezclan lógica con marcado.
+
+**4. Server Components por defecto; `"use client"` solo en las hojas interactivas:** `LoginForm`, `LoginSubmitButton`, `TextField`, `AmountInput` y las demos.
+
+_Por qué:_ es la recomendación de Next (`server-and-client-components.md`). Envía menos JavaScript, y los datos se leen en el servidor, cerca de la fuente.
+
+- Los componentes que leen datos (`Greeting`, `SignedInUser`, `LoginFormSection`) son Server Components asíncronos, dentro de su feature.
+- Las páginas los envuelven en `Suspense`, como pide Cache Components.
+
+**5. Convenciones de Next para organizar:**
+
+- **Route groups** `(public)` y `(wallet)`: layouts distintos sin cambiar la URL.
+- **Archivos especiales por segmento** cuando aportan (`not-found`, y en la Fase 6 el manejo de errores con `catchError`).
+- **`proxy.ts`** en la raíz de `src`.
+- **`server-only`** en `server/` para evitar el "environment poisoning" que describe la guía.
+- **Sin carpetas `_private` dentro de `app/`:** con la estrategia elegida no hace falta colocar código en `app/`.
+
+**6. Tipos separados,** con una regla verificable:
+
+| Tipo                                                                                                                    | Dónde vive                                                                                                                | Por qué                                                                                                                                                       |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Escrito a mano y usado por otros módulos: modelo, errores, puertos, entradas y salidas de servicios, estado de acciones | `<módulo>.types.ts` junto a su implementación (`money.types.ts`, `ports.types.ts`, `transfers.types.ts`, `auth.types.ts`) | El contrato se lee sin la implementación; los imports son `import type`, que no generan código; la cobertura excluye esos archivos porque no tienen ejecución |
+| Derivado de un valor (`typeof X[number]`, `z.infer`, `ReturnType`, `VariantProps`)                                      | Junto al valor                                                                                                            | Moverlo obligaría a importar el valor solo por su tipo, o a duplicarlo. La fuente única es el valor                                                           |
+| Props de un componente                                                                                                  | En el archivo del componente; solo se exportan si otro módulo las usa                                                     | Cambian con el componente; separarlas agrega un salto sin beneficio                                                                                           |
+
+**7. Sin barrels (`index.ts` que re-exportan).**
+
+_Por qué:_
+
+- cada import apunta al archivo real, sin ciclos ocultos;
+- el bundler no tiene que analizar módulos que no se usan;
+- el camino de un import dice de qué capa viene.
+
+**8. Los tests viven junto a lo que prueban** (`*.test.ts(x)`); los helpers de test, en `src/test/`.
+
+**Dirección de las dependencias** (se verifica en revisión de código):
+
+| Capa       | Puede importar de                                                                         |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| `app`      | `features`, `shared`, `server`                                                            |
+| `features` | `shared`, `domain` y `server` (este último solo desde Server Components y Server Actions) |
+| `server`   | `domain` y `shared/api`                                                                   |
+| `shared`   | `domain`                                                                                  |
+| `domain`   | Nadie más que `zod`                                                                       |
+
+### Alternativas consideradas
+
+- **Colocar componentes por ruta (`app/(wallet)/home/_components`)**: funciona bien en apps chicas, pero la misma pieza (por ejemplo `LogoutButton` o `TransactionItem`) aparece en varias rutas y terminaría en `shared/` sin pertenecer al design system.
+- **Carpetas por tipo técnico (`components/`, `hooks/`, `types/` globales)**: al crecer, cada feature queda repartida en cinco carpetas, y una carpeta `types/` global vuelve a juntar contratos de capas que deben estar separadas.
+- **Un archivo `types.ts` global por feature**: crece sin límite y mezcla tipos del servidor con tipos del cliente.
+
+### Consecuencias
+
+- **Lo que cambió en este refactor:**
+  - se movieron 9 componentes a archivos propios;
+  - se crearon 13 archivos `*.types.ts`;
+  - se renombraron `server/db/types.ts` → `mock-db.types.ts` y `repositories/ports.ts` → `ports.types.ts`;
+  - los imports se reescribieron con un script, y lint, typecheck y los 500 tests confirman que no cambió el comportamiento.
+- **Mantenimiento:** el mapa de capas, componentes y tipos vive en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) y se actualiza en el mismo commit que agrega o mueve un archivo.
+- **Costo:** hay más archivos chicos. Se acepta, porque cada uno es fácil de encontrar por su nombre.
