@@ -74,3 +74,12 @@ export async function apiBalance(page: Page): Promise<number> {
 export function mxn(cents: number): string {
   return new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(cents / 100);
 }
+
+/** From the home page to the review step: amount, a saved contact, "Continuar". */
+export async function fillTransfer(page: Page, amount: string, contact: string): Promise<void> {
+  await page.getByRole("link", { name: "Enviar dinero" }).click();
+  await page.getByLabel("¿Cuánto quieres enviar?").fill(amount);
+  await page.getByRole("radio", { name: new RegExp(contact) }).check();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page).toHaveURL(/\/transfer\/review$/);
+}

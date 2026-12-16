@@ -15,6 +15,30 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — test(e2e): transferencia y escenarios de confirmación · Fase 9 · rama `feat/e2e-playwright` · #42
+
+**Qué cubren (`e2e/transfer.spec.ts`, `e2e/confirmation.spec.ts`), en escritorio y móvil:**
+
+- **Camino feliz:** monto, contacto, resumen, "Enviar $125.50", comprobante. El saldo de `/api/me` baja exactamente una vez, y el inicio muestra el saldo nuevo.
+- **Reglas, antes de enviar nada:** monto 0, monto mayor al saldo y sin destinatario.
+- **Contacto nuevo:** se guarda (con el toast), queda elegido y sigue ahí tras recargar.
+- **Los escenarios de confirmación (ADR-014, ADR-027):** cada prueba revisa el saldo antes y después.
+
+  | Escenario            | Qué pasa                                             | Cargo                   |
+  | -------------------- | ---------------------------------------------------- | ----------------------- |
+  | Error de red         | "Reintentar" lleva al comprobante                    | Uno solo (idempotencia) |
+  | Fondos insuficientes | "Editar monto" regresa al formulario                 | Ninguno                 |
+  | Timeout              | "Verificar estado" encuentra el envío que sí se hizo | Uno solo                |
+  | Desconocido          | Muestra un código para soporte                       | Ninguno                 |
+
+**Nota:** las páginas que se dejan siguen en el DOM, ocultas en `<Activity>` (ADR-028). Por ejemplo, el campo "Correo o celular" del login sigue ahí con el mismo nombre. Por eso algunos localizadores se limitan a lo visible.
+
+**Verificado:** 36 de 36 en dos corridas completas, unos 60 s cada una.
+
+**Cómo verificar:** `bun run test:e2e`.
+
+---
+
 ## 2026-12-16 — test(e2e): login e inicio · Fase 9 · rama `feat/e2e-playwright` · #41
 
 **Qué cubren (`e2e/auth.spec.ts`, `e2e/home.spec.ts`), en escritorio y móvil:**
