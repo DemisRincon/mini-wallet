@@ -178,14 +178,14 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [x] `server/env.ts` con validación Zod de variables de entorno (protegido con `server-only`); `.env.example`
 - [x] Limpiar plantilla (SVGs, metadata, `lang="es-MX"`)
 - [x] **CI** (GitHub Actions, [ADR-017](../DECISIONS.md)): en cada PR y push a `main` → instalar con lockfile congelado → lint → typecheck → tests unitarios con cobertura → build. Caché de dependencias y cancelación de ejecuciones obsoletas
-- [ ] Plantilla de PR (`.github/pull_request_template.md`)
+- [x] Plantilla de PR (`.github/pull_request_template.md`)
 - [ ] Protección de `main` en GitHub: PR obligatorio + checks de CI en verde
 - [x] **CD — producción** (Vercel, [ADR-017](../DECISIONS.md)): repo conectado; cada merge a `main` despliega en https://mini-wallet-zeta.vercel.app
 - [x] Tablero de trabajo: labels, milestones e issues de todas las fases ([ADR-018](../DECISIONS.md))
 - [x] GitHub Project (tablero) con columnas y automatizaciones: https://github.com/users/DemisRincon/projects/3
 - [ ] **CD — previews**: verificar que cada PR recibe su URL de preview (se comprueba con el PR de esta fase)
 - [ ] **CD — variables de entorno** por ambiente (Preview / Production) cuando existan (`MOCK_SCENARIOS_OVERRIDE` solo en Preview)
-- [ ] Dependabot para actualizaciones de dependencias y de GitHub Actions
+- [x] Dependabot para actualizaciones de dependencias y de GitHub Actions
 
 **Verificación:** test dummy pasa; `bun run check` verde; `bun dev` arranca.
 **Commits sugeridos:**

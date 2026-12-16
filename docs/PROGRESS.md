@@ -15,6 +15,24 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — ci: plantilla de PR y Dependabot · Fase 1 · rama `chore/tooling` · #11 (1/2)
+
+**Qué cambió:**
+
+- `.github/pull_request_template.md`: todo PR nuevo arranca con las secciones _Qué_, _Por qué_ y _Cómo probar_, y un checklist: gate en verde, tests, documentación por commit (PROGRESS, README, PLAN, DECISIONS), textos en español y revisión en móvil y escritorio.
+- `.github/dependabot.yml`: actualizaciones semanales (lunes, hora de Ciudad de México) para dos ecosistemas:
+  - **bun**: las versiones _minor_ y _patch_ llegan agrupadas en un solo PR; las _major_ llegan una por una.
+  - **github-actions**: un PR agrupado que actualiza los SHA fijados en la CI.
+  - Los PRs llevan prefijo de Conventional Commits (`chore(deps)`, `ci(deps)`) y las labels del tablero.
+
+**Por qué:** la plantilla convierte la regla de documentar cada commit (ADR-002, ADR-018) en un checklist visible en cada PR, también para los de Dependabot o de otras personas. Dependabot cierra el ciclo de ADR-017: fijar las Actions a SHA es seguro, pero sin actualizaciones automáticas se quedarían obsoletas. Agrupar _minor/patch_ evita una avalancha de PRs, y las _major_ van solas porque pueden romper cosas y merecen su propia revisión. Cada PR de Dependabot pasa por la misma CI.
+
+**Estado actual:** los dos archivos se validaron contra los JSON Schemas oficiales de SchemaStore (`VALID`), igual que el workflow de CI. Se confirmó en el schema que `bun` es un ecosistema válido y que `groups.update-types` acepta `major`/`minor`/`patch`. GitHub solo los aplica cuando están en la rama por defecto: empiezan a funcionar al integrar este PR. Falta la protección de `main` (siguiente commit).
+
+**Cómo verificar:** después del merge, _Insights → Dependency graph → Dependabot_ en GitHub.
+
+---
+
 ## 2026-12-15 — docs: CI verificada en GitHub · Fase 1 · rama `chore/tooling` · #10
 
 **Qué cambió:** se registra el resultado de la primera ejecución real de la CI y se marca como hecha en el plan.
