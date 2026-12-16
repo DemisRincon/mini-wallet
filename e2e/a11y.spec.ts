@@ -4,6 +4,9 @@ import { expect, fillTransfer, test } from "./fixtures";
 
 /** WCAG 2.2 AA, the level the design system targets (ADR-016). */
 async function expectAccessible(page: Page, screen: string) {
+  // After a client navigation Next sets the <title> a moment after the URL changes;
+  // WebKit in CI once ran axe in between ("document-title"). Every page has a title.
+  await expect(page).toHaveTitle(/Mini Wallet/);
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
