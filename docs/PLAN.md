@@ -63,7 +63,7 @@ Auditoría del 2026-12-16, al cerrar la Fase 6. Se revisa en cada PR: ningún re
 | Home: botón para iniciar una transacción                                           | Fase 6 · "Enviar dinero"                                                              | ✅                  |
 | Home: diseño responsivo                                                            | Fase 6 (layout móvil primero) · se verifica en la Fase 9 (E2E en iPhone)              | ⚠️ pendiente de E2E |
 | **Transacción:** ingresar monto                                                    | Fase 7                                                                                | ⏳                  |
-| Transacción: contacto favorito o nuevo, guardado (mock)                            | Fase 7 · API `/api/contacts` lista desde la Fase 4                                    | ⏳ UI               |
+| Transacción: contacto favorito o nuevo, guardado (mock)                            | Fase 7 · `RecipientPicker` + `NewContactForm` (S20)                                   | ✅                  |
 | Transacción: resumen antes de confirmar                                            | Fase 7                                                                                | ⏳                  |
 | Transacción: confirmar con respuesta mockeada                                      | Fase 8 · API `/api/transfers` lista desde la Fase 4                                   | ⏳ UI               |
 | Transacción: comprobante o pantalla de éxito                                       | Fase 8                                                                                | ⏳                  |
@@ -375,8 +375,8 @@ bun run lint && bun run typecheck && bun run test && bun run build
 
 - [x] Store Zustand del borrador (`amount`, `contactId`, `idempotencyKey`, `ownerId`) con provider por layout + `persist(sessionStorage)` (ADR-025)
 - [x] Paso 1 `/transfer`: `AmountInput` con saldo disponible visible; validación en vivo con `validateTransfer` (`checkTransferForm`)
-- [ ] `RecipientPicker`: lista de favoritos (RSC → props), búsqueda, selección accesible (radiogroup)
-- [ ] `NewContactForm`: nombre + teléfono/email, checkbox "Guardar en favoritos" → `POST /api/contacts` (mock), manejo de duplicados
+- [x] `RecipientPicker`: lista de favoritos (RSC → props), búsqueda sin acentos y por dígitos, selección accesible (radios nativos en `fieldset`), identificadores enmascarados (G6)
+- [x] `NewContactForm`: teléfono/email + nombre opcional → `POST /api/contacts` (mock), duplicados y cuentas inexistentes en el campo; siempre se guarda (S20)
 - [ ] Botón "Continuar" deshabilitado + mensajes por regla incumplida
 - [ ] Paso 2 `/transfer/review`: `TransferSummary` (monto, destinatario, saldo resultante); guard: sin borrador → redirect a `/transfer`
 - [ ] `Stepper` de progreso; botón atrás conserva datos
@@ -393,7 +393,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 
 ### Fase 8 — Confirmación y comprobante (los 5 escenarios)
 
-- [ ] `shared/lib/api-client.ts`: `fetch` tipado que **nunca lanza** → `Result<T, ApiError>`; timeout con `AbortSignal.timeout`; mapea `TypeError` → `NETWORK_ERROR`, `AbortError` → `TIMEOUT`, problem+json → código de dominio, resto → `UNKNOWN`
+- [x] `shared/api/client.ts` (adelantado a la Fase 7 para guardar contactos): `fetch` tipado que **nunca lanza** → `Result<T, ApiError>`; timeout con `AbortSignal.timeout`; mapea `TypeError` → `NETWORK_ERROR`, `AbortError` → `TIMEOUT`, problem+json → código de dominio, resto → `UNKNOWN`
 - [ ] `useTransferSubmission`: reducer `idle | submitting | slow | success | failed{kind}`; evita doble envío; reutiliza idempotency key en reintentos; acción `verifyStatus` para timeout
 - [ ] `TransferResult`: `switch` exhaustivo por estado (TS falla si falta un caso):
   - éxito → navegar a `/transfer/receipt/[id]`
@@ -424,7 +424,7 @@ Va después de la Fase 8, para que existan todos los endpoints, y antes de la Fa
 - [x] G3 · Mensaje de login que no revela si la cuenta existe
 - [x] G4 · Expiración por inactividad de 15 minutos (sesión deslizante) más el tope de 2 horas; aviso antes de cerrar (pendiente); actualizar S14 ✅
 - [x] G5 · Revocación de la sesión en el servidor al hacer logout (`sid` y un registro de sesiones)
-- [ ] G6 · Enmascarar teléfonos y correos en las listas y el comprobante
+- [ ] G6 · Enmascarar teléfonos y correos en las listas y el comprobante (hecho en el selector de destinatario; falta el comprobante)
 - [ ] G7 · `Cache-Control: no-store` en el HTML con sesión, verificado en el build; el botón "atrás" tras el logout no muestra datos
 - [ ] G8 · Logs de auditoría estructurados con `requestId`, sin datos personales
 - [ ] G9 · `bun audit` en CI

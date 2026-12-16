@@ -21,11 +21,22 @@ beforeEach(() => {
 });
 
 describe("getTransferFormData", () => {
-  it("returns the signed-in person's id and current balance", async () => {
-    await expect(queries.getTransferFormData()).resolves.toEqual({
-      senderId: "usr_demo",
-      balance: 1_248_050,
-    });
+  it("returns the signed-in person's id, balance and contacts", async () => {
+    const data = await queries.getTransferFormData();
+    expect(data).toMatchObject({ senderId: "usr_demo", balance: 1_248_050 });
+    expect(data.contacts.map((c) => c.name)).toEqual([
+      "Luis Pérez",
+      "Sofía Ramírez",
+      "Diego Cruz",
+      "Valeria Torres",
+    ]);
+  });
+
+  it("never sends the account behind a contact to the browser", async () => {
+    const { contacts } = await queries.getTransferFormData();
+    for (const contact of contacts) {
+      expect(Object.keys(contact).sort()).toEqual(["id", "identifier", "name"]);
+    }
   });
 
   it("follows the session: another person gets their own data", async () => {

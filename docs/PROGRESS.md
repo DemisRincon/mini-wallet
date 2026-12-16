@@ -15,6 +15,39 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(transfer): selección de destinatario y contacto nuevo · rama `feat/transfer-form` · #34
+
+**Qué:**
+
+- **`RecipientPicker`:** radios nativos en un `fieldset` con leyenda. Las flechas y el espacio funcionan como en cualquier grupo de radios, y toda la fila es el área de toque.
+  - Búsqueda sin acentos y por dígitos ("55 6789" encuentra el celular); aparece con más de 3 contactos.
+  - El contacto elegido nunca desaparece al buscar.
+- **Identificadores enmascarados (G6):** `55 •••• 7890` y `lu•••@wallet.test`. El avatar es decorativo dentro de la opción, así que el nombre accesible queda "Luis Pérez 55 •••• 7890".
+- **`NewContactForm`:**
+  - es un disclosure con formulario propio: Enter ahí nunca envía la transferencia;
+  - valida con el dominio antes de llamar al servidor;
+  - al guardar, agrega a la persona, la elige, muestra un toast y devuelve el foco al botón;
+  - duplicados y cuentas inexistentes se muestran en el campo; un fallo de conexión, como alerta conservando lo escrito; una sesión vencida lleva al login.
+- **`requestJson`** (`shared/api/client.ts`), adelantado de la Fase 8: `fetch` tipado que nunca lanza.
+  - Devuelve `Result` y valida la respuesta con Zod.
+  - Conserva el código y el título del problema del servidor y lee `Retry-After`.
+  - Distingue red, timeout y respuesta inesperada.
+- **`getTransferFormData`:** también devuelve los contactos como DTO, sin la cuenta que hay detrás.
+- **Un borrador que apunta a un contacto que ya no existe** (datos reiniciados) se ignora.
+
+**Supuesto S20:** agregar a alguien nuevo siempre lo guarda. El reto pide "ingresar uno nuevo y guardarlo", y S8 ya fija que solo se envía a contactos guardados.
+
+**Verificado en Chrome:**
+
+- la búsqueda "sofia" encuentra a "Sofía";
+- broke@ se agregó, quedó elegido, apareció el toast y el foco volvió al botón;
+- su celular, al intentar agregarlo de nuevo, muestra "Ese contacto ya está en tu lista";
+- sin errores en la consola.
+
+**Estado actual:** 634 tests en verde.
+
+---
+
 ## 2026-12-16 — feat(transfer): paso de monto con validación en vivo · rama `feat/transfer-form` · #33
 
 **Qué:**

@@ -121,7 +121,15 @@ Un componente por archivo; el nombre del archivo es el del componente en kebab-c
 
 ### `features/contacts/`
 
-Por ahora solo `contracts.ts` (schemas de la API).
+| Módulo                            | S/C | Qué es                                                                          |
+| --------------------------------- | --- | ------------------------------------------------------------------------------- |
+| `contracts.ts`                    | —   | Schemas Zod de `/api/contacts`                                                  |
+| `api.ts`                          | —   | `saveContact`: `POST /api/contacts` con el cliente de la API                    |
+| `search.ts`                       | —   | `filterContacts`: sin acentos, por dígitos; el elegido siempre visible          |
+| `messages.ts`                     | —   | `contactSaveProblem`: cada fallo, a su campo o a una alerta (switch exhaustivo) |
+| `components/recipient-picker.tsx` | C   | Radios nativos en `fieldset`, búsqueda con más de 3 contactos                   |
+| `components/recipient-option.tsx` | C   | Una fila: avatar decorativo, nombre, identificador enmascarado                  |
+| `components/new-contact-form.tsx` | C   | Disclosure con formulario propio; guarda, agrega y elige                        |
 
 ### `features/design-system/`: solo para la vitrina
 
@@ -147,6 +155,8 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<mód
 | `domain/transfer/transfer.types.ts`                                  | `TransferRuleViolation`, `Recovery`, `RecipientRef`, `TransferDraft<R>`, `ValidTransfer<R>`, `TransferRule`                      |
 | `domain/user.types.ts` · `contact.types.ts` · `transaction.types.ts` | `User` · `Contact` · `Transaction` y `TransactionStatus`                                                                         |
 | `features/auth/auth.types.ts`                                        | `LoginState`                                                                                                                     |
+| `features/contacts/contacts.types.ts`                                | `ContactSaveProblem`                                                                                                             |
+| `shared/api/client.types.ts`                                         | `ApiFailure`, `RequestOptions`                                                                                                   |
 | `features/transfers/transfer-form.types.ts`                          | `TransferFormInput`, `AmountProblem`, `FieldProblem`, `TransferFormCheck`                                                        |
 | `server/queries/transfer.types.ts`                                   | `TransferFormData`                                                                                                               |
 | `features/transfers/draft/transfer-draft.types.ts`                   | `TransferDraftData`, `TransferDraftActions`, `TransferDraftState`                                                                |
@@ -172,10 +182,18 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<mód
 
 ## Utilidades (`src/shared/lib/`)
 
-| Módulo     | Qué es                                                                                                         |
-| ---------- | -------------------------------------------------------------------------------------------------------------- |
-| `cn.ts`    | Une clases de Tailwind sin conflictos (`tailwind-merge` con los tokens propios)                                |
-| `dates.ts` | Fechas en hora de la Ciudad de México (ADR-020, S16): `calendarDay`, `dayLabel` ("Hoy", "Ayer") y `formatTime` |
+| Módulo               | Qué es                                                                                                         |
+| -------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `cn.ts`              | Une clases de Tailwind sin conflictos (`tailwind-merge` con los tokens propios)                                |
+| `dates.ts`           | Fechas en hora de la Ciudad de México (ADR-020, S16): `calendarDay`, `dayLabel` ("Hoy", "Ayer") y `formatTime` |
+| `identifier-mask.ts` | `maskIdentifier` ("55 •••• 7890", "lu•••@wallet.test"; ADR-022, G6) y `formatIdentifier`                       |
+
+## Cliente de la API (`src/shared/api/`)
+
+| Módulo       | Qué es                                                                                                                                                                        |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `problem.ts` | Contrato de errores RFC 9457, compartido por servidor y cliente (ADR-013)                                                                                                     |
+| `client.ts`  | `requestJson(url, schema, options)`: `fetch` tipado que **nunca lanza**. Devuelve `Result`, valida la respuesta con Zod y distingue `NETWORK_ERROR`, `TIMEOUT` y `UNEXPECTED` |
 
 ## Servidor (`src/server/`)
 

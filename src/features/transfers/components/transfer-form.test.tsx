@@ -1,20 +1,33 @@
-import { beforeEach, describe, expect, it } from "@jest/globals";
+import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Cents } from "@/domain/money/money.types";
 import type { UserId } from "@/domain/shared/ids.types";
+import type { ContactDto } from "@/features/contacts/contracts";
 import { expectNoAxeViolations } from "@/test/axe";
 import { TransferDraftProvider } from "../draft/transfer-draft-provider";
 import { DRAFT_STORAGE_KEY } from "../draft/transfer-draft-store";
-import { TransferForm } from "./transfer-form";
+import type * as Form from "./transfer-form";
+
+jest.mock("next/navigation", () => ({ useRouter: () => ({ replace: jest.fn() }) }));
+
+// Loaded after the mock: jest.mock is not hoisted above static imports here.
+let TransferForm: typeof Form.TransferForm;
+beforeAll(async () => {
+  ({ TransferForm } = await import("./transfer-form"));
+});
 
 const BALANCE = 100_000 as Cents; // $1,000.00
+const CONTACTS: ContactDto[] = [
+  { id: "ct_demo_1", name: "Luis Pérez", identifier: { kind: "phone", value: "5534567890" } },
+  { id: "ct_demo_2", name: "Sofía Ramírez", identifier: { kind: "phone", value: "5545678901" } },
+];
 
 function renderForm() {
   const user = userEvent.setup();
   const view = render(
     <TransferDraftProvider ownerId="usr_demo">
-      <TransferForm senderId={"usr_demo" as UserId} balance={BALANCE} />
+      <TransferForm senderId={"usr_demo" as UserId} balance={BALANCE} contacts={CONTACTS} />
     </TransferDraftProvider>,
   );
   const amount = screen.getByRole("textbox", { name: "¿Cuánto quieres enviar?" });
@@ -83,5 +96,26 @@ describe("TransferForm — amount step", () => {
     );
     const { amount } = renderForm();
     await waitFor(() => expect(amount).toHaveValue("1,234.5"));
+  });
+
+  it("keeps the chosen recipient in the draft", async () => {
+    const { user } = renderForm();
+    await user.click(screen.getByText("Sofía Ramírez"));
+    expect(screen.getByRole("radio", { name: /Sofía/ })).toBeChecked();
+    const saved = JSON.parse(sessionStorage.getItem(DRAFT_STORAGE_KEY) ?? "{}");
+    expect(saved.state.contactId).toBe("ct_demo_2");
+  });
+
+  it("ignores a saved recipient that no longer exists", async () => {
+    sessionStorage.setItem(
+      DRAFT_STORAGE_KEY,
+      JSON.stringify({
+        state: { ownerId: "usr_demo", amount: "10", contactId: "ct_gone", idempotencyKey: "k" },
+        version: 1,
+      }),
+    );
+    const { amount } = renderForm();
+    await waitFor(() => expect(amount).toHaveValue("10"));
+    for (const radio of screen.getAllByRole("radio")) expect(radio).not.toBeChecked();
   });
 });
