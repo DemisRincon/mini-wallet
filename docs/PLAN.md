@@ -157,8 +157,8 @@ bun run lint && bun run typecheck && bun run test && bun run build
 
 - [x] Renombrar rama `master` → `main`
 - [x] `.gitattributes` para normalizar saltos de línea (LF)
-- [ ] Mover `app/` a `src/app/`; actualizar `paths` (`@/*` → `./src/*`)
-- [ ] `tsconfig`: `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `forceConsistentCasingInFileNames`
+- [x] Mover `app/` a `src/app/`; actualizar `paths` (`@/*` → `./src/*`)
+- [x] `tsconfig`: `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `forceConsistentCasingInFileNames`
 - [ ] ESLint: `@typescript-eslint/no-explicit-any: error`, `consistent-type-imports`, `switch-exhaustiveness-check`, reglas de fronteras entre capas
 - [ ] Prettier + `prettier-plugin-tailwindcss`
 - [ ] `next.config.ts`: `typedRoutes: true`, `poweredByHeader: false`, headers de seguridad básicos
