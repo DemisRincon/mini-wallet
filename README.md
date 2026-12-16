@@ -8,13 +8,13 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 ## Estado actual
 
-|                             |                                                                                                                                                  |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Fase**                    | 6 — Home (en curso): AppShell ✅ · Fase 5 integrada en el PR #63                                                                                 |
-| **Qué se puede probar hoy** | Login y logout; Home con saldo, movimientos por día y estados de carga, vacío (empty@) y error con reintento (error@); `/design-system` en local |
-| **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.     |
-| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                              |
-| **En curso**                | Rama `feat/session-security`: G2, G3, G4 y G5 de ADR-022 ✅ · en revisión por PR · siguiente: Fase 7 (transferencia)                             |
+|                             |                                                                                                                                                                                                                                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Fase**                    | 6 — Home (en curso): AppShell ✅ · Fase 5 integrada en el PR #63                                                                                                                                                                           |
+| **Qué se puede probar hoy** | Login y logout; Home con saldo, movimientos por día y estados de carga, vacío (empty@) y error con reintento (error@); `/design-system` en local                                                                                           |
+| **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                                                                                               |
+| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                                                                                        |
+| **En curso**                | Fase 6 y seguridad de login y sesión en `main` · datos mock en memoria para evaluar en local ([ADR-024](DECISIONS.md#adr-024--datos-mock-en-memoria-el-proyecto-se-evalúa-en-local-sin-base-de-datos)) · siguiente: Fase 7 (transferencia) |
 
 ### ¿Por qué en español?
 
@@ -46,12 +46,26 @@ El enunciado no define país, moneda, formato de teléfono, límites ni tipo de 
 
 ## Cómo levantar el proyecto
 
+Requiere solo Bun: no hay base de datos, Docker ni servicios externos.
+
 ```bash
 bun install
 bun dev
 ```
 
-Abrir http://localhost:3000.
+Abrir http://localhost:3000 y entrar con una de las cuentas de prueba que lista la pantalla de login.
+
+Para probar el build de producción en local:
+
+```bash
+bun run build
+bun start
+```
+
+**Los datos viven en memoria** ([ADR-024](DECISIONS.md#adr-024--datos-mock-en-memoria-el-proyecto-se-evalúa-en-local-sin-base-de-datos)):
+
+- en local, las páginas y la API comparten el mismo proceso, así que todo es coherente (saldo, movimientos, contactos y transferencias);
+- al reiniciar el servidor, los datos vuelven a la semilla inicial.
 
 ## Ambientes y despliegue
 
@@ -62,6 +76,8 @@ Integración y despliegue continuos ([ADR-017](DECISIONS.md#adr-017--cicd-github
 | **Production** | En cada merge a `main`             | https://mini-wallet-zeta.vercel.app                        | Pública                                    |
 | **Preview**    | En cada push a una rama con PR     | La comenta el bot de Vercel en el PR                       | Solo con cuenta de Vercel del proyecto (*) |
 | **CI**         | En cada PR y en cada push a `main` | Pestaña _Actions_ (lint, typecheck, formato, tests, build) | Pública                                    |
+
+> **La URL de producción es un adelanto, no la forma de evaluar el proyecto.** En Vercel, las páginas y la API pueden correr en instancias distintas, cada una con su propia memoria. Login, Home y navegación funcionan, pero después de enviar dinero, el saldo puede verse distinto entre pantallas. En local esto no pasa (ADR-024).
 
 `main` está protegida: solo se integra por Pull Request con la CI en verde, usando merge commit.
 

@@ -27,6 +27,7 @@ Registro de decisiones en formato ADR (_Architecture Decision Record_): contexto
 | [021](#adr-021--estructura-del-proyecto-según-nextjs-capas-un-componente-por-archivo-y-tipos-separados) | Estructura según Next.js: capas, un componente por archivo y tipos separados        |
 | [022](#adr-022--modelo-de-seguridad-de-una-app-bancaria)                                                | Modelo de seguridad de una app bancaria: controles implementados y brechas con plan |
 | [023](#adr-023--app-router-en-lugar-de-pages-router)                                                    | App Router en lugar de Pages Router                                                 |
+| [024](#adr-024--datos-mock-en-memoria-el-proyecto-se-evalúa-en-local-sin-base-de-datos)                 | Datos mock en memoria: el proyecto se evalúa en local, sin base de datos            |
 
 ---
 
@@ -743,6 +744,7 @@ El enunciado del reto pide un flujo (login → inicio → nueva transferencia �
 | S16 | **Las fechas se muestran en hora de la Ciudad de México, en formato de 24 horas**                                                                                               | El producto es mexicano (S1) y la gran mayoría de los usuarios vive en ese huso. Con una zona fija, el servidor (Vercel corre en UTC) y el navegador calculan el mismo "Hoy" o "Ayer", sin hydration mismatch. México no tiene horario de verano desde 2022. Las 24 horas evitan la ambigüedad de "a. m." y "p. m." en una lista compacta | `shared/lib/dates.ts` (`APP_TIME_ZONE`)                                                                                                                                                                        | Guardar la zona del usuario en su perfil y pasarla al formateador                                                  |
 | S17 | **El Home muestra los últimos 10 movimientos; los completados no llevan etiqueta de estado**                                                                                    | El Home es un resumen: 10 movimientos caben en dos pantallas de un celular de 375 px. Marcar solo "Pendiente" y "Fallida" hace que las excepciones resalten, que es lo que importa revisar                                                                                                                                                | `server/queries/wallet.ts` (`RECENT_TRANSACTIONS`), `transaction-item.tsx`                                                                                                                                     | Cambiar la constante; el historial completo ya se puede paginar con `/api/transactions`                            |
 | S18 | **Límites de intentos:** login, 20 por minuto por IP y 5 fallidos cada 15 minutos por identificador; transferencias, 30 por minuto por usuario; contactos nuevos, 20 por minuto | Holgados para una persona y estrictos para un script. Los 5 fallos por identificador frenan a quien prueba una misma cuenta desde muchas IPs; los bloqueos no cuentan, así que esperar siempre basta. No hay una norma pública que fije estos números, así que son valores de demo, fáciles de ajustar                                    | `server/security/limits.ts`                                                                                                                                                                                    | Cambiar las constantes; en producción, guardar los contadores en Redis                                             |
+| S19 | **El proyecto se evalúa en local, con datos en memoria y sin base de datos**                                                                                                    | El enunciado pide datos mock y un README para levantar el proyecto. En local hay un solo proceso, así que la memoria es coherente para todas las pantallas y la API, y no hay que instalar nada más                                                                                                                                       | `server/db/mock-db.ts` (ADR-024)                                                                                                                                                                               | Adaptador de Redis para los puertos (ADR-005)                                                                      |
 
 ### Alternativas consideradas
 
@@ -987,3 +989,32 @@ Se usa el **App Router**.
 >   - El módulo `session-cookie.ts` no carga los servicios, para que el proxy no dependa de la DB.
 > - **Bug corregido.** Antes, una sesión con firma válida pero inútil (cuenta borrada y, con G5, sesión revocada) rebotaba entre el DAL (`/login`) y el proxy (`/home`) en un bucle de redirecciones. Ahora el DAL envía a `/login?reason=expired`; el proxy deja pasar esa URL, borra la cookie y el login muestra el aviso.
 > - **Pendiente de G4:** un aviso antes de cerrar la sesión, con opción de seguir conectado. Queda en el issue #67, junto con G7.
+
+---
+
+## ADR-024 — Datos mock en memoria: el proyecto se evalúa en local, sin base de datos
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** issue #71. En Vercel, las páginas y los Route Handlers corren en instancias distintas, y cada una tiene su propia copia de la DB mock en memoria. Una transferencia hecha por la API no se vería en un Home renderizado en otra instancia.
+
+### Decisión
+
+**Los datos se quedan en memoria, sin base de datos ni archivos.** El objetivo del proyecto es que funcione en la máquina de quien lo evalúa.
+
+### Por qué
+
+- **El enunciado pide datos mock y un README "con instrucciones claras para levantar el proyecto":** quien evalúa lo corre en local.
+- **En local hay un solo proceso:** con `bun dev` o con `bun run build && bun start`, las páginas, los Server Actions y los Route Handlers comparten el mismo proceso de Node. Por lo tanto comparten la misma DB (`globalThis.__miniWalletDb`, que además sobrevive al hot reload). Saldo, movimientos, contactos, transferencias y sesiones son coherentes de punta a punta.
+- **No hace falta instalar nada:** ni Docker, ni base de datos, ni cuentas en servicios externos. `bun install && bun dev` basta.
+- **Los E2E (Fase 9) corren contra `next start`,** el mismo modelo de un solo proceso.
+- **Escribir los datos en un archivo JSON** no aporta en local, porque la memoria ya los comparte. En Vercel tampoco resolvería el problema: el disco de cada instancia es propio y temporal. Además, agregaría escrituras concurrentes al archivo sin ninguna ventaja.
+
+### Alternativas consideradas
+
+- **Redis compartido (por ejemplo, Upstash):** haría coherente el demo desplegado. Pero obliga a quien evalúa a configurar un servicio externo y sus credenciales para correr el proyecto, en contra del enunciado. Queda como el paso natural "con más tiempo": basta un adaptador nuevo para los puertos de ADR-005, sin tocar servicios ni UI.
+
+### Consecuencias
+
+- **La URL de Vercel es un adelanto.** Login, Home y navegación funcionan; un flujo que modifica datos (enviar dinero y ver el saldo nuevo) puede verse incoherente entre instancias. El README lo advierte.
+- **Los datos se reinician al reiniciar el servidor,** desde la semilla determinista (S11).
+- **Las sesiones ya están resueltas para varias instancias:** la firma HMAC basta para probarlas, y el registro funciona como lista de revocados (ADR-022, G5).
+- **Supuesto S19** en ADR-020.
