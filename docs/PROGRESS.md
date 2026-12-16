@@ -15,6 +15,30 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — feat(ui): componentes de datos · Fase 3 · rama `feat/design-system` · #19 (2/3)
+
+**Qué cambió:**
+
+- **`Money`:**
+  - formatea con `formatMXN` del dominio y usa `tabular-nums`, para que las cifras queden alineadas;
+  - las entradas van con `+` en verde;
+  - las salidas van con un **signo menos tipográfico** (`−`, del mismo ancho que `+`) en el color de texto normal: enviar dinero no es un error, así que no se pinta de rojo.
+- **`Avatar`:**
+  - iniciales que funcionan con acentos (`Ángel` → `Á`);
+  - **color determinista**: un hash estable del nombre elige uno de 4 tonos `-subtle` cuyo contraste ya está probado. Se excluye el rojo para que ningún contacto parezca un error;
+  - `role="img"` con el nombre completo como etiqueta accesible.
+- **`Badge`** con 6 tonos, y **`StatusPill`** para el estado de una transacción. Los textos (`Completada`, `Pendiente`, `Fallida`) están en `domain/messages.ts`, junto con el resto.
+- **`Card`** y **`ListItem`**: una fila con elemento a la izquierda, título, descripción y elemento a la derecha. Es solo diseño; para hacerla interactiva se envuelve en un botón o enlace.
+- **`Stepper`:** lista ordenada con `aria-current="step"` en el paso actual. Los pasos completados se anuncian como "(completado)" a los lectores de pantalla.
+
+**Por qué:** son las piezas con las que se arman el inicio (saldo y movimientos), la lista de contactos y el flujo de envío. Que el color siga al significado (entrada en verde, salida neutra, fallo en rojo) evita alarmar a la persona sin motivo.
+
+**Estado actual:** 18 tests nuevos (309 en total), axe sin violaciones. Las únicas ramas sin cubrir son respaldos de `Avatar` que exige `noUncheckedIndexedAccess` y que no se pueden alcanzar.
+
+**Cómo verificar:** `bun run test -- data-display`.
+
+---
+
 ## 2026-12-15 — feat(ui): componentes de feedback · Fase 3 · rama `feat/design-system` · #19 (1/3)
 
 **Qué cambió:**

@@ -241,9 +241,9 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [x] `Button` (primary/secondary/ghost/danger · sm/md/lg · `loading` con spinner y `aria-busy`)
 - [x] `TextField` (label, hint, error con `aria-describedby`/`aria-invalid`)
 - [x] `AmountInput` (prefijo `$`, `inputMode="decimal"`, máscara, máx. 2 decimales)
-- [ ] `Card`, `ListItem`, `Avatar` (iniciales + color determinista), `Badge`/`StatusPill`
+- [x] `Card`, `ListItem`, `Avatar` (iniciales + color determinista), `Badge`/`StatusPill`
 - [x] `Skeleton`, `Spinner`, `EmptyState`, `ErrorState` (con `onRetry`), `Alert` (`role="alert"` para danger/warning, `role="status"` para info/success)
-- [ ] `Money` (formato, signo, color por dirección), `Stepper`
+- [x] `Money` (formato, signo, color por dirección), `Stepper`
 - [ ] `Toast` (sonner) e íconos (`lucide-react`)
 - [ ] Ruta `/design-system` (solo dev) que muestra todas las piezas y estados
 
