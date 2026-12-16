@@ -72,7 +72,7 @@ Auditoría del 2026-12-16, al cerrar la Fase 6. Se revisa en cada PR: ningún re
 | Next.js + TypeScript                                                               | Fase 1                                                                                | ✅                  |
 | Rendering SSR, CSR o mixto, justificado                                            | ADR-015                                                                               | ✅                  |
 | Pages o App Router, justificado                                                    | ADR-023                                                                               | ✅                  |
-| Estado a elección, justificado                                                     | ADR-015 (servidor) · el borrador con Zustand se justifica en la Fase 7 (ADR nuevo)    | ⏳                  |
+| Estado a elección, justificado                                                     | ADR-015 (servidor) · ADR-025 (borrador con Zustand, un store por provider)            | ✅                  |
 | Servicios con API Routes y datos mock                                              | Fase 4 · ADR-007                                                                      | ✅                  |
 | Tests unitarios de validaciones, hooks y componentes críticos                      | Validaciones y componentes ✅ · hooks en la Fase 8 (`useTransferSubmission`, con MSW) | ⏳ hooks            |
 | E2E con Playwright, justificado                                                    | Fase 9 · se justifica en un ADR de la Fase 9                                          | ⏳                  |
@@ -373,7 +373,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 
 ### Fase 7 — Nueva transferencia (monto + destinatario + resumen)
 
-- [ ] Store Zustand del borrador (`amount`, `recipient`, `idempotencyKey`) con provider por layout + `persist(sessionStorage)`
+- [x] Store Zustand del borrador (`amount`, `contactId`, `idempotencyKey`, `ownerId`) con provider por layout + `persist(sessionStorage)` (ADR-025)
 - [ ] Paso 1 `/transfer`: `AmountInput` con saldo disponible visible; validación en vivo con `validateTransfer`
 - [ ] `RecipientPicker`: lista de favoritos (RSC → props), búsqueda, selección accesible (radiogroup)
 - [ ] `NewContactForm`: nombre + teléfono/email, checkbox "Guardar en favoritos" → `POST /api/contacts` (mock), manejo de duplicados

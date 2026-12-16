@@ -92,6 +92,30 @@ describe("validateTransfer — extra rules", () => {
   });
 });
 
+describe("validateTransfer — in the browser, which only knows the contact's id", () => {
+  const byId = { id: luis.id };
+
+  it("applies the same amount, balance and recipient rules", () => {
+    const ok = validateTransfer({ ...draft(), recipient: byId });
+    expect(ok.ok && ok.value.recipient).toEqual(byId);
+    expect(validateTransfer({ ...draft(), recipient: byId, amount: cents(100_001) })).toEqual({
+      ok: false,
+      error: ["INSUFFICIENT_BALANCE"],
+    });
+    expect(validateTransfer({ ...draft(), recipient: null })).toEqual({
+      ok: false,
+      error: ["RECIPIENT_REQUIRED"],
+    });
+  });
+
+  it("leaves the self-transfer check to the server, which knows the account", () => {
+    const self = { id: luis.id };
+    expect(
+      validateTransfer({ ...draft(), sender: { ...sender, id: luis.userId }, recipient: self }).ok,
+    ).toBe(true);
+  });
+});
+
 describe("validateTransfer — reporting", () => {
   it("reports every violation at once, in a stable order, so a form can show them all", () => {
     expect(
@@ -105,7 +129,7 @@ describe("validateTransfer — reporting", () => {
 
   it("is extensible: a new rule is one more function in the list", () => {
     const noTransfersToLuis: TransferRule = (d) =>
-      d.recipient?.name === "Luis Pérez" ? "SELF_TRANSFER" : null;
+      d.recipient?.id === luis.id ? "SELF_TRANSFER" : null;
 
     expect(validateTransfer(draft(), [...transferRules, noTransfersToLuis])).toEqual({
       ok: false,

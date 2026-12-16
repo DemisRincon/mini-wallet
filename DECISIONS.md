@@ -2,32 +2,33 @@
 
 Registro de decisiones en formato ADR (_Architecture Decision Record_): contexto → decisión → alternativas → consecuencias. Se agrega una entrada cada vez que un commit toma o cambia una decisión.
 
-| #                                                                                                       | Decisión                                                                            | Estado   |
-| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------- |
-| [001](#adr-001--idioma-interfaz-y-documentación-en-español-código-en-inglés)                            | Interfaz y documentación en español (es-MX); código en inglés                       | Aceptada |
-| [002](#adr-002--flujo-de-git-ramas-cortas-por-fase-con-pull-request-a-main)                             | Flujo de Git: ramas cortas por fase con Pull Request a `main`                       | Aceptada |
-| [003](#adr-003--arquitectura-en-capas-con-puertos-y-adaptadores-hexagonal-ligera)                       | Capas con puertos y adaptadores (hexagonal ligera)                                  | Aceptada |
-| [004](#adr-004--organización-por-funcionalidad-feature-folders)                                         | Organización del código por funcionalidad                                           | Aceptada |
-| [005](#adr-005--repository-pattern-con-interfaces)                                                      | Repository pattern con interfaces                                                   | Aceptada |
-| [006](#adr-006--data-access-layer-dal-y-server-only)                                                    | Data Access Layer y `server-only`                                                   | Aceptada |
-| [007](#adr-007--backend-for-frontend-con-route-handlers)                                                | Backend for Frontend con Route Handlers                                             | Aceptada |
-| [008](#adr-008--validación-en-las-fronteras-con-zod)                                                    | Validación en las fronteras con Zod                                                 | Aceptada |
-| [009](#adr-009--value-objects-y-tipos-de-marca-dinero-en-centavos)                                      | Value Objects y tipos de marca (dinero en centavos)                                 | Aceptada |
-| [010](#adr-010--errores-esperados-como-valores-resultt-e)                                               | Errores esperados como valores (`Result<T, E>`)                                     | Aceptada |
-| [011](#adr-011--máquina-de-estados-con-uniones-discriminadas)                                           | Máquina de estados con uniones discriminadas                                        | Aceptada |
-| [012](#adr-012--idempotency-key-en-las-transferencias)                                                  | Idempotency key en las transferencias                                               | Aceptada |
-| [013](#adr-013--errores-de-api-con-problem-details-rfc-9457)                                            | Errores de API con Problem Details (RFC 9457)                                       | Aceptada |
-| [014](#adr-014--strategy-para-los-escenarios-simulados)                                                 | Strategy para los escenarios simulados                                              | Aceptada |
-| [015](#adr-015--server-components-obtienen-datos-client-components-presentan-e-interactúan)             | Server Components obtienen datos; Client Components presentan e interactúan         | Aceptada |
-| [016](#adr-016--design-system-basado-en-tokens-y-variantes)                                             | Design system basado en tokens y variantes                                          | Aceptada |
-| [017](#adr-017--cicd-github-actions--vercel-con-previews-por-pr)                                        | CI/CD: GitHub Actions + Vercel con previews por PR                                  | Aceptada |
-| [018](#adr-018--gestión-del-trabajo-con-github-projects-issues-y-milestones)                            | Gestión del trabajo con GitHub Projects, issues y milestones                        | Aceptada |
-| [019](#adr-019--tests-unitarios-con-jest-y-nextjest-en-lugar-de-vitest)                                 | Tests unitarios con Jest y `next/jest` (en lugar de Vitest)                         | Aceptada |
-| [020](#adr-020--supuestos-de-alcance-una-wallet-para-el-mercado-mexicano)                               | Supuestos de alcance: una wallet para el mercado mexicano                           | Aceptada |
-| [021](#adr-021--estructura-del-proyecto-según-nextjs-capas-un-componente-por-archivo-y-tipos-separados) | Estructura según Next.js: capas, un componente por archivo y tipos separados        |
-| [022](#adr-022--modelo-de-seguridad-de-una-app-bancaria)                                                | Modelo de seguridad de una app bancaria: controles implementados y brechas con plan |
-| [023](#adr-023--app-router-en-lugar-de-pages-router)                                                    | App Router en lugar de Pages Router                                                 |
-| [024](#adr-024--datos-mock-en-memoria-el-proyecto-se-evalúa-en-local-sin-base-de-datos)                 | Datos mock en memoria: el proyecto se evalúa en local, sin base de datos            |
+| #                                                                                                                   | Decisión                                                                            | Estado   |
+| ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------- |
+| [001](#adr-001--idioma-interfaz-y-documentación-en-español-código-en-inglés)                                        | Interfaz y documentación en español (es-MX); código en inglés                       | Aceptada |
+| [002](#adr-002--flujo-de-git-ramas-cortas-por-fase-con-pull-request-a-main)                                         | Flujo de Git: ramas cortas por fase con Pull Request a `main`                       | Aceptada |
+| [003](#adr-003--arquitectura-en-capas-con-puertos-y-adaptadores-hexagonal-ligera)                                   | Capas con puertos y adaptadores (hexagonal ligera)                                  | Aceptada |
+| [004](#adr-004--organización-por-funcionalidad-feature-folders)                                                     | Organización del código por funcionalidad                                           | Aceptada |
+| [005](#adr-005--repository-pattern-con-interfaces)                                                                  | Repository pattern con interfaces                                                   | Aceptada |
+| [006](#adr-006--data-access-layer-dal-y-server-only)                                                                | Data Access Layer y `server-only`                                                   | Aceptada |
+| [007](#adr-007--backend-for-frontend-con-route-handlers)                                                            | Backend for Frontend con Route Handlers                                             | Aceptada |
+| [008](#adr-008--validación-en-las-fronteras-con-zod)                                                                | Validación en las fronteras con Zod                                                 | Aceptada |
+| [009](#adr-009--value-objects-y-tipos-de-marca-dinero-en-centavos)                                                  | Value Objects y tipos de marca (dinero en centavos)                                 | Aceptada |
+| [010](#adr-010--errores-esperados-como-valores-resultt-e)                                                           | Errores esperados como valores (`Result<T, E>`)                                     | Aceptada |
+| [011](#adr-011--máquina-de-estados-con-uniones-discriminadas)                                                       | Máquina de estados con uniones discriminadas                                        | Aceptada |
+| [012](#adr-012--idempotency-key-en-las-transferencias)                                                              | Idempotency key en las transferencias                                               | Aceptada |
+| [013](#adr-013--errores-de-api-con-problem-details-rfc-9457)                                                        | Errores de API con Problem Details (RFC 9457)                                       | Aceptada |
+| [014](#adr-014--strategy-para-los-escenarios-simulados)                                                             | Strategy para los escenarios simulados                                              | Aceptada |
+| [015](#adr-015--server-components-obtienen-datos-client-components-presentan-e-interactúan)                         | Server Components obtienen datos; Client Components presentan e interactúan         | Aceptada |
+| [016](#adr-016--design-system-basado-en-tokens-y-variantes)                                                         | Design system basado en tokens y variantes                                          | Aceptada |
+| [017](#adr-017--cicd-github-actions--vercel-con-previews-por-pr)                                                    | CI/CD: GitHub Actions + Vercel con previews por PR                                  | Aceptada |
+| [018](#adr-018--gestión-del-trabajo-con-github-projects-issues-y-milestones)                                        | Gestión del trabajo con GitHub Projects, issues y milestones                        | Aceptada |
+| [019](#adr-019--tests-unitarios-con-jest-y-nextjest-en-lugar-de-vitest)                                             | Tests unitarios con Jest y `next/jest` (en lugar de Vitest)                         | Aceptada |
+| [020](#adr-020--supuestos-de-alcance-una-wallet-para-el-mercado-mexicano)                                           | Supuestos de alcance: una wallet para el mercado mexicano                           | Aceptada |
+| [021](#adr-021--estructura-del-proyecto-según-nextjs-capas-un-componente-por-archivo-y-tipos-separados)             | Estructura según Next.js: capas, un componente por archivo y tipos separados        |
+| [022](#adr-022--modelo-de-seguridad-de-una-app-bancaria)                                                            | Modelo de seguridad de una app bancaria: controles implementados y brechas con plan |
+| [023](#adr-023--app-router-en-lugar-de-pages-router)                                                                | App Router en lugar de Pages Router                                                 |
+| [024](#adr-024--datos-mock-en-memoria-el-proyecto-se-evalúa-en-local-sin-base-de-datos)                             | Datos mock en memoria: el proyecto se evalúa en local, sin base de datos            |
+| [025](#adr-025--manejo-de-estado-cada-tipo-de-estado-en-su-lugar-zustand-solo-para-el-borrador-de-la-transferencia) | Manejo de estado: cada tipo de estado en su lugar; Zustand solo para el borrador    |
 
 ---
 
@@ -1018,3 +1019,46 @@ Se usa el **App Router**.
 - **Los datos se reinician al reiniciar el servidor,** desde la semilla determinista (S11).
 - **Las sesiones ya están resueltas para varias instancias:** la firma HMAC basta para probarlas, y el registro funciona como lista de revocados (ADR-022, G5).
 - **Supuesto S19** en ADR-020.
+
+---
+
+## ADR-025 — Manejo de estado: cada tipo de estado en su lugar; Zustand solo para el borrador de la transferencia
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** el enunciado dice "Estado: a tu elección (Context, Zustand, Redux, etc.). Justifica tu decisión". La app tiene cuatro tipos de estado, y cada uno tiene una herramienta adecuada distinta.
+
+### Decisión
+
+| Estado                     | Ejemplo                                                              | Dónde vive                                                                                     | Por qué                                                                                                                        |
+| -------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Del servidor**           | Saldo, movimientos, contactos, usuario                               | Server Components que leen el DAL; tras una mutación, `router.refresh()`                       | Una sola fuente de verdad. No se copia a un store del cliente que pueda quedar desactualizado, algo grave con dinero (ADR-015) |
+| **Local de un componente** | Texto de la búsqueda, formulario de contacto nuevo abierto o cerrado | `useState`                                                                                     | Nadie más lo necesita                                                                                                          |
+| **Del flujo, entre pasos** | Monto, destinatario e idempotency key de la transferencia            | **Zustand**, un store por provider en el layout de `/transfer`, persistido en `sessionStorage` | Ver abajo                                                                                                                      |
+| **Del envío**              | `idle`, `submitting`, `slow`, `success`, `failed`                    | `useReducer` dentro del hook `useTransferSubmission` (Fase 8)                                  | Es una máquina de estados local a la confirmación (ADR-011)                                                                    |
+
+**Por qué Zustand para el borrador:**
+
+- **Suscripciones por selector:** el campo del monto no vuelve a renderizar la lista de contactos, ni al revés. Con Context, cada cambio vuelve a renderizar a todos los consumidores.
+- **`persist` integrado:** el borrador sobrevive al paso a `/transfer/review`, a una recarga y al botón "atrás" sin código de sincronización a mano.
+- **Se prueba sin React:** el store es una función (`createTransferDraftStore`) con el reloj de claves inyectable.
+- **Es pequeño:** alrededor de 1 KB, sin el boilerplate de Redux para un solo slice.
+
+**Cómo se usa, y por qué así:**
+
+- **Un store por provider, no global:** en el servidor, un store de módulo lo compartirían todas las peticiones, es decir, personas distintas. Es el patrón que recomienda Zustand para Next.js.
+- **`sessionStorage` y no `localStorage`:** el borrador muere al cerrar la pestaña, así que no queda dinero a medio enviar en un equipo compartido.
+- **Solo datos mínimos:** el monto tal como se escribió, el id opaco del contacto y la clave de idempotencia. Nombres, identificadores y saldo se leen siempre del servidor. Así no se guardan datos personales en el navegador, ni datos que puedan quedar desactualizados.
+- **El borrador tiene dueño (`ownerId`):** si otra persona entra en la misma pestaña, empieza uno nuevo.
+- **La clave de idempotencia cambia solo cuando cambia la transferencia** (monto o destinatario). Los reintentos de la Fase 8 reusan la misma clave (ADR-012).
+- **`skipHydration` y rehidratación después de montar:** el HTML del servidor y el primer render del cliente coinciden, así que no hay hydration mismatch. Las guardas (como "sin borrador, vuelve a `/transfer`") esperan a `useTransferDraftHydrated()`.
+
+### Alternativas consideradas
+
+- **Context y `useReducer`:** no agrega dependencias, pero cada cambio vuelve a renderizar todo el árbol consumidor, y la persistencia y la rehidratación habría que escribirlas a mano.
+- **Redux Toolkit:** sobra para un slice de cuatro campos.
+- **Parámetros de URL (`?amount=…&to=…`):** el monto y el destinatario quedarían en el historial, en los logs del servidor y en el header `Referer`. Un dato financiero no va en la URL (ADR-022).
+- **React Query o SWR para el estado del servidor:** los Server Components ya leen en el servidor y `router.refresh()` revalida. Un caché del cliente sería otra fuente de verdad.
+
+### Consecuencias
+
+- Se agrega la dependencia `zustand`.
+- Para mostrar el borrador hay que esperar la rehidratación: las pantallas muestran el estado vacío del formulario por un instante, no un parpadeo de datos de otra persona.

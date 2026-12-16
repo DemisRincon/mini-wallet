@@ -15,6 +15,34 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(transfer): borrador de la transferencia con Zustand (ADR-025) · rama `feat/transfer-form` · #32
+
+**Qué:**
+
+- **Store del borrador** (`features/transfers/draft/`):
+  - guarda el monto tal como se escribió, el id del contacto, la idempotency key y el dueño;
+  - un store por provider, persistido en `sessionStorage` con `skipHydration`;
+  - hook `useTransferDraft(selector)` y `useTransferDraftHydrated()` para las guardas.
+- **Dominio:** `TransferDraft<R>` es genérico sobre `RecipientRef`. El navegador valida con el id opaco del contacto, porque la cuenta detrás no sale del servidor (ADR-007). La regla de "no a ti mismo" la decide el servidor, que conoce la cuenta.
+
+**Por qué (ADR-025):**
+
+- Cada tipo de estado tiene su lugar:
+  - el del servidor, en Server Components;
+  - el local, en `useState`;
+  - el del flujo, en Zustand;
+  - el del envío, en `useReducer` (Fase 8).
+- **Zustand** por las suscripciones por selector, el `persist` integrado y porque se prueba sin React.
+- **Un store por provider:** un store global en el servidor lo compartirían personas distintas.
+- **`sessionStorage`:** el borrador muere al cerrar la pestaña.
+- **Solo datos mínimos:** ningún dato personal ni saldo en el navegador.
+- **Montos fuera de la URL:** no quedan en el historial ni en los logs.
+- **Idempotency key:** cambia solo si cambian el monto o el destinatario, así que un reintento reusa la misma.
+
+**Estado actual:** 570 tests en verde.
+
+---
+
 ## 2026-12-16 — docs: datos mock en memoria, el proyecto se evalúa en local (ADR-024) · rama `docs/mock-persistence` · #71
 
 **Decisión:** el proyecto se evalúa en local, sin base de datos. El enunciado pide datos mock y un README para levantar el proyecto, así que no se usa Redis ni se escribe a un archivo.

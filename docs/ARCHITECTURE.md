@@ -109,9 +109,19 @@ Un componente por archivo; el nombre del archivo es el del componente en kebab-c
 | `group-by-day.ts` | `groupByDay`: agrupa el historial por día de la Ciudad de México, con el `now` de la petición |
 | `wallet.types.ts` | `TransactionGroup`                                                                            |
 
-### `features/contacts/` y `features/transfers/`
+### `features/transfers/`
 
-Por ahora solo `contracts.ts` (schemas de la API). Sus componentes llegan en las Fases 7 y 8.
+| Módulo                              | S/C | Qué es                                                                                        |
+| ----------------------------------- | --- | --------------------------------------------------------------------------------------------- |
+| `contracts.ts`                      | —   | Schemas Zod de `/api/transfers`                                                               |
+| `draft/transfer-draft-store.ts`     | —   | `createTransferDraftStore`: Zustand con `persist(sessionStorage)` y `skipHydration` (ADR-025) |
+| `draft/transfer-draft-provider.tsx` | C   | `TransferDraftProvider`: un store por flujo; rehidrata después de montar                      |
+| `draft/transfer-draft-context.ts`   | C   | Contexto que lleva el store y si ya se rehidrató                                              |
+| `draft/use-transfer-draft.ts`       | C   | `useTransferDraft(selector)`, `useTransferDraftHydrated()`                                    |
+
+### `features/contacts/`
+
+Por ahora solo `contracts.ts` (schemas de la API).
 
 ### `features/design-system/`: solo para la vitrina
 
@@ -134,9 +144,10 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<mód
 | `domain/shared/ids.types.ts`                                         | `UserId`, `ContactId`, `TransferId`, `IdempotencyKey`, `InvalidId`, `InvalidIdempotencyKey`                                      |
 | `domain/money/money.types.ts`                                        | `Cents`, `AmountError`                                                                                                           |
 | `domain/identity/identifier.types.ts`                                | `Email`, `MxPhone`, `Identifier`, `IdentifierError`                                                                              |
-| `domain/transfer/transfer.types.ts`                                  | `TransferRuleViolation`, `Recovery`, `TransferDraft`, `ValidTransfer`, `TransferRule`                                            |
+| `domain/transfer/transfer.types.ts`                                  | `TransferRuleViolation`, `Recovery`, `RecipientRef`, `TransferDraft<R>`, `ValidTransfer<R>`, `TransferRule`                      |
 | `domain/user.types.ts` · `contact.types.ts` · `transaction.types.ts` | `User` · `Contact` · `Transaction` y `TransactionStatus`                                                                         |
 | `features/auth/auth.types.ts`                                        | `LoginState`                                                                                                                     |
+| `features/transfers/draft/transfer-draft.types.ts`                   | `TransferDraftData`, `TransferDraftActions`, `TransferDraftState`                                                                |
 | `features/wallet/wallet.types.ts`                                    | `TransactionGroup`                                                                                                               |
 | `server/db/mock-db.types.ts`                                         | `UserRecord`, `MockDb`, `TransferRecord`, `SessionRecord`                                                                        |
 | `server/repositories/ports.types.ts`                                 | Puertos: `UserRepository`, `SessionRepository`, `WalletRepository`, `ContactRepository`, `TransferRepository`, `Account`, `Page` |
