@@ -167,6 +167,7 @@ export function seed(now: Date): MockDb {
     contacts: new Map(),
     transactions: new Map(),
     transfers: new Map(),
+    sessions: new Map(),
   };
 
   for (const account of ACCOUNTS) {

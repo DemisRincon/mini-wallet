@@ -5,11 +5,15 @@ import { err, ok } from "@/domain/shared/result";
 import type { Result } from "@/domain/shared/result.types";
 import type { User } from "@/domain/user.types";
 import type { Delay } from "@/server/mock/latency.types";
-import type { UserRepository } from "@/server/repositories/ports.types";
+import type { SessionRepository, UserRepository } from "@/server/repositories/ports.types";
 import type { LoginError } from "./auth.types";
 
 /** Mock authentication: the identifier is enough (ADR-020, S7). */
-export function createAuthService(deps: { users: UserRepository; delay: Delay }) {
+export function createAuthService(deps: {
+  users: UserRepository;
+  sessions: SessionRepository;
+  delay: Delay;
+}) {
   return {
     async authenticate(identifier: Identifier): Promise<Result<User, LoginError>> {
       await deps.delay();
@@ -18,6 +22,21 @@ export function createAuthService(deps: { users: UserRepository; delay: Delay })
       // down@wallet.test: lets the demo show a failing sign-in on purpose.
       if (account.simulate.loginFailure) return err("SERVICE_UNAVAILABLE");
       return ok(account.user);
+    },
+
+    /** Registers a sign-in so it can be revoked later (ADR-022, G5). */
+    startSession(sid: string, userId: UserId, issuedAt: Date): Promise<void> {
+      return deps.sessions.create(sid, { userId, issuedAt });
+    },
+
+    /** Sign-out: the token stops working on the server, not only in this browser. */
+    endSession(sid: string, at: Date): Promise<void> {
+      return deps.sessions.revoke(sid, at);
+    },
+
+    /** No delay: it runs on every authenticated request. */
+    isSessionActive(sid: string, userId: UserId): Promise<boolean> {
+      return deps.sessions.isActive(sid, userId);
     },
 
     /** The account behind a verified session, or `null` if it no longer exists. */

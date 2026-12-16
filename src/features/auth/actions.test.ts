@@ -7,12 +7,19 @@ let clientIp = "203.0.113.10";
 jest.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": `${clientIp}, 10.0.0.1` }),
   cookies: async () => ({
+    get: (name: string) => {
+      const last = cookieCalls.findLast((call) => call.name === name);
+      return last?.value ? { name, value: last.value } : undefined;
+    },
     set: (name: string, value: string, options: Record<string, unknown>) =>
       cookieCalls.push({ name, value, options }),
     delete: (name: string) => cookieCalls.push({ name }),
   }),
 }));
 
+import { sessionSecret } from "@/server/auth/session-cookie";
+import { verifySessionToken } from "@/server/auth/session-token";
+import { getServices } from "@/server/container";
 import { resetDb } from "@/server/db/mock-db";
 import { initialLoginState } from "./schemas";
 import type { LoginState } from "./auth.types";
@@ -58,7 +65,7 @@ describe("login action", () => {
     expect(cookieCalls).toEqual([
       {
         name: "mw_session",
-        value: expect.stringMatching(/^usr_demo\.\d+\.[\w-]+$/),
+        value: expect.stringMatching(/^usr_demo\.[\w-]{22}\.\d+\.\d+\.[\w-]+$/),
         options: expect.objectContaining({ httpOnly: true, sameSite: "lax", path: "/" }),
       },
     ]);
@@ -198,5 +205,20 @@ describe("logout action", () => {
     const result = await run(actions.logout());
     expect(cookieCalls).toEqual([{ name: "mw_session" }]);
     expect(result.redirectedTo).toBe("/login");
+  });
+
+  it("revokes the session on the server, so a copied cookie stops working (G5)", async () => {
+    await run(actions.login(initialLoginState, form({ identifier: "demo@wallet.test" })));
+    const token = cookieCalls[0]?.value ?? "";
+    const claims = await verifySessionToken(token, sessionSecret());
+    expect(claims && (await getServices().auth.isSessionActive(claims.sid, claims.userId))).toBe(
+      true,
+    );
+
+    await run(actions.logout());
+
+    expect(claims && (await getServices().auth.isSessionActive(claims.sid, claims.userId))).toBe(
+      false,
+    );
   });
 });

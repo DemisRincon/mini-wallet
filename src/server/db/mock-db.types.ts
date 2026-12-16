@@ -21,6 +21,8 @@ export type MockDb = {
   transactions: Map<UserId, Transaction[]>;
   /** Keyed by `${senderId}:${idempotencyKey}`. */
   transfers: Map<string, TransferRecord>;
+  /** Server-side session registry, keyed by session id (ADR-022, G5). */
+  sessions: Map<string, SessionRecord>;
 };
 
 /** Outcome stored per (sender, idempotency key): the record that makes retries safe (ADR-012). */
@@ -33,4 +35,11 @@ export type TransferRecord = {
   transactionId: TransferId;
   createdAt: string;
   balanceAfter: Cents;
+};
+
+/** One sign-in. Revoking it makes its token useless even before it expires. */
+export type SessionRecord = {
+  userId: UserId;
+  issuedAt: string;
+  revokedAt: string | null;
 };

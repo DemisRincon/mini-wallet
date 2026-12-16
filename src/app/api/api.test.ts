@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { contactDto, contactsResponseSchema } from "@/features/contacts/contracts";
 import { meResponseSchema, transactionsResponseSchema } from "@/features/wallet/contracts";
 import { problemSchema, type ProblemCode } from "@/shared/api/problem";
+import { sessionSecret } from "@/server/auth/session-cookie";
+import { verifySessionToken } from "@/server/auth/session-token";
+import { getServices } from "@/server/container";
 import { resetDb } from "@/server/db/mock-db";
 import { call, sessionFor } from "@/test/api";
 import * as contactsRoute from "./contacts/route";
@@ -37,6 +40,28 @@ describe("every endpoint", () => {
   it("answers 401 to a forged or tampered cookie", async () => {
     const cookie = (await sessionFor("usr_demo")).replace("usr_demo", "usr_luis");
     await expectProblem(await call(meRoute.GET, "/api/me", { cookie }), 401, "UNAUTHORIZED");
+  });
+
+  it("renews the session's idle expiry on every authorized call (G4)", async () => {
+    const response = await call(meRoute.GET, "/api/me", { cookie: await sessionFor("usr_demo") });
+    const setCookie = response.headers.get("set-cookie") ?? "";
+    expect(setCookie).toMatch(/^mw_session=usr_demo\./);
+    expect(setCookie).toContain("HttpOnly");
+    expect(setCookie).toContain("SameSite=Lax");
+  });
+
+  it("answers 401 to a revoked session and to one the server never started (G5)", async () => {
+    const cookie = await sessionFor("usr_demo");
+    const claims = await verifySessionToken(cookie.split("=")[1], sessionSecret());
+    await getServices().auth.endSession(claims?.sid ?? "", new Date());
+    await expectProblem(await call(meRoute.GET, "/api/me", { cookie }), 401, "UNAUTHORIZED");
+
+    const unregistered = await sessionFor("usr_demo", { register: false });
+    await expectProblem(
+      await call(meRoute.GET, "/api/me", { cookie: unregistered }),
+      401,
+      "UNAUTHORIZED",
+    );
   });
 
   it("sends a request id and forbids caching", async () => {

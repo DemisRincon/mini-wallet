@@ -15,6 +15,36 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(security): expiración por inactividad y revocación de sesiones · rama `feat/session-security` · #67
+
+**Qué cambió (ADR-022, G4 y G5):**
+
+- **Expiración por inactividad (G4):** la sesión termina tras 15 minutos sin actividad y, como máximo, 2 horas después del login (S14 actualizado). Cada página (`proxy.ts`) y cada llamada a la API (`withSession`) la renuevan.
+- **Revocación (G5):** registro de sesiones en el servidor (`SessionRepository`). El logout revoca la sesión, y una cookie copiada deja de funcionar aunque su firma sea válida. El DAL y la API también rechazan un `sid` que el servidor nunca registró.
+- **Aviso en el login:** "Tu sesión terminó" (`SessionEndedNotice`), sin decir si fue por inactividad, por el tope o por revocación.
+- **Bug corregido:** una sesión con firma válida pero inútil rebotaba entre el DAL y el proxy en un bucle de redirecciones. Ahora el DAL envía a `/login?reason=expired`, y el proxy deja pasar esa URL y borra la cookie.
+- **`session-cookie.ts`:** el proxy solo carga la verificación de firma, sin servicios ni DB.
+
+**Verificado en Chrome:**
+
+- el login y el Home funcionan con el token nuevo;
+- `/login?reason=expired` muestra el aviso y borra la cookie;
+- al volver a `/home` se pide login, sin bucle;
+- consola sin errores.
+
+La espera de 15 minutos y la revocación se prueban con reloj inyectado en las pruebas unitarias: token, DAL, API, proxy y logout.
+
+**Estado actual:** 560 tests en verde.
+
+**Pendiente (#67):**
+
+- aviso antes de que cierre la sesión, con opción de seguir conectado;
+- G7: `no-store` en el HTML y el botón "atrás" tras el logout.
+
+**Cómo verificar:** `bun run check`; entrar, abrir `/login?reason=expired` y luego `/home`.
+
+---
+
 ## 2026-12-16 — feat(security): límite de intentos y login que no revela cuentas · rama `feat/session-security` · #66
 
 **Qué cambió (ADR-022, G2 y G3):**

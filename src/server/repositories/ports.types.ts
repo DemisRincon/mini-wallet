@@ -52,3 +52,12 @@ export type TransferRepository = {
     Result<{ record: TransferRecord; replayed: boolean }, "INSUFFICIENT_FUNDS" | "KEY_REUSED">
   >;
 };
+
+/** Server-side sessions (ADR-022, G5): what makes a sign-out final. */
+export type SessionRepository = {
+  create(sid: string, session: { userId: UserId; issuedAt: Date }): Promise<void>;
+  /** Whether `sid` exists, belongs to `userId` and was not revoked. */
+  isActive(sid: string, userId: UserId): Promise<boolean>;
+  /** Idempotent: revoking twice, or an unknown id, does nothing. */
+  revoke(sid: string, at: Date): Promise<void>;
+};

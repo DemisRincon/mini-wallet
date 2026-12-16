@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import type { Cents } from "@/domain/money/money.types";
 import type { Transaction } from "@/domain/transaction.types";
 import { getServices } from "@/server/container";
-import { verifySession } from "@/server/dal";
+import { SESSION_ENDED_URL, verifySession } from "@/server/dal";
 import type { WalletUnavailable } from "@/server/services/wallet.types";
 
 /** Movements shown on Home; the full history is paginated through the API. */
@@ -18,7 +18,7 @@ export const RECENT_TRANSACTIONS = 10;
  */
 function unavailable(error: WalletUnavailable): never {
   // The session is valid but its account is gone (demo data was reset).
-  if (error === "ACCOUNT_NOT_FOUND") redirect("/login");
+  if (error === "ACCOUNT_NOT_FOUND") redirect(SESSION_ENDED_URL);
   throw new Error("WALLET_UNAVAILABLE");
 }
 

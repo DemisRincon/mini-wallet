@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { readSession } from "@/server/auth/session";
+import { peekSession, renewedSessionCookie } from "@/server/auth/session-cookie";
+import { SESSION_COOKIE } from "@/server/auth/session-token";
 
 /** Pages that need a session. The DAL still checks on every page and action (ADR-006). */
 const WALLET_PREFIXES = ["/home", "/transfer"];
@@ -8,29 +9,52 @@ const isWalletPath = (pathname: string) =>
   WALLET_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 
 /**
- * Optimistic redirects before anything renders: verifies the cookie signature and
- * expiry (no database), so a signed-out visit to /home answers 307 to /login instead
- * of streaming a shell first. Authorization is not decided here: the DAL does it.
+ * Optimistic redirects before anything renders. Checks the cookie's signature and
+ * expiry only; revocation and authorization are the DAL's job (ADR-006).
+ *
+ * - Signed out on a wallet page → `/login?returnTo=…` (307, no shell streamed first).
+ * - A session that ended (idle or too old) → the same, with `reason=expired`, and the
+ *   cookie is cleared so the login page can explain it (ADR-022, G4).
+ * - `/login?reason=expired` is always let through with the cookie cleared: the DAL
+ *   sends a revoked session there, and bouncing it back to /home would loop.
+ * - A live session on a page is activity: its idle expiry moves forward.
  */
 export async function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
-  const signedIn = (await readSession(request)) !== null;
+  const { pathname, search, searchParams } = request.nextUrl;
+  const now = new Date();
+  const { session, ended } = await peekSession(request, now);
 
-  if (pathname === "/") {
-    return NextResponse.redirect(new URL(signedIn ? "/home" : "/login", request.url));
+  if (pathname === "/login" && searchParams.get("reason") === "expired") {
+    return clearSession(NextResponse.next());
   }
 
-  if (pathname === "/login" && signedIn) {
+  if (pathname === "/") {
+    return NextResponse.redirect(new URL(session ? "/home" : "/login", request.url));
+  }
+
+  if (pathname === "/login" && session) {
     return NextResponse.redirect(new URL("/home", request.url));
   }
 
-  if (isWalletPath(pathname) && !signedIn) {
+  if (isWalletPath(pathname) && !session) {
     const login = new URL("/login", request.url);
     login.searchParams.set("returnTo", `${pathname}${search}`);
-    return NextResponse.redirect(login);
+    if (ended) login.searchParams.set("reason", "expired");
+    const response = NextResponse.redirect(login);
+    return ended ? clearSession(response) : response;
   }
 
-  return NextResponse.next();
+  const response = NextResponse.next();
+  if (session) {
+    const { name, value, options } = await renewedSessionCookie(session, now);
+    response.cookies.set(name, value, options);
+  }
+  return response;
+}
+
+function clearSession(response: NextResponse): NextResponse {
+  response.cookies.delete(SESSION_COOKIE);
+  return response;
 }
 
 export const config = {

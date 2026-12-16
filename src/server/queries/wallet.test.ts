@@ -2,7 +2,10 @@
 import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 
 let sessionUser = "usr_demo";
-jest.mock("@/server/dal", () => ({ verifySession: async () => ({ userId: sessionUser }) }));
+jest.mock("@/server/dal", () => ({
+  SESSION_ENDED_URL: "/login?reason=expired",
+  verifySession: async () => ({ userId: sessionUser }),
+}));
 
 import { resetDb } from "@/server/db/mock-db";
 import type * as Queries from "./wallet";
@@ -51,9 +54,9 @@ describe("wallet queries for Server Components", () => {
     await expect(queries.getRecentTransactions()).rejects.toThrow("WALLET_UNAVAILABLE");
   });
 
-  it("sends a session whose account no longer exists back to login", async () => {
+  it("sends a session whose account no longer exists to the session-ended login", async () => {
     sessionUser = "usr_gone";
-    expect(await redirectTarget(queries.getBalance())).toBe("/login");
-    expect(await redirectTarget(queries.getRecentTransactions())).toBe("/login");
+    expect(await redirectTarget(queries.getBalance())).toBe("/login?reason=expired");
+    expect(await redirectTarget(queries.getRecentTransactions())).toBe("/login?reason=expired");
   });
 });
