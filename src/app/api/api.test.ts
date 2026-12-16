@@ -208,6 +208,17 @@ describe("/api/contacts", () => {
     ]);
   });
 
+  it("limits lookups: 429 after 20 new contacts in a minute (G2)", async () => {
+    const cookie = await sessionFor("usr_demo");
+    const add = () =>
+      call(contactsRoute.POST, "/api/contacts", { method: "POST", cookie, body: {} });
+    for (let i = 0; i < 20; i++) expect((await add()).status).toBe(400);
+
+    const response = await add();
+    await expectProblem(response, 429, "RATE_LIMITED");
+    expect(response.headers.get("retry-after")).toBe("60");
+  });
+
   it("answers 400 to a body that is not JSON", async () => {
     const response = await call(contactsRoute.POST, "/api/contacts", {
       method: "POST",

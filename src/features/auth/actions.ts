@@ -1,10 +1,12 @@
 "use server";
 
 import type { Route } from "next";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSession, deleteSession } from "@/server/auth/session";
 import { getServices } from "@/server/container";
-import { loginErrorMessages } from "./messages";
+import { getLimits, minutesText } from "@/server/security/limits";
+import { loginErrorMessages, tooManyAttemptsMessage } from "./messages";
 import { safeReturnTo } from "./return-to";
 import { loginSchema } from "./schemas";
 import type { LoginState } from "./auth.types";
@@ -29,11 +31,34 @@ export async function login(previous: LoginState, formData: FormData): Promise<L
     };
   }
 
+  // Rate limits (ADR-022, G2): per IP for bursts, per identifier for guessing one
+  // account from many IPs. Checked before the lookup, so a blocked attempt learns nothing.
+  const now = Date.now();
+  const limits = getLimits();
+  const identifierKey = `${parsed.data.identifier.kind}:${parsed.data.identifier.value}`;
+  const blocked = [
+    limits.loginPerIp.hit(await clientIp(), now),
+    limits.loginFailuresPerIdentifier.check(identifierKey, now),
+  ].find((result) => !result.allowed);
+  if (blocked && !blocked.allowed) {
+    return {
+      status: "error",
+      attempt,
+      values,
+      formError: tooManyAttemptsMessage(minutesText(blocked.retryAfterMs)),
+    };
+  }
+
   let userId;
   try {
     const result = await getServices().auth.authenticate(parsed.data.identifier);
-    if (!result.ok)
+    if (!result.ok) {
+      if (result.error === "ACCOUNT_NOT_FOUND") {
+        limits.loginFailuresPerIdentifier.record(identifierKey, now);
+      }
       return { status: "error", attempt, values, formError: loginErrorMessages[result.error] };
+    }
+    limits.loginFailuresPerIdentifier.reset(identifierKey);
     userId = result.value.id;
     await createSession(userId);
   } catch (error) {
@@ -48,4 +73,14 @@ export async function login(previous: LoginState, formData: FormData): Promise<L
 export async function logout(): Promise<void> {
   await deleteSession();
   redirect("/login");
+}
+
+/**
+ * The client address for rate limiting. On Vercel, `x-forwarded-for` is set by the
+ * platform and its first entry is the real client; elsewhere every request shares
+ * one bucket, which only makes the limit stricter.
+ */
+async function clientIp(): Promise<string> {
+  const forwarded = (await headers()).get("x-forwarded-for");
+  return forwarded?.split(",")[0]?.trim() || "unknown";
 }

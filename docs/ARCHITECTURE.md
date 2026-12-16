@@ -140,6 +140,7 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<mód
 | `server/db/mock-db.types.ts`                                         | `UserRecord`, `MockDb`, `TransferRecord`                                                                         |
 | `server/repositories/ports.types.ts`                                 | Puertos: `UserRepository`, `WalletRepository`, `ContactRepository`, `TransferRepository`, `Account`, `Page`      |
 | `server/services/*.types.ts`                                         | `LoginError`, `WalletUnavailable`, `AddContactError`, `SendTransferInput`, `SendTransferError`, `SendTransferOk` |
+| `server/security/rate-limit.types.ts`                                | `RateLimiter`, `RateLimitResult`                                                                                 |
 | `server/http/handler.types.ts`                                       | `RequestContext`, `AuthedContext`, `Step`                                                                        |
 | `server/mock/latency.types.ts` · `scenarios.types.ts`                | `Delay` · `ScenarioPicker`                                                                                       |
 
@@ -163,18 +164,19 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<mód
 
 ## Servidor (`src/server/`)
 
-| Módulo                                  | Responsabilidad                                                                                                                                                |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `env.ts`                                | Variables de entorno validadas con Zod (ADR-008)                                                                                                               |
-| `dal.ts`                                | `verifySession` (con `await io()` antes de leer el reloj), `getCurrentUser`: la autorización real (ADR-006)                                                    |
-| `queries/wallet.ts`                     | `getBalance`, `getRecentTransactions`: datos para Server Components; convierten el `Result` en valor o excepción para el error boundary (precisión de ADR-021) |
-| `auth/session-token.ts`                 | Token HMAC puro (Web Crypto), sin dependencias de Next                                                                                                         |
-| `auth/session.ts`                       | Cookie de sesión: crear, borrar y leer                                                                                                                         |
-| `container.ts`                          | Raíz de composición: conecta repositorios y servicios (ADR-005)                                                                                                |
-| `services/*.ts`                         | Casos de uso: `auth`, `wallet`, `contacts`, `transfers`                                                                                                        |
-| `repositories/in-memory.ts`             | Adaptador en memoria de los puertos (`ports.types.ts`)                                                                                                         |
-| `db/mock-db.ts` · `db/seed.ts`          | Base de datos mock en `globalThis` y datos de demostración                                                                                                     |
-| `http/handler.ts`                       | `handle`, `withSession`, `sameOrigin`, `validationProblem`, `readJson`                                                                                         |
-| `http/problem.ts`                       | Respuestas RFC 9457 (ADR-013)                                                                                                                                  |
-| `http/serialize.ts`                     | Dominio → DTO                                                                                                                                                  |
-| `mock/latency.ts` · `mock/scenarios.ts` | Latencia simulada y sorteo de escenarios (ADR-014)                                                                                                             |
+| Módulo                                          | Responsabilidad                                                                                                                                                |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `env.ts`                                        | Variables de entorno validadas con Zod (ADR-008)                                                                                                               |
+| `dal.ts`                                        | `verifySession` (con `await io()` antes de leer el reloj), `getCurrentUser`: la autorización real (ADR-006)                                                    |
+| `queries/wallet.ts`                             | `getBalance`, `getRecentTransactions`: datos para Server Components; convierten el `Result` en valor o excepción para el error boundary (precisión de ADR-021) |
+| `auth/session-token.ts`                         | Token HMAC puro (Web Crypto), sin dependencias de Next                                                                                                         |
+| `auth/session.ts`                               | Cookie de sesión: crear, borrar y leer                                                                                                                         |
+| `container.ts`                                  | Raíz de composición: conecta repositorios y servicios (ADR-005)                                                                                                |
+| `services/*.ts`                                 | Casos de uso: `auth`, `wallet`, `contacts`, `transfers`                                                                                                        |
+| `repositories/in-memory.ts`                     | Adaptador en memoria de los puertos (`ports.types.ts`)                                                                                                         |
+| `db/mock-db.ts` · `db/seed.ts`                  | Base de datos mock en `globalThis` y datos de demostración                                                                                                     |
+| `http/handler.ts`                               | `handle`, `withSession`, `withUserRateLimit` (429 con `Retry-After`), `sameOrigin`, `validationProblem`, `readJson`                                            |
+| `security/rate-limit.ts` · `security/limits.ts` | Ventana deslizante con reloj inyectable; los límites del login, las transferencias y los contactos (ADR-022, G2; S18)                                          |
+| `http/problem.ts`                               | Respuestas RFC 9457 (ADR-013)                                                                                                                                  |
+| `http/serialize.ts`                             | Dominio → DTO                                                                                                                                                  |
+| `mock/latency.ts` · `mock/scenarios.ts`         | Latencia simulada y sorteo de escenarios (ADR-014)                                                                                                             |

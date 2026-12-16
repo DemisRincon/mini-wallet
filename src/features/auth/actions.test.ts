@@ -3,7 +3,9 @@ import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals
 
 type CookieCall = { name: string; value?: string; options?: Record<string, unknown> };
 const cookieCalls: CookieCall[] = [];
+let clientIp = "203.0.113.10";
 jest.mock("next/headers", () => ({
+  headers: async () => new Headers({ "x-forwarded-for": `${clientIp}, 10.0.0.1` }),
   cookies: async () => ({
     set: (name: string, value: string, options: Record<string, unknown>) =>
       cookieCalls.push({ name, value, options }),
@@ -23,6 +25,7 @@ beforeAll(async () => {
 });
 beforeEach(() => {
   cookieCalls.length = 0;
+  clientIp = "203.0.113.10";
   resetDb();
 });
 
@@ -99,12 +102,68 @@ describe("login action", () => {
   });
 
   it.each([
-    ["nadie@wallet.test", "No encontramos tu cuenta"],
+    ["nadie@wallet.test", "No pudimos iniciar sesión con esos datos"],
     ["down@wallet.test", "No pudimos iniciar sesión"],
   ])("returns a form error for %s", async (identifier, title) => {
     const { state } = await run(actions.login(initialLoginState, form({ identifier })));
 
     expect(state).toMatchObject({ status: "error", formError: { title } });
+    expect(cookieCalls).toEqual([]);
+  });
+
+  it("does not reveal whether an account exists (G3)", async () => {
+    const { state } = await run(
+      actions.login(initialLoginState, form({ identifier: "nadie@wallet.test" })),
+    );
+    const text = JSON.stringify(state);
+    expect(text).not.toMatch(/no existe|no encontramos|no está registrad/i);
+  });
+
+  it("blocks an identifier after 5 failed attempts, even from other IPs (G2)", async () => {
+    for (let i = 0; i < 5; i++) {
+      clientIp = `198.51.100.${i}`;
+      await run(actions.login(initialLoginState, form({ identifier: "nadie@wallet.test" })));
+    }
+    clientIp = "198.51.100.99";
+    const { state } = await run(
+      actions.login(initialLoginState, form({ identifier: "nadie@wallet.test" })),
+    );
+    expect(state).toMatchObject({
+      status: "error",
+      formError: {
+        title: "Demasiados intentos",
+        description: expect.stringContaining("15 minutos"),
+      },
+    });
+  });
+
+  it("forgets failed attempts after a successful login", async () => {
+    // The phone and the email of the demo account are different identifiers;
+    // a success resets the one that was used.
+    for (let i = 0; i < 4; i++) {
+      await run(actions.login(initialLoginState, form({ identifier: "nadie@wallet.test" })));
+    }
+    expect(
+      (await run(actions.login(initialLoginState, form({ identifier: "demo@wallet.test" }))))
+        .redirectedTo,
+    ).toBe("/home");
+    const fifth = await run(
+      actions.login(initialLoginState, form({ identifier: "nadie@wallet.test" })),
+    );
+    expect(fifth.state).toMatchObject({
+      formError: { title: "No pudimos iniciar sesión con esos datos" },
+    });
+  });
+
+  it("limits attempts per IP, before looking up the account (G2)", async () => {
+    for (let i = 0; i < 20; i++) {
+      await run(actions.login(initialLoginState, form({ identifier: `user${i}@wallet.test` })));
+    }
+    cookieCalls.length = 0;
+    const { state } = await run(
+      actions.login(initialLoginState, form({ identifier: "demo@wallet.test" })),
+    );
+    expect(state).toMatchObject({ formError: { title: "Demasiados intentos" } });
     expect(cookieCalls).toEqual([]);
   });
 

@@ -132,6 +132,23 @@ describe("POST /api/transfers", () => {
     });
   });
 
+  it("answers 429 with Retry-After after 30 transfers in a minute, before charging (G2)", async () => {
+    const keys = Array.from({ length: 31 }, () => crypto.randomUUID());
+    for (const key of keys.slice(0, 30))
+      await send({ key, body: { contactId: LUIS, amount: 100 } });
+    const before = await balanceOf("usr_demo");
+
+    const response = await send({ key: keys[30], body: { contactId: LUIS, amount: 100 } });
+
+    expect(response.status).toBe(429);
+    expect(Number(response.headers.get("retry-after"))).toBeGreaterThan(0);
+    expect(problemSchema.parse(await response.json())).toMatchObject({
+      code: "RATE_LIMITED",
+      retryable: true,
+    });
+    expect(await balanceOf("usr_demo")).toBe(before);
+  });
+
   it("answers 403 to a cross-site request and does not charge", async () => {
     const response = await call(transfersRoute.POST, "/api/transfers", {
       method: "POST",

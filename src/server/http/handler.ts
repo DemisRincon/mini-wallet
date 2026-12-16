@@ -2,6 +2,7 @@ import "server-only";
 import type { NextRequest } from "next/server";
 import type { z } from "zod";
 import { readSession } from "@/server/auth/session";
+import { getLimits, minutesText, type Limits } from "@/server/security/limits";
 import { problem } from "./problem";
 import type { AuthedContext, RequestContext, Step } from "./handler.types";
 
@@ -39,6 +40,25 @@ export function withSession<P>(step: Step<AuthedContext<P>>): Step<RequestContex
     const userId = await readSession(context.request);
     if (!userId) return problem("UNAUTHORIZED", { requestId: context.requestId });
     return step({ ...context, userId });
+  };
+}
+
+/**
+ * 429 problem with Retry-After when the signed-in user exceeds a limit (ADR-022, G2).
+ * Runs before the step, so a flood is turned away before any work or charge.
+ */
+export function withUserRateLimit<P>(
+  limit: keyof Pick<Limits, "transfersPerUser" | "contactsPerUser">,
+  step: Step<AuthedContext<P>>,
+): Step<AuthedContext<P>> {
+  return async (context) => {
+    const result = getLimits()[limit].hit(context.userId, Date.now());
+    if (result.allowed) return step(context);
+    return problem("RATE_LIMITED", {
+      requestId: context.requestId,
+      detail: `Espera ${minutesText(result.retryAfterMs)} antes de intentarlo de nuevo.`,
+      retryAfterSeconds: result.retryAfterMs / 1000,
+    });
   };
 }
 

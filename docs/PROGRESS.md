@@ -15,6 +15,32 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(security): límite de intentos y login que no revela cuentas · rama `feat/session-security` · #66
+
+**Qué cambió (ADR-022, G2 y G3):**
+
+- **Limitador con ventana deslizante** (`server/security/`): reloj inyectable, memoria acotada por llave y probado en sus bordes; un intento bloqueado no cuenta.
+- **Login:**
+  - límite de 20 intentos por minuto por IP y de 5 fallidos cada 15 minutos por identificador;
+  - se revisa antes de buscar la cuenta, y un login exitoso borra los fallos;
+  - mensaje: "Demasiados intentos. Por seguridad, espera N minutos…".
+- **API:** el paso `withUserRateLimit` responde 429 `RATE_LIMITED` con `Retry-After` en `POST /api/transfers` (30 por minuto) y `POST /api/contacts` (20 por minuto), antes de cualquier cargo.
+- **Mensaje neutro en el login:** "No pudimos iniciar sesión con esos datos", sin decir si la cuenta existe.
+- **Supuesto S18:** los valores de los límites, justificados.
+
+**Por qué:** frena la fuerza bruta y los barridos de cuentas.
+
+- Sin un segundo factor, un login exitoso sigue revelando que la cuenta existe. El control efectivo es el límite de intentos, y así queda documentado en ADR-022.
+- El límite en contactos existe porque agregar uno revela si hay una cuenta con ese identificador.
+
+**Estado actual:** 539 tests en verde.
+
+- Los contadores viven en memoria; en producción irían en Redis (limitación documentada).
+
+**Cómo verificar:** `bun run check`. Para probar el límite, intenta entrar 6 veces seguidas con `nadie@wallet.test`.
+
+---
+
 ## 2026-12-16 — docs: trazabilidad con el enunciado y modelo de seguridad bancaria · rama `feat/home`
 
 **Pedido:** asegurar que se siguen los lineamientos del enunciado al pie de la letra y que, por ser una app de banco, se cumplan todos los lineamientos de seguridad.

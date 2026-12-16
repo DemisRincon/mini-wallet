@@ -7,6 +7,8 @@ const PROBLEMS: Record<ProblemCode, { status: number; title: string; retryable: 
   INVALID_CURSOR: { status: 400, title: "La página solicitada no es válida", retryable: false },
   UNAUTHORIZED: { status: 401, title: "Inicia sesión para continuar", retryable: false },
   FORBIDDEN_ORIGIN: { status: 403, title: "Origen de la solicitud no permitido", retryable: false },
+  // Retryable, but only after the Retry-After header (ADR-022, G2).
+  RATE_LIMITED: { status: 429, title: "Demasiadas solicitudes", retryable: true },
   NOT_FOUND: { status: 404, title: "No encontramos lo que buscas", retryable: false },
   RECIPIENT_NOT_FOUND: {
     status: 422,
@@ -32,7 +34,13 @@ const PROBLEMS: Record<ProblemCode, { status: number; title: string; retryable: 
 
 export function problem(
   code: ProblemCode,
-  options: { requestId: string; detail?: string; errors?: Problem["errors"] },
+  options: {
+    requestId: string;
+    detail?: string;
+    errors?: Problem["errors"];
+    /** Seconds; sent as the Retry-After header (RFC 9110). */
+    retryAfterSeconds?: number;
+  },
 ): Response {
   const { status, title, retryable } = PROBLEMS[code];
   const body: Problem = {
@@ -45,5 +53,9 @@ export function problem(
     ...(options.detail ? { detail: options.detail } : {}),
     ...(options.errors ? { errors: options.errors } : {}),
   };
-  return Response.json(body, { status, headers: { "content-type": "application/problem+json" } });
+  const headers: Record<string, string> = { "content-type": "application/problem+json" };
+  if (options.retryAfterSeconds !== undefined) {
+    headers["retry-after"] = String(Math.max(1, Math.ceil(options.retryAfterSeconds)));
+  }
+  return Response.json(body, { status, headers });
 }
