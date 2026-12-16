@@ -479,8 +479,8 @@ Va después de la Fase 8, para que existan todos los endpoints, y antes de la Fa
 
 - [x] **README.md**: descripción, requisitos (Node 24, bun), instalación y scripts, **cuentas demo**, cómo forzar escenarios, diagrama de arquitectura, librerías usadas y por qué, limitaciones conocidas, **tiempo real invertido**, link de deploy
 - [x] **DECISIONS.md** (formato ADR: contexto → decisión → alternativas → consecuencias): estructura, separación UI/lógica, rendering por pantalla, estado, dinero en centavos, idempotencia/timeout, errores problem+json, testing, edge cases considerados, **qué haría diferente con más tiempo** (backend real, BD transaccional, OTP, i18n, observabilidad, rate limiting, feature flags, Storybook, contract tests)
-- [ ] **AI_USAGE.md**: herramientas y en qué partes; qué aceptaste, qué corregiste o rechazaste (con ejemplos concretos); qué decisiones fueron tuyas. **Debe ser honesto**: en la entrevista te pedirán cambios en vivo
-- [ ] Ir anotando en una bitácora durante cada fase (correcciones a la IA, horas) para que estos documentos salgan de datos reales
+- [x] **AI_USAGE.md**: herramientas y en qué partes; qué aceptaste, qué corregiste o rechazaste (con ejemplos concretos); qué decisiones fueron tuyas. **Debe ser honesto**: en la entrevista te pedirán cambios en vivo
+- [x] Ir anotando en una bitácora durante cada fase (correcciones a la IA, horas) para que estos documentos salgan de datos reales
 
 **Commits:** `docs: add readme`, `docs: add architecture decisions`, `docs: add ai usage note`
 

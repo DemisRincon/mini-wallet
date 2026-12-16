@@ -15,6 +15,18 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — docs: AI_USAGE.md · Fase 11 · rama `docs/final` · #50
+
+**Qué:** cómo se usó la IA, a partir de datos registrados y no de memoria:
+
+- **Herramientas:** Claude Code y sus skills de revisión, y Claude in Chrome. Se dice claro que el código lo escribió la IA.
+- **Decisiones mías:** el proceso por fases con ramas y PRs, la documentación en cada commit, el español, la estructura de Next (ADR-021), justificar los supuestos, la seguridad de banco (Fase 8.5) y correr sin DB (ADR-024).
+- **Correcciones mías,** y diez errores de la IA que detectaron las pruebas, la CI o la revisión, cada uno con su corrección. Incluye los dos commits que entraron con el gate fallando.
+
+**Revisado antes del commit:** dos afirmaciones del borrador eran imprecisas y se corrigieron. Lo de la DB: propuse un archivo, y el análisis mostró que la memoria bastaba. Y el borrador atribuía al autor los permisos del tablero, algo que no está registrado.
+
+---
+
 ## 2026-12-16 — docs: DECISIONS final: casos límite y qué haría diferente · Fase 11 · rama `docs/final` · #49
 
 **Qué:**
