@@ -993,6 +993,17 @@ Se usa el **App Router**.
 >   - El proxy solo revisa la firma y la expiración: es optimista, y en serverless puede correr donde el registro no está compartido.
 >   - El módulo `session-cookie.ts` no carga los servicios, para que el proxy no dependa de la DB.
 > - **Bug corregido.** Antes, una sesión con firma válida pero inútil (cuenta borrada y, con G5, sesión revocada) rebotaba entre el DAL (`/login`) y el proxy (`/home`) en un bucle de redirecciones. Ahora el DAL envía a `/login?reason=expired`; el proxy deja pasar esa URL, borra la cookie y el login muestra el aviso.
+> - **G8 (2026-12-16, Fase 8.5):** auditoría en `server/audit`: una línea JSON por evento en stdout, donde Vercel o cualquier colector la recoge.
+>   - **Eventos:**
+>     - el inicio de sesión: logrado, fallido y bloqueado;
+>     - la salida;
+>     - la transferencia: completada, repetida o tardía, y rechazada con su código;
+>     - el contacto: agregado y rechazado;
+>     - el límite de peticiones excedido.
+>   - **Sin datos personales, por tipo:** `AuditEvent` solo acepta ids internos, montos y códigos de problema. Un correo, un nombre o un token no compilan.
+>   - **Quien falla el login no tiene id:** se registra un seudónimo HMAC-SHA-256 de lo que escribió, con el secreto del servidor. Liga los intentos contra una misma cuenta sin guardar el correo, y no se puede revertir sin el secreto. Si falta el secreto, el seudónimo es `null`: registrar nunca debe romper una petición.
+>   - **`requestId`:** las rutas de la API lo comparten con el header `x-request-id` de la respuesta, así que un ticket de soporte lleva al evento exacto. Las Server Actions no tienen uno: `null`.
+>   - **Probado:** las pruebas revisan cada evento y que ningún nombre, identificador ni token aparezca en el log. Verificado en el build de producción: en el log del servidor salieron los eventos de una salida, un login fallido, uno logrado y una transferencia, sin ningún correo ni nombre.
 > - **G9 (2026-12-16, Fase 8.5):** dos pasos de `bun audit` en la CI, también disponibles en local con `bun run audit:deps`.
 >   - **`bun audit --prod`:** el código que se despliega no puede tener ninguna vulnerabilidad conocida, de ningún nivel. Hoy: ninguna. La opción no aparece en `--help` (bun 1.3), pero se respeta: el resultado cambia con ella, y una opción inventada no lo cambia.
 >   - **`bun audit --audit-level=high`:** las herramientas de desarrollo fallan solo con vulnerabilidades altas o críticas.

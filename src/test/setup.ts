@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/jest-globals";
-import { afterEach, beforeEach } from "@jest/globals";
+import { afterEach, beforeEach, jest } from "@jest/globals";
 import { cleanup } from "@testing-library/react";
 
 // Testing Library only auto-cleans when Jest injects globals; this project imports
@@ -10,6 +10,12 @@ afterEach(cleanup);
 // them on globalThis); cleared by key so jsdom tests do not load server modules.
 beforeEach(() => {
   delete (globalThis as { __miniWalletLimits?: unknown }).__miniWalletLimits;
+});
+
+// Audit lines (server/audit, G8) go to console.info; the tests that check them spy on
+// it themselves. Elsewhere they would only bury the test output.
+beforeEach(() => {
+  jest.spyOn(console, "info").mockImplementation(() => {});
 });
 
 // Mock services answer instantly in tests; set before src/server/env.ts is imported.

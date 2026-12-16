@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, jest } from "@jest/globals";
 
 type CookieCall = { name: string; value?: string; options?: Record<string, unknown> };
 const cookieCalls: CookieCall[] = [];
@@ -216,5 +216,43 @@ describe("logout action", () => {
     await run(actions.logout());
 
     expect(claims && (await getServices().auth.isSessionActive(claims.sid))).toBe(false);
+  });
+});
+
+describe("audit log of sign-in and sign-out (G8)", () => {
+  let lines: string[];
+  beforeEach(() => {
+    lines = [];
+    jest.spyOn(console, "info").mockImplementation((line: unknown) => {
+      lines.push(String(line));
+    });
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+  const types = () => lines.map((line) => (JSON.parse(line) as { audit: { type: string } }).audit);
+
+  it("records a sign-in by user id and a sign-out of that user", async () => {
+    await run(actions.login(initialLoginState, form({ identifier: "demo@wallet.test" })));
+    await run(actions.logout());
+    expect(types()).toEqual([
+      expect.objectContaining({ type: "auth.login_succeeded", userId: "usr_demo" }),
+      expect.objectContaining({ type: "auth.logout", userId: "usr_demo" }),
+    ]);
+  });
+
+  it("records failed and blocked attempts by a pseudonym, never by what was typed", async () => {
+    for (let i = 0; i < 6; i++) {
+      clientIp = `198.51.100.${i}`;
+      await run(actions.login(initialLoginState, form({ identifier: "nadie@wallet.test" })));
+    }
+    const entries = types() as { type: string; subject?: string }[];
+    expect(entries.map((entry) => entry.type)).toEqual([
+      ...Array<string>(5).fill("auth.login_failed"),
+      "auth.login_blocked",
+    ]);
+    // The same subject every time, so attempts against one account can be linked.
+    expect(new Set(entries.map((entry) => entry.subject)).size).toBe(1);
+    expect(lines.join("\n")).not.toContain("nadie");
   });
 });

@@ -203,6 +203,7 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<mód
 | `server/services/*.types.ts`                                         | `LoginError`, `WalletUnavailable`, `AddContactError`, `SendTransferInput`, `SendTransferError`, `SendTransferOk`                 |
 | `server/auth/session-token.types.ts`                                 | `SessionClaims`                                                                                                                  |
 | `server/security/rate-limit.types.ts`                                | `RateLimiter`, `RateLimitResult`                                                                                                 |
+| `server/audit/audit.types.ts`                                        | `AuditEvent` (solo ids, montos y códigos: un dato personal no compila), `AuditEntry`                                             |
 | `server/http/handler.types.ts`                                       | `RequestContext`, `AuthedContext`, `Step`                                                                                        |
 | `server/mock/latency.types.ts` · `scenarios.types.ts`                | `Delay` · `ScenarioPicker`                                                                                                       |
 
@@ -252,6 +253,7 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<mód
 | `http/handler.ts`                               | `handle`, `withSession`, `withUserRateLimit` (429 con `Retry-After`), `sameOrigin`, `validationProblem`, `readJson`                                            |
 | `security/rate-limit.ts` · `security/limits.ts` | Ventana deslizante con reloj inyectable; los límites del login, las transferencias y los contactos (ADR-022, G2; S18)                                          |
 | `security/csp.ts`                               | `contentSecurityPolicy(nonce)` y `newNonce()`: la política de G1, pura para que el proxy la use sin cargar servicios (ADR-029)                                 |
+| `audit/audit.ts`                                | `audit(event, requestId)`: una línea JSON por evento en stdout; `pseudonym()` (HMAC) para quien aún no tiene cuenta identificada (ADR-022, G8)                 |
 | `http/problem.ts`                               | Respuestas RFC 9457 (ADR-013)                                                                                                                                  |
 | `http/serialize.ts`                             | Dominio → DTO                                                                                                                                                  |
 | `mock/latency.ts` · `mock/scenarios.ts`         | Latencia simulada y sorteo de escenarios (ADR-014)                                                                                                             |

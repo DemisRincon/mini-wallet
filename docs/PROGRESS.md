@@ -15,6 +15,28 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(security): auditoría estructurada sin datos personales (G8) · Fase 8.5 · rama `feat/security-csp` · #69
+
+**Qué:**
+
+- **`server/audit`:** una línea JSON por evento en stdout, con la hora y el `requestId`. Registra:
+  - el login: logrado, fallido y bloqueado;
+  - la salida;
+  - la transferencia: completada (marca si fue repetida o tardía) y rechazada con su código;
+  - el contacto: agregado y rechazado;
+  - el límite de peticiones excedido.
+- **`AuditEvent` solo acepta ids, montos y códigos:** un dato personal no compila.
+- **Un login fallido lleva un seudónimo HMAC** de lo que se escribió. Liga los intentos contra una misma cuenta sin guardar el correo.
+- **`deleteSession` devuelve de quién era la sesión,** para registrar la salida.
+
+**Hallazgo de las pruebas:** el seudónimo usa `SESSION_SECRET`. Sin el secreto, la rama de error del login lanzaba otra excepción. Ahora el seudónimo es `null` y registrar nunca rompe una petición.
+
+**Verificado:** en el build de producción hice una salida, un login fallido, uno logrado y una transferencia. El log del servidor tuvo una línea por cada uno. El `requestId` de la transferencia es el mismo del header `x-request-id`, y el log no tiene ningún correo ni nombre.
+
+**Cómo verificar:** `bun run test -- audit actions`.
+
+---
+
 ## 2026-12-16 — ci(security): auditoría de dependencias en la CI (G9) · Fase 8.5 · rama `feat/security-csp` · #69
 
 **Qué:**

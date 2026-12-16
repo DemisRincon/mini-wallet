@@ -3,6 +3,7 @@ import {
   type ContactDto,
   type ContactsResponse,
 } from "@/features/contacts/contracts";
+import { audit } from "@/server/audit/audit";
 import { getServices } from "@/server/container";
 import {
   handle,
@@ -32,7 +33,11 @@ export const POST = handle(
         if (!body.success) return validationProblem(body.error, requestId);
 
         const added = await getServices().contacts.add(userId, body.data);
-        if (!added.ok) return problem(added.error, { requestId });
+        if (!added.ok) {
+          audit({ type: "contact.rejected", userId, code: added.error }, requestId);
+          return problem(added.error, { requestId });
+        }
+        audit({ type: "contact.added", userId, contactId: added.value.id }, requestId);
         return Response.json(toContactDto(added.value) satisfies ContactDto, { status: 201 });
       }),
     ),

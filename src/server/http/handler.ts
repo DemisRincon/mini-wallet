@@ -2,6 +2,7 @@ import "server-only";
 import type { NextRequest } from "next/server";
 import type { z } from "zod";
 import { readSession } from "@/server/auth/session";
+import { audit } from "@/server/audit/audit";
 import { renewedSessionHeader } from "@/server/auth/session-cookie";
 import { getLimits, minutesText, type Limits } from "@/server/security/limits";
 import { problem } from "./problem";
@@ -62,6 +63,7 @@ export function withUserRateLimit<P>(
   return async (context) => {
     const result = getLimits()[limit].hit(context.userId, Date.now());
     if (result.allowed) return step(context);
+    audit({ type: "rate_limited", userId: context.userId, limit }, context.requestId);
     return problem("RATE_LIMITED", {
       requestId: context.requestId,
       detail: `Espera ${minutesText(result.retryAfterMs)} antes de intentarlo de nuevo.`,

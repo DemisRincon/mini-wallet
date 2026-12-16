@@ -3,6 +3,7 @@
 import type { Route } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { audit, pseudonym } from "@/server/audit/audit";
 import { createSession, deleteSession } from "@/server/auth/session";
 import { getServices } from "@/server/container";
 import { getLimits, minutesText } from "@/server/security/limits";
@@ -41,6 +42,7 @@ export async function login(previous: LoginState, formData: FormData): Promise<L
     limits.loginFailuresPerIdentifier.check(identifierKey, now),
   ].find((result) => !result.allowed);
   if (blocked && !blocked.allowed) {
+    audit({ type: "auth.login_blocked", subject: await pseudonym(identifierKey) });
     return {
       status: "error",
       attempt,
@@ -56,13 +58,24 @@ export async function login(previous: LoginState, formData: FormData): Promise<L
       if (result.error === "ACCOUNT_NOT_FOUND") {
         limits.loginFailuresPerIdentifier.record(identifierKey, now);
       }
+      audit({
+        type: "auth.login_failed",
+        reason: result.error,
+        subject: await pseudonym(identifierKey),
+      });
       return { status: "error", attempt, values, formError: loginErrorMessages[result.error] };
     }
     limits.loginFailuresPerIdentifier.reset(identifierKey);
     userId = result.value.id;
     await createSession(userId);
+    audit({ type: "auth.login_succeeded", userId });
   } catch (error) {
     console.error("[auth] login failed", error);
+    audit({
+      type: "auth.login_failed",
+      reason: "UNEXPECTED",
+      subject: await pseudonym(identifierKey),
+    });
     return { status: "error", attempt, values, formError: loginErrorMessages.UNEXPECTED };
   }
 
@@ -71,7 +84,7 @@ export async function login(previous: LoginState, formData: FormData): Promise<L
 }
 
 export async function logout(): Promise<void> {
-  await deleteSession();
+  audit({ type: "auth.logout", userId: await deleteSession() });
   redirect("/login");
 }
 
