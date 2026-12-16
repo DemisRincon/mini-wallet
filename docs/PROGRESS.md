@@ -15,6 +15,31 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(transfer): hook de envío con reintento e idempotencia · Fase 8 · rama `feat/transfer-submit` · #37
+
+**Qué:**
+
+- **`features/transfers/api.ts`:**
+  - `sendTransfer` manda el monto y el contacto en el cuerpo y la clave del borrador en `Idempotency-Key`;
+  - `getTransferStatus` pregunta cómo terminó un envío por su clave.
+- **`submission.ts` (ADR-027):**
+  - `submissionReducer`, una máquina de estados pura: `idle`, `submitting` (con `slow` a los 3 s), `verifying`, `succeeded` y `failed`;
+  - `classifySubmissionFailure` traduce cada código del servidor a lo que la persona puede hacer: reintentar, verificar, editar el monto, editar los datos, volver a entrar o dar un código de soporte. El `switch` es exhaustivo.
+- **`useTransferSubmission`:**
+  - envía una sola vez aunque haya dos clics en el mismo tick;
+  - reintenta con la misma clave;
+  - después de un timeout no deja reenviar hasta verificar el estado: si el servidor responde 200 muestra el éxito, si responde 404 permite reintentar.
+- **ADR-027:** por qué el envío es un reducer y por qué el hook se prueba contra la frontera del módulo y no con MSW.
+- **#36 cerrado:** el cliente HTTP se adelantó a la Fase 7.
+
+**Por qué:** cobrar dos veces es el peor error de una app de dinero. Lo frenan tres capas: el reducer, un `ref` y la clave en el servidor. Además, un timeout no significa que el envío falló: en el mock, el dinero sí se mueve.
+
+**Estado actual:** la lógica del envío está lista y probada, pero todavía no tiene pantalla. El botón "Enviar" y el resultado de cada escenario son el siguiente commit.
+
+**Cómo verificar:** `bun run test -- submission use-transfer-submission transfers/api`.
+
+---
+
 ## 2026-12-16 — feat(transfer): "Continuar" y resumen antes de confirmar · rama `feat/transfer-form` · #35
 
 **Qué:**

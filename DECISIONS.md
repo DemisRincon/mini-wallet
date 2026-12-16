@@ -1097,3 +1097,49 @@ Se usa el **App Router**.
 
 - `checkTransferForm` devuelve el código de cada problema, no solo el texto, para que la UI pueda decidir el momento.
 - Los tests cubren los tres momentos y el foco al primer error.
+
+---
+
+## ADR-027 — Envío de la transferencia: máquina de estados con `useReducer`, y pruebas sin MSW
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** la Fase 8 envía la transferencia y debe mostrar los cinco resultados del reto (éxito, red con reintento, fondos insuficientes, timeout, desconocido). El PLAN pedía probar el hook con MSW.
+
+### Decisión
+
+1. **El estado del envío es una máquina de estados pura** (`submissionReducer` en `features/transfers/submission.ts`):
+   - estados: `idle`, `submitting` (con `slow` a los 3 s), `verifying`, `succeeded` y `failed`;
+   - una transición que no tiene sentido se ignora en vez de lanzar un error. Por ejemplo, un segundo clic mientras se envía, o un aviso de "tarda más" que llega después de la respuesta.
+2. **El fallo se clasifica por lo que la persona puede hacer después**, no por el código HTTP:
+
+   | Clase                | Qué puede hacer la persona |
+   | -------------------- | -------------------------- |
+   | `network`            | Reintentar                 |
+   | `timeout`            | Verificar el estado        |
+   | `not_completed`      | Reintentar                 |
+   | `insufficient_funds` | Editar el monto            |
+   | `rejected`           | Editar los datos           |
+   | `session_expired`    | Volver a entrar            |
+   | `unknown`            | Ver un código de soporte   |
+
+   `classifySubmissionFailure` es un `switch` exhaustivo sobre todos los códigos del servidor (ADR-013): un código nuevo rompe la compilación hasta que se le asigne una clase.
+
+3. **Reintentar siempre usa la misma clave de idempotencia** (ADR-012), la del borrador. Esa clave solo cambia si cambian el monto o el destinatario.
+4. **Después de un timeout no se ofrece reenviar.** Primero se pregunta `GET /api/transfers/:key`:
+   - si el servidor responde 200, el dinero sí se movió y se muestra el éxito;
+   - si responde 404, no se movió y ya se puede reintentar.
+5. **El hook se prueba contra la frontera del módulo `features/transfers/api.ts`, no con MSW.** El cliente HTTP ya tiene sus propias pruebas contra `fetch` (`client.test.ts`, `api.test.ts`).
+
+### Por qué
+
+- **Doble envío:** en una app de dinero, cobrar dos veces es el peor error posible. Lo detienen tres capas:
+  - el reducer ignora un segundo `submit`;
+  - un `ref` cubre el caso de dos clics en el mismo tick, cuando los dos todavía leen el estado anterior;
+  - la clave de idempotencia lo detiene en el servidor aunque las dos primeras capas fallen.
+- **Un timeout no significa que falló.** En el escenario `timeout` del mock, el dinero sí se mueve y la respuesta solo llega tarde. Reintentar a ciegas sería seguro gracias a la clave, pero confunde a la persona. Verificar primero le dice la verdad.
+- **Un reducer puro se prueba sin React:** cada transición está cubierta en `submission.test.ts`. El hook solo agrega el temporizador, el `ref` y las llamadas a la API.
+- **MSW en este entorno:** Jest corre en jsdom (ADR de la Fase 1, por Smart App Control), y ahí MSW 2 necesita polyfills de `fetch`, `TextEncoder`, streams y `BroadcastChannel`. Sería una capa de configuración frágil para probar algo que `client.test.ts` ya prueba. Las pruebas de punta a punta con red real se hacen en la Fase 9, con Playwright contra el servidor de verdad.
+
+### Consecuencias
+
+- La pantalla de resultado (Fase 8, commit siguiente) hace un `switch` exhaustivo sobre la clase del fallo: si se agrega una clase nueva, la compilación falla hasta que tenga su pantalla.
+- `RATE_LIMITED` y `SERVICE_UNAVAILABLE` se tratan como `network`: son temporales y reintentar con la misma clave es seguro.

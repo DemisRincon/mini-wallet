@@ -50,38 +50,38 @@
 
 Auditoría del 2026-12-16, al cerrar la Fase 6. Se revisa en cada PR: ningún requisito puede quedar sin fase asignada.
 
-| Requisito del enunciado                                                            | Dónde                                                                                 | Estado              |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------- |
-| **Login:** formulario con teléfono o email                                         | Fase 5 · `features/auth`, `domain/identity`                                           | ✅                  |
-| Login: validación de formato y campos requeridos                                   | Fase 5 · `loginSchema` (cliente y Server Action)                                      | ✅                  |
-| Login: estados de carga y error simulado                                           | Fase 5 · `useFormStatus`, cuenta `down@`                                              | ✅                  |
-| Login: persistencia de sesión mockeada                                             | Fase 5 · cookie firmada `httpOnly`                                                    | ✅                  |
-| Login: navegación al Home tras el éxito                                            | Fase 5 · `redirect` en la Server Action                                               | ✅                  |
-| **Home:** saldo y nombre del usuario                                               | Fase 6 · `BalanceCard`, `Greeting`                                                    | ✅                  |
-| Home: lista de movimientos recientes                                               | Fase 6 · `TransactionList`                                                            | ✅                  |
-| Home: estados de carga, vacío y error                                              | Fase 6 · skeletons, `TransactionsEmpty`, `SectionErrorBoundary`                       | ✅                  |
-| Home: botón para iniciar una transacción                                           | Fase 6 · "Enviar dinero"                                                              | ✅                  |
-| Home: diseño responsivo                                                            | Fase 6 (layout móvil primero) · se verifica en la Fase 9 (E2E en iPhone)              | ⚠️ pendiente de E2E |
-| **Transacción:** ingresar monto                                                    | Fase 7 · `TransferForm`                                                               | ✅                  |
-| Transacción: contacto favorito o nuevo, guardado (mock)                            | Fase 7 · `RecipientPicker` + `NewContactForm` (S20)                                   | ✅                  |
-| Transacción: resumen antes de confirmar                                            | Fase 7 · `/transfer/review`                                                           | ✅                  |
-| Transacción: confirmar con respuesta mockeada                                      | Fase 8 · API `/api/transfers` lista desde la Fase 4                                   | ⏳ UI               |
-| Transacción: comprobante o pantalla de éxito                                       | Fase 8                                                                                | ⏳                  |
-| **Reglas:** monto > 0, saldo suficiente, destinatario obligatorio                  | Fase 2 (dominio) + Fase 4 (servidor, autoridad) + Fase 7 (UI, `checkTransferForm`)    | ✅                  |
-| **Confirmación aleatoria:** éxito, red con reintento, fondos, timeout, desconocido | Fase 4 (servidor, ADR-014) · en la UI, Fase 8                                         | ✅ servidor · ⏳ UI |
-| Next.js + TypeScript                                                               | Fase 1                                                                                | ✅                  |
-| Rendering SSR, CSR o mixto, justificado                                            | ADR-015                                                                               | ✅                  |
-| Pages o App Router, justificado                                                    | ADR-023                                                                               | ✅                  |
-| Estado a elección, justificado                                                     | ADR-015 (servidor) · ADR-025 (borrador con Zustand, un store por provider)            | ✅                  |
-| Servicios con API Routes y datos mock                                              | Fase 4 · ADR-007                                                                      | ✅                  |
-| Tests unitarios de validaciones, hooks y componentes críticos                      | Validaciones y componentes ✅ · hooks en la Fase 8 (`useTransferSubmission`, con MSW) | ⏳ hooks            |
-| E2E con Playwright, justificado                                                    | Fase 9 · se justifica en un ADR de la Fase 9                                          | ⏳                  |
-| README con instrucciones, librerías y limitaciones                                 | Se actualiza en cada fase · la versión final, en la Fase 11                           | ⏳                  |
-| DECISIONS: estructura, UI vs. lógica, edge cases, qué haría diferente              | ADR-001 a ADR-023 · las secciones de edge cases y "con más tiempo", en la Fase 11     | ⏳                  |
-| AI_USAGE.md                                                                        | Fase 11 (la bitácora se lleva en PROGRESS)                                            | ⏳                  |
-| Tiempo real invertido, en el README                                                | Fase 11                                                                               | ⏳                  |
-| Datos mock que funcionan al levantar el proyecto en local                          | ADR-024: un solo proceso, sin base de datos                                           | ✅                  |
-| **Contexto de app financiera con millones de usuarios:** seguridad y escalabilidad | ADR-022 (modelo de seguridad) · Fase 8.5                                              | ⏳                  |
+| Requisito del enunciado                                                            | Dónde                                                                                | Estado              |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------- |
+| **Login:** formulario con teléfono o email                                         | Fase 5 · `features/auth`, `domain/identity`                                          | ✅                  |
+| Login: validación de formato y campos requeridos                                   | Fase 5 · `loginSchema` (cliente y Server Action)                                     | ✅                  |
+| Login: estados de carga y error simulado                                           | Fase 5 · `useFormStatus`, cuenta `down@`                                             | ✅                  |
+| Login: persistencia de sesión mockeada                                             | Fase 5 · cookie firmada `httpOnly`                                                   | ✅                  |
+| Login: navegación al Home tras el éxito                                            | Fase 5 · `redirect` en la Server Action                                              | ✅                  |
+| **Home:** saldo y nombre del usuario                                               | Fase 6 · `BalanceCard`, `Greeting`                                                   | ✅                  |
+| Home: lista de movimientos recientes                                               | Fase 6 · `TransactionList`                                                           | ✅                  |
+| Home: estados de carga, vacío y error                                              | Fase 6 · skeletons, `TransactionsEmpty`, `SectionErrorBoundary`                      | ✅                  |
+| Home: botón para iniciar una transacción                                           | Fase 6 · "Enviar dinero"                                                             | ✅                  |
+| Home: diseño responsivo                                                            | Fase 6 (layout móvil primero) · se verifica en la Fase 9 (E2E en iPhone)             | ⚠️ pendiente de E2E |
+| **Transacción:** ingresar monto                                                    | Fase 7 · `TransferForm`                                                              | ✅                  |
+| Transacción: contacto favorito o nuevo, guardado (mock)                            | Fase 7 · `RecipientPicker` + `NewContactForm` (S20)                                  | ✅                  |
+| Transacción: resumen antes de confirmar                                            | Fase 7 · `/transfer/review`                                                          | ✅                  |
+| Transacción: confirmar con respuesta mockeada                                      | Fase 8 · API `/api/transfers` lista desde la Fase 4                                  | ⏳ UI               |
+| Transacción: comprobante o pantalla de éxito                                       | Fase 8                                                                               | ⏳                  |
+| **Reglas:** monto > 0, saldo suficiente, destinatario obligatorio                  | Fase 2 (dominio) + Fase 4 (servidor, autoridad) + Fase 7 (UI, `checkTransferForm`)   | ✅                  |
+| **Confirmación aleatoria:** éxito, red con reintento, fondos, timeout, desconocido | Fase 4 (servidor, ADR-014) · en la UI, Fase 8                                        | ✅ servidor · ⏳ UI |
+| Next.js + TypeScript                                                               | Fase 1                                                                               | ✅                  |
+| Rendering SSR, CSR o mixto, justificado                                            | ADR-015                                                                              | ✅                  |
+| Pages o App Router, justificado                                                    | ADR-023                                                                              | ✅                  |
+| Estado a elección, justificado                                                     | ADR-015 (servidor) · ADR-025 (borrador con Zustand, un store por provider)           | ✅                  |
+| Servicios con API Routes y datos mock                                              | Fase 4 · ADR-007                                                                     | ✅                  |
+| Tests unitarios de validaciones, hooks y componentes críticos                      | Validaciones y componentes ✅ · hooks: `useTransferSubmission` ✅ (ADR-027, sin MSW) | ✅                  |
+| E2E con Playwright, justificado                                                    | Fase 9 · se justifica en un ADR de la Fase 9                                         | ⏳                  |
+| README con instrucciones, librerías y limitaciones                                 | Se actualiza en cada fase · la versión final, en la Fase 11                          | ⏳                  |
+| DECISIONS: estructura, UI vs. lógica, edge cases, qué haría diferente              | ADR-001 a ADR-023 · las secciones de edge cases y "con más tiempo", en la Fase 11    | ⏳                  |
+| AI_USAGE.md                                                                        | Fase 11 (la bitácora se lleva en PROGRESS)                                           | ⏳                  |
+| Tiempo real invertido, en el README                                                | Fase 11                                                                              | ⏳                  |
+| Datos mock que funcionan al levantar el proyecto en local                          | ADR-024: un solo proceso, sin base de datos                                          | ✅                  |
+| **Contexto de app financiera con millones de usuarios:** seguridad y escalabilidad | ADR-022 (modelo de seguridad) · Fase 8.5                                             | ⏳                  |
 
 ---
 
@@ -394,7 +394,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 ### Fase 8 — Confirmación y comprobante (los 5 escenarios)
 
 - [x] `shared/api/client.ts` (adelantado a la Fase 7 para guardar contactos): `fetch` tipado que **nunca lanza** → `Result<T, ApiError>`; timeout con `AbortSignal.timeout`; mapea `TypeError` → `NETWORK_ERROR`, `AbortError` → `TIMEOUT`, problem+json → código de dominio, resto → `UNKNOWN`
-- [ ] `useTransferSubmission`: reducer `idle | submitting | slow | success | failed{kind}`; evita doble envío; reutiliza idempotency key en reintentos; acción `verifyStatus` para timeout
+- [x] `useTransferSubmission` (ADR-027): reducer `idle | submitting | slow | success | failed{kind}`; evita doble envío; reutiliza idempotency key en reintentos; acción `verifyStatus` para timeout
 - [ ] `TransferResult`: `switch` exhaustivo por estado (TS falla si falta un caso):
   - éxito → navegar a `/transfer/receipt/[id]`
   - red → "Reintentar"
@@ -405,7 +405,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [ ] Al éxito: limpiar borrador, `router.refresh()`; el botón atrás no permite re-enviar
 - [ ] Indicador offline (`navigator.onLine`) que deshabilita "Confirmar"
 
-**Tests:** `api-client` (fake timers: timeout, red, problem+json), `useTransferSubmission` con `renderHook` + MSW (cada escenario, reintento misma key, doble click), `TransferResult` por estado.
+**Tests:** `api-client` (fake timers: timeout, red, problem+json), `useTransferSubmission` con `renderHook` y la API simulada en la frontera del módulo, sin MSW (ADR-027) (cada escenario, reintento misma key, doble click), `TransferResult` por estado.
 **Commits:**
 
 1. `feat(transfer): add typed api client with timeout and error mapping`

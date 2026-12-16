@@ -112,23 +112,26 @@ Un componente por archivo; el nombre del archivo es el del componente en kebab-c
 
 ### `features/transfers/`
 
-| Módulo                                    | S/C | Qué es                                                                                                               |
-| ----------------------------------------- | --- | -------------------------------------------------------------------------------------------------------------------- |
-| `contracts.ts`                            | —   | Schemas Zod de `/api/transfers`                                                                                      |
-| `transfer-form.ts`                        | —   | `checkTransferForm`: reglas del dominio por campo; `shouldShowAmountProblem`: en vivo o al salir del campo (ADR-026) |
-| `review.ts`                               | —   | `buildReview`: resumen validado, o `null` si no hay borrador, el contacto ya no existe o el saldo cambió             |
-| `draft/transfer-draft-store.ts`           | —   | `createTransferDraftStore`: Zustand con `persist(sessionStorage)` y `skipHydration` (ADR-025)                        |
-| `draft/transfer-draft-provider.tsx`       | C   | `TransferDraftProvider ownerId`: uno por paso; rehidrata, reclama el borrador y luego marca `hydrated`               |
-| `draft/transfer-draft-context.ts`         | C   | Contexto que lleva el store y si ya se rehidrató                                                                     |
-| `draft/use-transfer-draft.ts`             | C   | `useTransferDraft(selector)`, `useTransferDraftHydrated()`                                                           |
-| `components/transfer-steps.tsx`           | S   | `Stepper` con los tres pasos: Datos, Revisar, Comprobante                                                            |
-| `components/transfer-form-section.tsx`    | S   | Lee sesión, saldo y contactos; monta provider y formulario                                                           |
-| `components/transfer-form.tsx`            | C   | Paso 1: monto, destinatario y contacto nuevo. "Continuar" siempre activo (ADR-026); "Cancelar" olvida el borrador    |
-| `components/transfer-form-skeleton.tsx`   | S   | Esqueleto del formulario                                                                                             |
-| `components/transfer-review-section.tsx`  | S   | Lee saldo y contactos frescos; monta provider y resumen                                                              |
-| `components/transfer-review.tsx`          | C   | Paso 2: espera el borrador; muestra el resumen o regresa al paso 1 con `replace`                                     |
-| `components/transfer-summary.tsx`         | S   | Monto, destinatario, comisión y saldo después del envío, en una `dl`                                                 |
-| `components/transfer-review-skeleton.tsx` | S   | Esqueleto del resumen                                                                                                |
+| Módulo                                    | S/C | Qué es                                                                                                                                     |
+| ----------------------------------------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `contracts.ts`                            | —   | Schemas Zod de `/api/transfers`                                                                                                            |
+| `transfer-form.ts`                        | —   | `checkTransferForm`: reglas del dominio por campo; `shouldShowAmountProblem`: en vivo o al salir del campo (ADR-026)                       |
+| `review.ts`                               | —   | `buildReview`: resumen validado, o `null` si no hay borrador, el contacto ya no existe o el saldo cambió                                   |
+| `api.ts`                                  | —   | `sendTransfer` (clave en el header `Idempotency-Key`) y `getTransferStatus`                                                                |
+| `submission.ts`                           | —   | `submissionReducer`: máquina de estados del envío; `classifySubmissionFailure`: qué puede hacer la persona después de cada fallo (ADR-027) |
+| `use-transfer-submission.ts`              | C   | `useTransferSubmission`: envía, reintenta con la misma clave y verifica después de un timeout                                              |
+| `draft/transfer-draft-store.ts`           | —   | `createTransferDraftStore`: Zustand con `persist(sessionStorage)` y `skipHydration` (ADR-025)                                              |
+| `draft/transfer-draft-provider.tsx`       | C   | `TransferDraftProvider ownerId`: uno por paso; rehidrata, reclama el borrador y luego marca `hydrated`                                     |
+| `draft/transfer-draft-context.ts`         | C   | Contexto que lleva el store y si ya se rehidrató                                                                                           |
+| `draft/use-transfer-draft.ts`             | C   | `useTransferDraft(selector)`, `useTransferDraftHydrated()`                                                                                 |
+| `components/transfer-steps.tsx`           | S   | `Stepper` con los tres pasos: Datos, Revisar, Comprobante                                                                                  |
+| `components/transfer-form-section.tsx`    | S   | Lee sesión, saldo y contactos; monta provider y formulario                                                                                 |
+| `components/transfer-form.tsx`            | C   | Paso 1: monto, destinatario y contacto nuevo. "Continuar" siempre activo (ADR-026); "Cancelar" olvida el borrador                          |
+| `components/transfer-form-skeleton.tsx`   | S   | Esqueleto del formulario                                                                                                                   |
+| `components/transfer-review-section.tsx`  | S   | Lee saldo y contactos frescos; monta provider y resumen                                                                                    |
+| `components/transfer-review.tsx`          | C   | Paso 2: espera el borrador; muestra el resumen o regresa al paso 1 con `replace`                                                           |
+| `components/transfer-summary.tsx`         | S   | Monto, destinatario, comisión y saldo después del envío, en una `dl`                                                                       |
+| `components/transfer-review-skeleton.tsx` | S   | Esqueleto del resumen                                                                                                                      |
 
 ### `features/contacts/`
 
@@ -169,6 +172,7 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<mód
 | `features/contacts/contacts.types.ts`                                | `ContactSaveProblem`                                                                                                             |
 | `shared/api/client.types.ts`                                         | `ApiFailure`, `RequestOptions`                                                                                                   |
 | `features/transfers/transfer-form.types.ts`                          | `TransferFormInput`, `AmountProblem`, `FieldProblem`, `TransferFormCheck`, `TransferReview`                                      |
+| `features/transfers/submission.types.ts`                             | `TransferRequest`, `SubmissionFailure`, `SubmissionState`, `SubmissionAction`                                                    |
 | `server/queries/transfer.types.ts`                                   | `TransferFormData`                                                                                                               |
 | `features/transfers/draft/transfer-draft.types.ts`                   | `TransferDraftData`, `TransferDraftActions`, `TransferDraftState`                                                                |
 | `features/wallet/wallet.types.ts`                                    | `TransactionGroup`                                                                                                               |
