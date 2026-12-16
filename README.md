@@ -8,13 +8,13 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 ## Estado actual
 
-|                             |                                                                                                                                                                    |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Fase**                    | 1 — Fundaciones y tooling (en curso): estructura, TS estricto, lint, tests, entorno, CI ✅ · faltan plantilla de PR, Dependabot y protección de `main`             |
-| **Qué se puede probar hoy** | Una portada temporal en español (`bun dev`). La URL de producción la mostrará al integrar la Fase 1.                                                               |
-| **Por qué está así**        | Se priorizó definir arquitectura, reglas de negocio y estrategia de testing antes de escribir código.                                                              |
-| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                |
-| **En curso**                | PR [#51](https://github.com/DemisRincon/mini-wallet/pull/51) · #11 ✅ (plantilla de PR, Dependabot, `main` protegida) · siguiente: cerrar #12 e integrar la Fase 1 |
+|                             |                                                                                                                     |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Fase**                    | 1 — Fundaciones y tooling ✅ (integración en el PR #51) · siguiente: Fase 2 — Dominio y reglas de negocio           |
+| **Qué se puede probar hoy** | Una portada temporal en español (`bun dev`). La URL de producción la mostrará al integrar la Fase 1.                |
+| **Por qué está así**        | Se priorizó definir arquitectura, reglas de negocio y estrategia de testing antes de escribir código.               |
+| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias) |
+| **En curso**                | Integrar el PR [#51](https://github.com/DemisRincon/mini-wallet/pull/51) a `main`                                   |
 
 ### ¿Por qué en español?
 
@@ -38,6 +38,20 @@ bun dev
 ```
 
 Abrir http://localhost:3000.
+
+## Ambientes y despliegue
+
+Integración y despliegue continuos ([ADR-017](DECISIONS.md#adr-017--cicd-github-actions--vercel-con-previews-por-pr)):
+
+| Ambiente       | Cuándo se despliega                | URL                                                        | Acceso                                     |
+| -------------- | ---------------------------------- | ---------------------------------------------------------- | ------------------------------------------ |
+| **Production** | En cada merge a `main`             | https://mini-wallet-zeta.vercel.app                        | Pública                                    |
+| **Preview**    | En cada push a una rama con PR     | La comenta el bot de Vercel en el PR                       | Solo con cuenta de Vercel del proyecto (*) |
+| **CI**         | En cada PR y en cada push a `main` | Pestaña _Actions_ (lint, typecheck, formato, tests, build) | Pública                                    |
+
+`main` está protegida: solo se integra por Pull Request con la CI en verde, usando merge commit.
+
+(*) Vercel protege los previews por defecto (_Deployment Protection_). Se mantiene así porque producción ya es pública. Para abrir los previews a cualquier persona: Vercel → Settings → Deployment Protection → Vercel Authentication → Disabled.
 
 ## Variables de entorno
 

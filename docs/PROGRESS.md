@@ -15,6 +15,18 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — docs: ambientes de despliegue · Fase 1 · rama `chore/tooling` · #12
+
+**Qué cambió:** el README tiene una sección _Ambientes y despliegue_: Production (pública, en cada merge a `main`), Preview (por PR, URL comentada por el bot de Vercel) y CI. El plan marca los previews como verificados y mueve la configuración de variables por ambiente a la Fase 4 (#24).
+
+**Por qué:** quien evalúe o colabore necesita saber dónde ver cada versión de la app y quién tiene acceso. Los previews quedan **protegidos con Vercel Authentication**, la _Deployment Protection_ que Vercel activa por defecto: la app pública es producción, y no hace falta exponer versiones intermedias sin terminar. El README explica cómo abrirlos si se necesita. `MOCK_SCENARIOS_OVERRIDE=true` en Preview recién tiene efecto cuando exista la API de transferencias, así que configurarlo hoy en Vercel no aportaría nada; queda en el issue de esa API.
+
+**Estado actual:** con este commit se completan todos los issues de la Fase 1 (#4–#12). El PR #51 queda listo para pasar de borrador a revisión e integrarse cuando la CI esté en verde.
+
+**Cómo verificar:** sección _Ambientes y despliegue_ del README · checks y comentario de Vercel en el PR #51.
+
+---
+
 ## 2026-12-15 — ci: protección de `main` y solo merge commits · Fase 1 · rama `chore/tooling` · #11 (2/2)
 
 **Qué cambió:** configuración del repositorio en GitHub. No son archivos, así que se documenta aquí:

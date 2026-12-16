@@ -183,8 +183,8 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [x] **CD — producción** (Vercel, [ADR-017](../DECISIONS.md)): repo conectado; cada merge a `main` despliega en https://mini-wallet-zeta.vercel.app
 - [x] Tablero de trabajo: labels, milestones e issues de todas las fases ([ADR-018](../DECISIONS.md))
 - [x] GitHub Project (tablero) con columnas y automatizaciones: https://github.com/users/DemisRincon/projects/3
-- [ ] **CD — previews**: verificar que cada PR recibe su URL de preview (se comprueba con el PR de esta fase)
-- [ ] **CD — variables de entorno** por ambiente (Preview / Production) cuando existan (`MOCK_SCENARIOS_OVERRIDE` solo en Preview)
+- [x] **CD — previews**: cada PR recibe su URL de preview (verificado en #51). Protegidos con Vercel Authentication (Deployment Protection por defecto)
+- [ ] **CD — variables de entorno** por ambiente: `MOCK_SCENARIOS_OVERRIDE=true` en Preview cuando la API la use (movido a la Fase 4, #24)
 - [x] Dependabot para actualizaciones de dependencias y de GitHub Actions
 
 **Verificación:** test dummy pasa; `bun run check` verde; `bun dev` arranca.
