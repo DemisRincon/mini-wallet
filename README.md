@@ -8,13 +8,13 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 ## Estado actual
 
-|                             |                                                                                                                                                                                                                                                                               |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Fase**                    | 5 — Login y sesión ✅ (en revisión en su PR) · siguiente: Fase 6 — Home                                                                                                                                                                                                       |
-| **Qué se puede probar hoy** | En local con `bun dev`: `/` lleva al login (cuentas de prueba en la misma pantalla); al entrar, un inicio provisional con cerrar sesión. También la vitrina en `/design-system` y la API. En producción, al integrar el PR de la Fase 5. `bun run test:coverage` prueba todo. |
-| **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                                                                                                                                  |
-| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                                                                                                                           |
-| **En curso**                | PR de la Fase 5 (rama `feat/auth`): sesión, DAL, login y `proxy`                                                                                                                                                                                                              |
+|                             |                                                                                                                                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Fase**                    | 6 — Home (en curso): AppShell ✅ · Fase 5 integrada en el PR #63                                                                                                                                 |
+| **Qué se puede probar hoy** | Login y logout; Home con saldo, movimientos por día y estados de carga, vacío (empty@) y error con reintento (error@); `/design-system` en local                                                 |
+| **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                                                     |
+| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                                              |
+| **En curso**                | Fase 6 (Home) en revisión (PR #64) · siguiente: Fase 7 (transferencia); seguridad bancaria planificada en la Fase 8.5 ([ADR-022](DECISIONS.md#adr-022--modelo-de-seguridad-de-una-app-bancaria)) |
 
 ### ¿Por qué en español?
 
@@ -34,6 +34,7 @@ El enunciado no define país, moneda, formato de teléfono, límites ni tipo de 
 ### Seguimiento del proyecto
 
 - Plan completo por fases: [`docs/PLAN.md`](docs/PLAN.md)
+- Arquitectura y mapa de componentes y tipos: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) ([ADR-021](DECISIONS.md#adr-021--estructura-del-proyecto-según-nextjs-capas-un-componente-por-archivo-y-tipos-separados))
 - Bitácora commit a commit (qué, por qué y estado): [`docs/PROGRESS.md`](docs/PROGRESS.md)
 - Tablero de trabajo: [GitHub Project](https://github.com/users/DemisRincon/projects/3) (Backlog → Ready → In progress → In review → Done), [issues](https://github.com/DemisRincon/mini-wallet/issues) y [milestones por fase](https://github.com/DemisRincon/mini-wallet/milestones) ([ADR-018](DECISIONS.md#adr-018--gestión-del-trabajo-con-github-projects-issues-y-milestones))
 - Flujo de trabajo: cada fase se desarrolla en una rama corta y entra a `main` por Pull Request ([ADR-002](DECISIONS.md#adr-002--flujo-de-git-ramas-cortas-por-fase-con-pull-request-a-main)). Los PRs del repositorio muestran el avance fase por fase.

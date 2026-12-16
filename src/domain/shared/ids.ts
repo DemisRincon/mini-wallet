@@ -1,13 +1,13 @@
-import type { Brand } from "./brand.types";
-import { err, ok, type Result } from "./result";
-
-export type UserId = Brand<string, "UserId">;
-export type ContactId = Brand<string, "ContactId">;
-export type TransferId = Brand<string, "TransferId">;
-export type IdempotencyKey = Brand<string, "IdempotencyKey">;
-
-export type InvalidId = "INVALID_ID";
-export type InvalidIdempotencyKey = "INVALID_IDEMPOTENCY_KEY";
+import { err, ok } from "./result";
+import type { Result } from "./result.types";
+import type {
+  ContactId,
+  IdempotencyKey,
+  InvalidId,
+  InvalidIdempotencyKey,
+  TransferId,
+  UserId,
+} from "./ids.types";
 
 // Letters, digits, "_" and "-": safe in URLs, logs and cache keys.
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;

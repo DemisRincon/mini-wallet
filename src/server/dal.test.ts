@@ -7,7 +7,8 @@ jest.mock("next/headers", () => ({
     get: (name: string) => (cookieJar.has(name) ? { name, value: cookieJar.get(name) } : undefined),
   }),
 }));
-jest.mock("next/cache", () => ({ cacheLife: () => {} }));
+// During a request io() resolves at once (Next docs: functions/io).
+jest.mock("next/cache", () => ({ cacheLife: () => {}, io: async () => {} }));
 
 import { parseUserId } from "@/domain/shared/ids";
 import { createSessionToken, SESSION_COOKIE } from "@/server/auth/session-token";

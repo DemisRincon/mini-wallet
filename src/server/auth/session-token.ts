@@ -1,4 +1,5 @@
-import { parseUserId, type UserId } from "@/domain/shared/ids";
+import { parseUserId } from "@/domain/shared/ids";
+import type { UserId } from "@/domain/shared/ids.types";
 
 /**
  * Session token: `userId.expiresAt.signature`, signed with HMAC-SHA256 through Web
@@ -10,7 +11,8 @@ export const SESSION_COOKIE = "mw_session";
 /** 2 hours, without renewal: short, as expected from a money app (ADR-020, S14). */
 export const SESSION_TTL_MS = 2 * 60 * 60 * 1000;
 
-const encoder = new TextEncoder();
+/** UTF-8 bytes. Created per call: some test environments (jsdom) define TextEncoder late. */
+const utf8 = (text: string) => new TextEncoder().encode(text);
 
 function toBase64Url(bytes: ArrayBuffer): string {
   let binary = "";
@@ -25,7 +27,7 @@ function fromBase64Url(text: string): Uint8Array<ArrayBuffer> | null {
 }
 
 const hmacKey = (secret: string) =>
-  crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, [
+  crypto.subtle.importKey("raw", utf8(secret), { name: "HMAC", hash: "SHA-256" }, false, [
     "sign",
     "verify",
   ]);
@@ -36,11 +38,7 @@ export async function createSessionToken(
 ): Promise<{ token: string; expiresAt: Date }> {
   const expiresAt = new Date(options.now.getTime() + (options.ttlMs ?? SESSION_TTL_MS));
   const payload = `${userId}.${expiresAt.getTime()}`;
-  const signature = await crypto.subtle.sign(
-    "HMAC",
-    await hmacKey(options.secret),
-    encoder.encode(payload),
-  );
+  const signature = await crypto.subtle.sign("HMAC", await hmacKey(options.secret), utf8(payload));
   return { token: `${payload}.${toBase64Url(signature)}`, expiresAt };
 }
 
@@ -62,7 +60,7 @@ export async function readSessionToken(
     "HMAC",
     await hmacKey(options.secret),
     signature,
-    encoder.encode(`${rawUserId}.${rawExpiresAt}`),
+    utf8(`${rawUserId}.${rawExpiresAt}`),
   );
   if (!valid || expiresAt <= options.now.getTime()) return null;
   return userId.value;

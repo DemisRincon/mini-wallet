@@ -1,13 +1,9 @@
 import "server-only";
 import type { NextRequest } from "next/server";
 import type { z } from "zod";
-import type { UserId } from "@/domain/shared/ids";
 import { readSession } from "@/server/auth/session";
 import { problem } from "./problem";
-
-export type RequestContext<P> = { request: NextRequest; requestId: string; params: Promise<P> };
-export type AuthedContext<P> = RequestContext<P> & { userId: UserId };
-type Step<C> = (context: C) => Promise<Response>;
+import type { AuthedContext, RequestContext, Step } from "./handler.types";
 
 const REQUEST_ID = /^[A-Za-z0-9_-]{8,64}$/;
 

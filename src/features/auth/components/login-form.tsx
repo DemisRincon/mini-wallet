@@ -1,21 +1,11 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { useFormStatus } from "react-dom";
 import { Alert } from "@/shared/ui/alert";
-import { Button } from "@/shared/ui/button";
 import { TextField } from "@/shared/ui/text-field";
 import { login } from "../actions";
 import { identifierError, initialLoginState } from "../schemas";
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-  return (
-    <Button type="submit" size="lg" fullWidth loading={pending}>
-      {pending ? "Entrando…" : "Entrar"}
-    </Button>
-  );
-}
+import { LoginSubmitButton } from "./login-submit-button";
 
 /**
  * Validates with the same schema as the server: on blur (once something was typed)
@@ -80,7 +70,7 @@ export function LoginForm({ returnTo }: { returnTo: string | null }) {
       />
 
       {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
-      <SubmitButton />
+      <LoginSubmitButton />
     </form>
   );
 }

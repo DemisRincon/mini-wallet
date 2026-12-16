@@ -1,0 +1,180 @@
+# Arquitectura y mapa del código
+
+Mapa de dónde vive cada pieza y por qué. Las reglas y sus justificaciones están en [ADR-021](../DECISIONS.md#adr-021--estructura-del-proyecto-según-nextjs-capas-un-componente-por-archivo-y-tipos-separados). Este archivo se actualiza en el mismo commit que agrega, mueve o borra un archivo de `src/`.
+
+## Capas y dirección de dependencias
+
+```text
+app/ (routing y composición)
+ ├─▶ features/  (casos de uso: UI, Server Actions, contratos)
+ │    ├─▶ shared/ (design system, utilidades, contrato de errores)
+ │    └─▶ server/ (solo desde Server Components y Server Actions)
+ ├─▶ shared/
+ └─▶ server/ (DAL, sesión, servicios, repositorios; `server-only`)
+          └─▶ domain/ (TypeScript puro: modelo, reglas, mensajes)
+shared/ ─▶ domain/
+```
+
+`domain/` no importa nada del proyecto. Una flecha que apunte hacia arriba es un error de diseño.
+
+## `src/app/`: rutas
+
+Solo contiene archivos que Next reconoce. Cada página compone componentes de `features/` y `shared/`.
+
+| Archivo                                   | Ruta                                | Tipo de render                 | Qué compone                                                                                                                                |
+| ----------------------------------------- | ----------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `layout.tsx`                              | todas                               | estático                       | `<html lang="es-MX">`, `viewport`, `Toaster`                                                                                               |
+| `page.tsx`                                | `/`                                 | redirect                       | Respaldo del `proxy`: `/home`                                                                                                              |
+| `(public)/login/page.tsx`                 | `/login`                            | shell estático + streaming (◐) | `LoginFormSection` en `Suspense`, `DemoAccounts`                                                                                           |
+| `(wallet)/layout.tsx`                     | área con sesión                     | shell estático + streaming     | `SkipLink`, `AppHeader` con `SignedInUser` y `LogoutButton`                                                                                |
+| `(wallet)/home/page.tsx`                  | `/home`                             | shell estático + streaming (◐) | `Greeting`, `BalanceSection` y `TransactionsSection`, cada uno en su `Suspense`; saldo y movimientos, además, en su `SectionErrorBoundary` |
+| `(wallet)/transfer/page.tsx`              | `/transfer`                         | estático                       | Marcador temporal: la Fase 7 construye el flujo                                                                                            |
+| `design-system/page.tsx`                  | `/design-system`                    | dinámico; 404 en producción    | Vitrina con `ShowcaseSection` y las demos                                                                                                  |
+| `api/me/route.ts`                         | `GET /api/me`                       | dinámico                       | `wallet.getSummary`                                                                                                                        |
+| `api/transactions/route.ts`               | `GET /api/transactions`             | dinámico                       | `wallet.listTransactions`                                                                                                                  |
+| `api/contacts/route.ts`                   | `GET` y `POST /api/contacts`        | dinámico                       | `contacts.list` y `contacts.add`                                                                                                           |
+| `api/transfers/route.ts`                  | `POST /api/transfers`               | dinámico                       | `transfers.send` y escenarios                                                                                                              |
+| `api/transfers/[idempotencyKey]/route.ts` | `GET /api/transfers/[key]`          | dinámico                       | `transfers.status`                                                                                                                         |
+| `../proxy.ts`                             | `/`, `/login`, `/home`, `/transfer` | antes de renderizar            | Redirecciones optimistas por sesión                                                                                                        |
+
+## Componentes
+
+Un componente por archivo; el nombre del archivo es el del componente en kebab-case. **S** = Server Component; **C** = Client Component (`"use client"`).
+
+### `shared/ui/`: design system (ADR-016)
+
+| Componente             | Archivo                      | S/C | Para qué                                                                                                     |
+| ---------------------- | ---------------------------- | --- | ------------------------------------------------------------------------------------------------------------ |
+| `Button`               | `button.tsx`                 | S   | Variantes `primary`, `secondary`, `ghost` y `danger` (en `button.variants.ts`); `loading` con `aria-busy`    |
+| `ButtonLink`           | `button-link.tsx`            | S   | Enlace (`next/link`) con el aspecto de `Button`: conserva el prefetch y el rol de enlace                     |
+| `TextField`            | `text-field.tsx`             | C   | Label, ayuda y error asociados por `aria-describedby`                                                        |
+| `AmountInput`          | `amount-input.tsx`           | C   | Monto con máscara es-MX; la lógica pura está en `amount-mask.ts`                                             |
+| `Spinner`              | `spinner.tsx`                | S   | Indicador de carga                                                                                           |
+| `Skeleton`             | `skeleton.tsx`               | S   | Espacio reservado mientras llega el contenido                                                                |
+| `EmptyState`           | `empty-state.tsx`            | S   | Sin datos y una acción sugerida                                                                              |
+| `ErrorState`           | `error-state.tsx`            | S   | Error con "Reintentar"                                                                                       |
+| `Alert`                | `alert.tsx`                  | S   | Avisos `info`, `success`, `warning` y `danger` con su rol ARIA                                               |
+| `Card`                 | `card.tsx`                   | S   | Superficie con borde y sombra                                                                                |
+| `ListItem`             | `list-item.tsx`              | S   | Fila con elemento inicial, título, descripción y elemento final                                              |
+| `Avatar`               | `avatar.tsx`                 | S   | Iniciales con un color estable; la lógica pura está en `avatar.utils.ts`                                     |
+| `Badge`                | `badge.tsx`                  | S   | Etiqueta con tono                                                                                            |
+| `StatusPill`           | `status-pill.tsx`            | S   | Estado de un movimiento (Completada, Pendiente o Fallida)                                                    |
+| `Money`                | `money.tsx`                  | S   | Monto MXN con signo según la dirección                                                                       |
+| `Stepper`              | `stepper.tsx`                | S   | Pasos del flujo de transferencia                                                                             |
+| `SkipLink`             | `skip-link.tsx`              | S   | "Saltar al contenido" (WCAG 2.4.1)                                                                           |
+| `SectionErrorBoundary` | `section-error-boundary.tsx` | C   | Error boundary de una sección (`catchError` de `next/error`); `retry()` vuelve a pedir sus Server Components |
+| `SectionErrorFallback` | `section-error-fallback.tsx` | C   | `ErrorState` con "Reintentar" y su estado de carga (`useTransition`); no muestra el error                    |
+| `Toaster`              | `toaster.tsx`                | S   | Contenedor de sonner con los tokens del design system                                                        |
+
+### `features/auth/`
+
+| Componente          | Archivo                              | S/C | Para qué                                                   |
+| ------------------- | ------------------------------------ | --- | ---------------------------------------------------------- |
+| `LoginFormSection`  | `components/login-form-section.tsx`  | S   | Lee `?returnTo=`, lo valida y renderiza el formulario      |
+| `LoginForm`         | `components/login-form.tsx`          | C   | `useActionState`, validación en el navegador y errores     |
+| `LoginSubmitButton` | `components/login-submit-button.tsx` | C   | Botón "Entrar" con el estado pendiente de `useFormStatus`  |
+| `LoginFormSkeleton` | `components/login-form-skeleton.tsx` | S   | Mismo tamaño que el formulario mientras se lee `returnTo`  |
+| `DemoAccounts`      | `components/demo-accounts.tsx`       | S   | Cuentas de prueba para quien revisa el reto (ADR-020, S15) |
+| `LogoutButton`      | `components/logout-button.tsx`       | S   | Formulario con la Server Action `logout`                   |
+
+| Módulo          | Qué es                                               |
+| --------------- | ---------------------------------------------------- |
+| `actions.ts`    | Server Actions `login` y `logout`                    |
+| `schemas.ts`    | `loginSchema`, el estado inicial e `identifierError` |
+| `return-to.ts`  | `safeReturnTo`: evita el open redirect               |
+| `messages.ts`   | Mensajes de error del login en español               |
+| `auth.types.ts` | `LoginState`                                         |
+
+### `features/wallet/`
+
+| Componente                | Archivo                                    | S/C       | Para qué                                                                                    |
+| ------------------------- | ------------------------------------------ | --------- | ------------------------------------------------------------------------------------------- |
+| `AppHeader`               | `components/app-header.tsx`                | S         | Barra superior; slots `user` y `actions`                                                    |
+| `HeaderUser`              | `components/header-user.tsx`               | S         | Avatar y nombre de pila                                                                     |
+| `SignedInUser`            | `components/signed-in-user.tsx`            | S (async) | Lee el usuario con el DAL; va dentro de `Suspense`                                          |
+| `Greeting`                | `components/greeting.tsx`                  | S (async) | "Hola, Ana", título del Home                                                                |
+| `BalanceSection`          | `components/balance-section.tsx`           | S (async) | Lee el saldo con `getBalance`; va dentro de `Suspense`                                      |
+| `BalanceCard`             | `components/balance-card.tsx`              | S         | Saldo con `aria-live="polite"` y la acción "Enviar dinero"                                  |
+| `BalanceCardSkeleton`     | `components/balance-card-skeleton.tsx`     | S         | Mismo tamaño que `BalanceCard`, para que nada salte                                         |
+| `TransactionsSection`     | `components/transactions-section.tsx`      | S (async) | Lee los últimos movimientos y los agrupa por día en el servidor                             |
+| `TransactionList`         | `components/transaction-list.tsx`          | S         | Una lista con título por día ("Hoy", "Ayer", "14 de diciembre")                             |
+| `TransactionItem`         | `components/transaction-item.tsx`          | S         | Contraparte, "Enviaste" o "Recibiste", hora, monto con signo y estado si no está completada |
+| `TransactionListSkeleton` | `components/transaction-list-skeleton.tsx` | S         | Filas con la altura de `TransactionItem`                                                    |
+| `TransactionsEmpty`       | `components/transactions-empty.tsx`        | S         | Historial vacío con la acción "Hacer mi primera transferencia"                              |
+
+| Módulo            | Qué es                                                                                        |
+| ----------------- | --------------------------------------------------------------------------------------------- |
+| `contracts.ts`    | Schemas Zod de `/api/me` y `/api/transactions`, compartidos con el cliente                    |
+| `group-by-day.ts` | `groupByDay`: agrupa el historial por día de la Ciudad de México, con el `now` de la petición |
+| `wallet.types.ts` | `TransactionGroup`                                                                            |
+
+### `features/contacts/` y `features/transfers/`
+
+Por ahora solo `contracts.ts` (schemas de la API). Sus componentes llegan en las Fases 7 y 8.
+
+### `features/design-system/`: solo para la vitrina
+
+| Componente          | Archivo                              | S/C |
+| ------------------- | ------------------------------------ | --- |
+| `ShowcaseSection`   | `components/showcase-section.tsx`    | S   |
+| `AmountDemo`        | `components/amount-demo.tsx`         | C   |
+| `LoadingButtonDemo` | `components/loading-button-demo.tsx` | C   |
+| `RetryDemo`         | `components/retry-demo.tsx`          | C   |
+| `ToastDemo`         | `components/toast-demo.tsx`          | C   |
+
+## Tipos
+
+Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<módulo>.types.ts`. Los derivados de un valor (`typeof`, `z.infer`, `ReturnType`) se quedan junto al valor, y las props, en su componente.
+
+| Archivo                                                              | Tipos                                                                                                            |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `domain/shared/brand.types.ts`                                       | `Brand<T, Name>`                                                                                                 |
+| `domain/shared/result.types.ts`                                      | `Ok`, `Err`, `Result`                                                                                            |
+| `domain/shared/ids.types.ts`                                         | `UserId`, `ContactId`, `TransferId`, `IdempotencyKey`, `InvalidId`, `InvalidIdempotencyKey`                      |
+| `domain/money/money.types.ts`                                        | `Cents`, `AmountError`                                                                                           |
+| `domain/identity/identifier.types.ts`                                | `Email`, `MxPhone`, `Identifier`, `IdentifierError`                                                              |
+| `domain/transfer/transfer.types.ts`                                  | `TransferRuleViolation`, `Recovery`, `TransferDraft`, `ValidTransfer`, `TransferRule`                            |
+| `domain/user.types.ts` · `contact.types.ts` · `transaction.types.ts` | `User` · `Contact` · `Transaction` y `TransactionStatus`                                                         |
+| `features/auth/auth.types.ts`                                        | `LoginState`                                                                                                     |
+| `features/wallet/wallet.types.ts`                                    | `TransactionGroup`                                                                                               |
+| `server/db/mock-db.types.ts`                                         | `UserRecord`, `MockDb`, `TransferRecord`                                                                         |
+| `server/repositories/ports.types.ts`                                 | Puertos: `UserRepository`, `WalletRepository`, `ContactRepository`, `TransferRepository`, `Account`, `Page`      |
+| `server/services/*.types.ts`                                         | `LoginError`, `WalletUnavailable`, `AddContactError`, `SendTransferInput`, `SendTransferError`, `SendTransferOk` |
+| `server/http/handler.types.ts`                                       | `RequestContext`, `AuthedContext`, `Step`                                                                        |
+| `server/mock/latency.types.ts` · `scenarios.types.ts`                | `Delay` · `ScenarioPicker`                                                                                       |
+
+**Tipos derivados que se quedan junto a su valor:**
+
+- `TransferFailure`: en `domain/transfer/errors.ts`;
+- `Scenario`: en `server/mock/scenarios.ts`;
+- `ProblemCode` y `Problem`: en `shared/api/problem.ts`;
+- `ServerEnv`: en `server/env.ts`;
+- `Services`: en `server/container.ts`;
+- `Repositories`: en `server/repositories/in-memory.ts`;
+- los DTO `*Dto` y `*Response`: en cada `features/*/contracts.ts`;
+- `BadgeProps`: en `shared/ui/badge.tsx`.
+
+## Utilidades (`src/shared/lib/`)
+
+| Módulo     | Qué es                                                                                                         |
+| ---------- | -------------------------------------------------------------------------------------------------------------- |
+| `cn.ts`    | Une clases de Tailwind sin conflictos (`tailwind-merge` con los tokens propios)                                |
+| `dates.ts` | Fechas en hora de la Ciudad de México (ADR-020, S16): `calendarDay`, `dayLabel` ("Hoy", "Ayer") y `formatTime` |
+
+## Servidor (`src/server/`)
+
+| Módulo                                  | Responsabilidad                                                                                                                                                |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `env.ts`                                | Variables de entorno validadas con Zod (ADR-008)                                                                                                               |
+| `dal.ts`                                | `verifySession` (con `await io()` antes de leer el reloj), `getCurrentUser`: la autorización real (ADR-006)                                                    |
+| `queries/wallet.ts`                     | `getBalance`, `getRecentTransactions`: datos para Server Components; convierten el `Result` en valor o excepción para el error boundary (precisión de ADR-021) |
+| `auth/session-token.ts`                 | Token HMAC puro (Web Crypto), sin dependencias de Next                                                                                                         |
+| `auth/session.ts`                       | Cookie de sesión: crear, borrar y leer                                                                                                                         |
+| `container.ts`                          | Raíz de composición: conecta repositorios y servicios (ADR-005)                                                                                                |
+| `services/*.ts`                         | Casos de uso: `auth`, `wallet`, `contacts`, `transfers`                                                                                                        |
+| `repositories/in-memory.ts`             | Adaptador en memoria de los puertos (`ports.types.ts`)                                                                                                         |
+| `db/mock-db.ts` · `db/seed.ts`          | Base de datos mock en `globalThis` y datos de demostración                                                                                                     |
+| `http/handler.ts`                       | `handle`, `withSession`, `sameOrigin`, `validationProblem`, `readJson`                                                                                         |
+| `http/problem.ts`                       | Respuestas RFC 9457 (ADR-013)                                                                                                                                  |
+| `http/serialize.ts`                     | Dominio → DTO                                                                                                                                                  |
+| `mock/latency.ts` · `mock/scenarios.ts` | Latencia simulada y sorteo de escenarios (ADR-014)                                                                                                             |

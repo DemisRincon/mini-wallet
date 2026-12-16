@@ -1,6 +1,6 @@
 import "server-only";
 import { seed } from "./seed";
-import type { MockDb } from "./types";
+import type { MockDb } from "./mock-db.types";
 
 /**
  * In-memory database (ADR-005). Stored on `globalThis` so that `next dev` hot reloads

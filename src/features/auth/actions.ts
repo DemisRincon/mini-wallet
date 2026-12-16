@@ -6,7 +6,8 @@ import { createSession, deleteSession } from "@/server/auth/session";
 import { getServices } from "@/server/container";
 import { loginErrorMessages } from "./messages";
 import { safeReturnTo } from "./return-to";
-import { loginSchema, type LoginState } from "./schemas";
+import { loginSchema } from "./schemas";
+import type { LoginState } from "./auth.types";
 
 /**
  * Sign-in Server Action (ADR-004): works without JavaScript and is used by the form

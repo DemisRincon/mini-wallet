@@ -1,30 +1,15 @@
-import type { Contact } from "../contact.types";
-import type { Cents } from "../money/money";
-import type { Brand } from "../shared/brand.types";
-import type { UserId } from "../shared/ids";
-import { err, ok, type Result } from "../shared/result";
-import type { User } from "../user.types";
-import type { TransferRuleViolation } from "./errors";
+import type { Cents } from "../money/money.types";
+import { err, ok } from "../shared/result";
+import type { Result } from "../shared/result.types";
+import type {
+  TransferDraft,
+  TransferRule,
+  TransferRuleViolation,
+  ValidTransfer,
+} from "./transfer.types";
 
 /** Maximum amount per transfer: $50,000.00 MXN. A demo value, not a regulatory one (ADR-020, S9). */
 export const TRANSFER_LIMIT = 5_000_000 as Cents;
-
-/** What the person has filled in so far. The amount was already parsed (`parseAmount`). */
-export type TransferDraft = {
-  readonly sender: User;
-  readonly balance: Cents;
-  readonly recipient: Contact | null;
-  readonly amount: Cents;
-};
-
-/** Proof that every rule passed: only `validateTransfer` can produce one. */
-export type ValidTransfer = Brand<
-  { readonly senderId: UserId; readonly recipient: Contact; readonly amount: Cents },
-  "ValidTransfer"
->;
-
-/** A rule returns the violation it detects, or null when the draft satisfies it. */
-export type TransferRule = (draft: TransferDraft) => TransferRuleViolation | null;
 
 const recipientRequired: TransferRule = ({ recipient }) =>
   recipient === null ? "RECIPIENT_REQUIRED" : null;

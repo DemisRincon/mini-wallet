@@ -1,4 +1,5 @@
 import "server-only";
+import type { ScenarioPicker } from "./scenarios.types";
 
 /** The confirmation outcomes the challenge asks for (ADR-014). */
 export const SCENARIOS = [
@@ -9,9 +10,6 @@ export const SCENARIOS = [
   "unknown",
 ] as const;
 export type Scenario = (typeof SCENARIOS)[number];
-
-/** Strategy that decides how a transfer ends. Injected so tests and E2E are deterministic. */
-export type ScenarioPicker = () => Scenario;
 
 export const alwaysSucceed: ScenarioPicker = () => "success";
 

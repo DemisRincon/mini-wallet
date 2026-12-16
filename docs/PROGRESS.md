@@ -15,6 +15,173 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — docs: trazabilidad con el enunciado y modelo de seguridad bancaria · rama `feat/home`
+
+**Pedido:** asegurar que se siguen los lineamientos del enunciado al pie de la letra y que, por ser una app de banco, se cumplan todos los lineamientos de seguridad.
+
+**Qué se hizo:**
+
+- **PLAN §1.1, matriz de trazabilidad:** cada requisito del enunciado (pantallas, reglas, escenarios, requerimientos técnicos y entregables) tiene su fase, su lugar en el código y su estado.
+  - No había ningún requisito sin fase.
+  - Faltaban tres justificaciones que el enunciado pide de forma explícita:
+    - _Pages o App Router:_ se agrega ADR-023.
+    - _Estado (Zustand):_ se agrega en la Fase 7, al implementarlo.
+    - _Motor de E2E:_ se agrega en la Fase 9.
+- **ADR-022, modelo de seguridad:**
+  - inventario de los 13 controles ya implementados (amenaza → control → dónde);
+  - 11 brechas (G1 a G11), cada una con su decisión y su justificación: CSP con nonce, rate limiting, enumeración de cuentas en el login, expiración por inactividad, revocación de la sesión, datos personales enmascarados, `no-store` y botón "atrás" tras el logout, auditoría, `bun audit`, `autocomplete` y una revisión de seguridad final.
+- **Nueva Fase 8.5, "Seguridad bancaria":** va después de que existan todos los endpoints y antes de los E2E, para que estos cubran los controles. G1 a G5 quedan marcados como "nunca recortar".
+
+**Por qué así:** la autenticación simulada es la única concesión que permite el enunciado. Todo lo demás debe defenderse como si fuera producción, y cada control nuevo necesita su prueba.
+
+**Estado actual:** sin cambios de código; 524 tests en verde.
+
+---
+
+## 2026-12-16 — feat(wallet): estados de carga, vacío y error en el Home · Fase 6 · rama `feat/home` · #31
+
+**Qué cambió:**
+
+| Estado    | Cómo se resuelve                                                                                                       |
+| --------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **Carga** | Skeletons del mismo tamaño que el contenido (hechos en #30); el saludo, el saldo y los movimientos llegan por separado |
+| **Vacío** | `TransactionsEmpty`: "Aún no tienes movimientos", con la acción "Hacer mi primera transferencia"                       |
+| **Error** | `SectionErrorBoundary` (`catchError` de `next/error`) alrededor del saldo y alrededor de los movimientos               |
+
+Sobre el error:
+
+- Si falla una sección, el resto de la página sigue funcionando.
+- "Reintentar" llama a `retry()`, que vuelve a pedir solo esa sección, y muestra su progreso con `useTransition`.
+- El mensaje interno del error nunca se muestra.
+
+**Decisión registrada:** precisión de ADR-021 (errores por sección en vez de un `error.tsx` para toda la ruta, y por qué el boundary vive en `shared/ui`).
+
+**Verificado en Chrome:**
+
+- **empty@:** saldo de $500.00 y estado vacío con su acción.
+- **error@:** el saludo carga, y el saldo y los movimientos muestran cada uno su error.
+  - "Reintentar" muestra el skeleton solo en esa sección y vuelve a fallar, porque la falla de esta cuenta es determinista.
+  - La consola muestra solo los dos `WALLET_UNAVAILABLE` simulados, atrapados por el boundary.
+
+**Estado actual:** 524 tests en verde.
+
+**Pendiente:**
+
+- `section-error-boundary.tsx` no tiene prueba unitaria, porque `catchError` necesita el router de Next. Se cubre en los E2E de la Fase 10.
+- No pude reducir la ventana del navegador a 375 px. La vista de celular se revisa en los E2E con viewport móvil.
+
+**Cómo verificar:** `bun dev` y entrar con empty@wallet.test y con error@wallet.test.
+
+---
+
+## 2026-12-16 — feat(wallet): saldo y movimientos con streaming · Fase 6 · rama `feat/home` · #30
+
+**Qué cambió:**
+
+- **Home con tres límites de `Suspense` independientes** (saludo, saldo y movimientos). La estructura de la página se pinta al instante, y cada sección llega por streaming con un skeleton del mismo tamaño.
+- **`BalanceCard`:** saldo con `aria-live="polite"` y la acción principal "Enviar dinero". Usa `ButtonLink`, un enlace con el aspecto de un botón: conserva el prefetch y el rol de enlace.
+- **`TransactionList` agrupada por día** ("Hoy", "Ayer", "14 de diciembre"). Los grupos se calculan en el servidor, en hora de la Ciudad de México.
+  - `shared/lib/dates.ts`: fechas con zona horaria fija, para que no haya hydration mismatch.
+  - `features/wallet/group-by-day.ts`: la agrupación.
+- **`TransactionItem`:** contraparte, "Enviaste" o "Recibiste", hora en formato de 24 horas y monto con signo. Solo los movimientos pendientes o fallidos llevan etiqueta de estado.
+- **`server/queries/wallet.ts`:** `getBalance` y `getRecentTransactions` hacen el puente entre los servicios, que devuelven `Result`, y los Server Components, que lanzan una excepción para que la atrape el error boundary.
+- **`/transfer`:** página temporal para que el enlace tenga una ruta tipada.
+
+**Decisiones registradas:**
+
+- Supuestos S16 (hora de la Ciudad de México, formato de 24 horas) y S17 (10 movimientos en el Home; solo las excepciones llevan etiqueta) en ADR-020.
+- Precisión de ADR-021: la capa `server/queries`, `ButtonLink` y el reloj como IO.
+
+**Hallazgo en el navegador:** Next 16.3 rechazaba el `new Date()` de la revisión de expiración de la sesión mientras validaba el prerender (`blocking-prerender-current-time`). Se corrigió con `await io()` en el DAL, siguiendo la documentación de Next. Las pruebas unitarias no lo detectaban; por eso se verifica cada fase en el navegador.
+
+**Estado actual:** 522 tests en verde.
+
+**Verificado en Chrome con la cuenta demo:**
+
+- saldo de $12,480.50;
+- movimientos agrupados en "Hoy", "Ayer" y "14 de diciembre", con "Pendiente" y "Fallida" donde corresponde;
+- "Enviar dinero" abre `/transfer`;
+- consola sin errores.
+
+**Pendiente:** los estados vacío y de error. Las cuentas empty@ y error@ se cubren en #31.
+
+**Cómo verificar:** `bun run check`; `bun dev` y entrar con demo@wallet.test.
+
+---
+
+## 2026-12-16 — refactor: estructura según Next.js, componentes y tipos separados · Fase 6 · rama `feat/home`
+
+**Qué cambió** (pedido explícito: "componentes bien mapeados y separados", "una arquitectura correcta para Next", "tipos separados y escalables", "justifícalo todo"):
+
+- **ADR-021** registra las decisiones y justifica cada regla con la guía de estructura de proyecto de la versión instalada de Next.js:
+
+  | Regla                                        | En corto                                                |
+  | -------------------------------------------- | ------------------------------------------------------- |
+  | Estrategia "archivos fuera de `app/`"        | `app/` solo hace routing y composición                  |
+  | Un componente por archivo                    | El archivo lleva el nombre del componente en kebab-case |
+  | Funciones puras en `*.utils.ts`              | Separadas del marcado                                   |
+  | Server Components por defecto                | `"use client"` solo en las hojas interactivas           |
+  | Tipos escritos a mano en `<módulo>.types.ts` | Los derivados de un valor se quedan con su valor        |
+  | Sin barrels                                  | Cada import apunta al archivo real                      |
+  | Dirección de dependencias                    | `app → features → shared/server → domain`               |
+
+- **Componentes movidos a archivos propios:**
+
+  | Componente                                                                   | Nuevo archivo                        |
+  | ---------------------------------------------------------------------------- | ------------------------------------ |
+  | `StatusPill`                                                                 | `shared/ui/status-pill.tsx`          |
+  | `SkipLink`                                                                   | `shared/ui/skip-link.tsx`            |
+  | Funciones del avatar                                                         | `shared/ui/avatar.utils.ts`          |
+  | `LoginSubmitButton`, `LoginFormSkeleton`, `LoginFormSection`, `DemoAccounts` | `features/auth/components/`          |
+  | `SignedInUser`, `Greeting`                                                   | `features/wallet/components/`        |
+  | `ShowcaseSection` y las 4 demos (eliminando `app/design-system/_components`) | `features/design-system/components/` |
+
+- **13 archivos `*.types.ts` nuevos** para dominio, auth, puertos, servicios, HTTP y mock.
+- **Archivos renombrados:** `db/types.ts` → `mock-db.types.ts` y `repositories/ports.ts` → `ports.types.ts`.
+- **Mapa vivo:** **`docs/ARCHITECTURE.md`** describe capas, rutas, cada componente (Server o Client y para qué), cada archivo de tipos y los módulos del servidor. PLAN §2.1 y el README enlazan a él.
+
+**Cómo se hizo sin romper nada:**
+
+- un script movió las declaraciones de tipos y reescribió los imports (45 archivos);
+- otro, guiado por la salida JSON de ESLint, quitó los imports sobrantes y unió los duplicados;
+- typecheck, lint, el build y los 500 tests pasan sin cambios de comportamiento, y el dominio sigue al 100 % de cobertura.
+
+**Por qué:** el proyecto va a crecer en las Fases 6 a 8 con más pantallas y componentes. Con reglas explícitas y un mapa, cada pieza nueva tiene un lugar obvio y se revisa contra un criterio escrito.
+
+**Estado actual:** 500 tests en verde.
+
+**Cómo verificar:** `bun run check`; abrir `docs/ARCHITECTURE.md`.
+
+---
+
+## 2026-12-16 — feat(wallet): AppShell · Fase 6 · rama `feat/home` · #29
+
+**Qué cambió:**
+
+- **`(wallet)/layout.tsx`:** el shell de toda el área con sesión:
+  - enlace "Saltar al contenido";
+  - header fijo con "Mini Wallet" (enlace a `/home`), el usuario y "Salir";
+  - una columna `app-container` mobile-first dentro de `<main id="contenido">`;
+  - el usuario lee la sesión, así que llega en streaming detrás de `Suspense`, con un skeleton circular.
+- **Un componente por archivo:**
+
+  | Componente     | Archivo                                      | Qué hace                                        |
+  | -------------- | -------------------------------------------- | ----------------------------------------------- |
+  | `AppHeader`    | `features/wallet/components/app-header.tsx`  | Solo presentación, con slots `user` y `actions` |
+  | `HeaderUser`   | `features/wallet/components/header-user.tsx` | Avatar y nombre de pila                         |
+  | `LogoutButton` | `features/auth/components/logout-button.tsx` | Formulario con la Server Action `logout`        |
+
+- **`/home`:** solo conserva el saludo. El botón de cerrar sesión pasó al header.
+- **`session-token.ts`:** crea su `TextEncoder` en cada llamada. jsdom no lo define, y el test del header lo importa a través de la acción de logout.
+
+**Por qué:** el reto pide el nombre del usuario en el Home y un shell coherente. Separar los componentes responde a la indicación de que todos estén bien mapeados y separados; el resto del proyecto se alinea en el siguiente commit.
+
+**Estado actual:** 500 tests en verde.
+
+**Cómo verificar:** `bun dev`, entrar con `demo@wallet.test`.
+
+---
+
 ## 2026-12-16 — feat(auth): proteger rutas con `proxy.ts` · Fase 5 · rama `feat/auth` · #28
 
 **Qué cambió:**

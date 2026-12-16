@@ -1,34 +1,18 @@
 import "server-only";
-import type { Cents } from "@/domain/money/money";
-import type { ContactId, IdempotencyKey, UserId } from "@/domain/shared/ids";
-import { err, ok, type Result } from "@/domain/shared/result";
-import type { TransferFailure, TransferRuleViolation } from "@/domain/transfer/errors";
+import type { IdempotencyKey, UserId } from "@/domain/shared/ids.types";
+import { err, ok } from "@/domain/shared/result";
+import type { Result } from "@/domain/shared/result.types";
 import { validateTransfer } from "@/domain/transfer/rules";
-import type { TransferRecord } from "@/server/db/types";
-import type { Delay } from "@/server/mock/latency";
-import type { ScenarioPicker } from "@/server/mock/scenarios";
+import type { TransferRecord } from "@/server/db/mock-db.types";
+import type { Delay } from "@/server/mock/latency.types";
+import type { ScenarioPicker } from "@/server/mock/scenarios.types";
 import type {
   ContactRepository,
   TransferRepository,
   UserRepository,
   WalletRepository,
-} from "@/server/repositories/ports";
-
-export type SendTransferInput = {
-  senderId: UserId;
-  contactId: ContactId;
-  amount: Cents;
-  key: IdempotencyKey;
-};
-
-export type SendTransferError =
-  | { kind: "RECIPIENT_NOT_FOUND" }
-  | { kind: "KEY_REUSED" }
-  | { kind: "RULES"; violations: TransferRuleViolation[] }
-  | { kind: "FAILURE"; failure: TransferFailure };
-
-/** `slow`: the transfer completed but the response must arrive late (timeout scenario). */
-export type SendTransferOk = { record: TransferRecord; replayed: boolean; slow: boolean };
+} from "@/server/repositories/ports.types";
+import type { SendTransferError, SendTransferInput, SendTransferOk } from "./transfers.types";
 
 export function createTransfersService(deps: {
   users: UserRepository;

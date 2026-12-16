@@ -1,7 +1,7 @@
 import "server-only";
-import { cacheLife } from "next/cache";
+import { cacheLife, io } from "next/cache";
 import { redirect } from "next/navigation";
-import type { UserId } from "@/domain/shared/ids";
+import type { UserId } from "@/domain/shared/ids.types";
 import type { User } from "@/domain/user.types";
 import { currentSessionUserId } from "@/server/auth/session";
 import { getServices } from "@/server/container";
@@ -12,7 +12,12 @@ import { getServices } from "@/server/container";
  * calls `verifySession()` first, so a missed proxy rule never exposes data.
  */
 export async function verifySession(): Promise<{ userId: UserId }> {
-  const userId = await currentSessionUserId();
+  // Expiry needs the clock, and with Cache Components the clock is IO: `io()`
+  // keeps the read out of any prerender (Next docs: functions/io). It lives here,
+  // not in session.ts, so client-side tests that import the logout action never
+  // load next/cache.
+  await io();
+  const userId = await currentSessionUserId(new Date());
   if (!userId) redirect("/login");
   return { userId };
 }

@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
-import type { UserId } from "@/domain/shared/ids";
+import type { UserId } from "@/domain/shared/ids.types";
 import { env } from "@/server/env";
 import { createSessionToken, readSessionToken, SESSION_COOKIE } from "./session-token";
 
@@ -41,7 +41,7 @@ export async function deleteSession(): Promise<void> {
 }
 
 /** The signed-in user of the current request (Server Components, Server Actions), or `null`. */
-export async function currentSessionUserId(now: Date = new Date()): Promise<UserId | null> {
+export async function currentSessionUserId(now: Date): Promise<UserId | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   return readSessionToken(token, { now, secret: sessionSecret() });
 }

@@ -1,18 +1,14 @@
 import { beforeEach, describe, expect, it } from "@jest/globals";
-import { parseIdentifier, type Identifier } from "@/domain/identity/identifier";
-import { toCents, type Cents } from "@/domain/money/money";
-import {
-  parseContactId,
-  parseIdempotencyKey,
-  parseUserId,
-  type ContactId,
-  type IdempotencyKey,
-  type UserId,
-} from "@/domain/shared/ids";
-import type { Result } from "@/domain/shared/result";
+import { parseIdentifier } from "@/domain/identity/identifier";
+import type { Identifier } from "@/domain/identity/identifier.types";
+import { toCents } from "@/domain/money/money";
+import type { Cents } from "@/domain/money/money.types";
+import { parseContactId, parseIdempotencyKey, parseUserId } from "@/domain/shared/ids";
+import type { ContactId, IdempotencyKey, UserId } from "@/domain/shared/ids.types";
+import type { Result } from "@/domain/shared/result.types";
 import { seed } from "@/server/db/seed";
-import type { MockDb } from "@/server/db/types";
-import type { Page } from "@/server/repositories/ports";
+import type { MockDb } from "@/server/db/mock-db.types";
+import type { Page } from "@/server/repositories/ports.types";
 import type { Transaction } from "@/domain/transaction.types";
 import { noDelay } from "@/server/mock/latency";
 import { createServices, type Services } from "@/server/container";

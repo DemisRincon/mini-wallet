@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { describe, expect, it } from "@jest/globals";
-import { parseUserId, type UserId } from "@/domain/shared/ids";
+import { parseUserId } from "@/domain/shared/ids";
+import type { UserId } from "@/domain/shared/ids.types";
 import { createSessionToken, readSessionToken, SESSION_TTL_MS } from "./session-token";
 
 const SECRET = "test-secret-test-secret-test-secret!";

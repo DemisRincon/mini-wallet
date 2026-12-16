@@ -1,12 +1,12 @@
 import "server-only";
 import type { Contact } from "@/domain/contact.types";
-import type { Identifier } from "@/domain/identity/identifier";
-import type { UserId } from "@/domain/shared/ids";
-import { err, ok, type Result } from "@/domain/shared/result";
-import type { Delay } from "@/server/mock/latency";
-import type { ContactRepository, UserRepository } from "@/server/repositories/ports";
-
-export type AddContactError = "RECIPIENT_NOT_FOUND" | "SELF_CONTACT" | "CONTACT_EXISTS";
+import type { Identifier } from "@/domain/identity/identifier.types";
+import type { UserId } from "@/domain/shared/ids.types";
+import { err, ok } from "@/domain/shared/result";
+import type { Result } from "@/domain/shared/result.types";
+import type { Delay } from "@/server/mock/latency.types";
+import type { ContactRepository, UserRepository } from "@/server/repositories/ports.types";
+import type { AddContactError } from "./contacts.types";
 
 export function createContactsService(deps: {
   users: UserRepository;

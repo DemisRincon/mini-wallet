@@ -1,10 +1,4 @@
-/** Business rules a transfer must satisfy before it is sent (client and server, ADR-003). */
-export type TransferRuleViolation =
-  | "RECIPIENT_REQUIRED"
-  | "SELF_TRANSFER"
-  | "AMOUNT_NOT_POSITIVE"
-  | "AMOUNT_ABOVE_LIMIT"
-  | "INSUFFICIENT_BALANCE";
+import type { Recovery } from "./transfer.types";
 
 /** Ways a valid transfer can still fail once sent: the challenge's error scenarios. */
 export const TRANSFER_FAILURES = [
@@ -14,9 +8,6 @@ export const TRANSFER_FAILURES = [
   "UNKNOWN",
 ] as const;
 export type TransferFailure = (typeof TRANSFER_FAILURES)[number];
-
-/** What the person can do next. Decided in the domain so every screen agrees. */
-export type Recovery = "retry" | "edit-amount" | "verify-status" | "contact-support";
 
 const RECOVERY: Record<TransferFailure, Recovery> = {
   // Safe to repeat: retries reuse the same idempotency key (ADR-012).

@@ -12,7 +12,8 @@ jest.mock("next/headers", () => ({
 }));
 
 import { resetDb } from "@/server/db/mock-db";
-import { initialLoginState, type LoginState } from "./schemas";
+import { initialLoginState } from "./schemas";
+import type { LoginState } from "./auth.types";
 import type * as Actions from "./actions";
 
 // Loaded after the mock: jest.mock is not hoisted above static imports here.

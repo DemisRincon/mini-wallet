@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
-import { toCents, type Cents } from "@/domain/money/money";
+import { toCents } from "@/domain/money/money";
+import type { Cents } from "@/domain/money/money.types";
 import { env } from "@/server/env";
 import { Alert } from "@/shared/ui/alert";
 import { Avatar } from "@/shared/ui/avatar";
-import { Badge, StatusPill } from "@/shared/ui/badge";
+import { Badge } from "@/shared/ui/badge";
+import { StatusPill } from "@/shared/ui/status-pill";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { EmptyState } from "@/shared/ui/empty-state";
@@ -15,12 +16,11 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { Spinner } from "@/shared/ui/spinner";
 import { Stepper } from "@/shared/ui/stepper";
 import { TextField } from "@/shared/ui/text-field";
-import {
-  AmountDemo,
-  LoadingButtonDemo,
-  RetryDemo,
-  ToastDemo,
-} from "./_components/interactive-demos";
+import { AmountDemo } from "@/features/design-system/components/amount-demo";
+import { LoadingButtonDemo } from "@/features/design-system/components/loading-button-demo";
+import { RetryDemo } from "@/features/design-system/components/retry-demo";
+import { ShowcaseSection } from "@/features/design-system/components/showcase-section";
+import { ToastDemo } from "@/features/design-system/components/toast-demo";
 
 // Not a static `metadata` export: it would still title the production 404 "Design system".
 export function generateMetadata(): Metadata {
@@ -55,15 +55,6 @@ function cents(value: number): Cents {
   return result.value;
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="flex flex-col gap-4 border-t border-border pt-6">
-      <h2 className="text-title">{title}</h2>
-      {children}
-    </section>
-  );
-}
-
 /** Internal showcase of every primitive and state. Development only (ADR-016). */
 export default function DesignSystemPage() {
   if (env.NODE_ENV === "production") notFound();
@@ -78,7 +69,7 @@ export default function DesignSystemPage() {
         </p>
       </header>
 
-      <Section title="Color">
+      <ShowcaseSection title="Color">
         <ul className="grid grid-cols-3 gap-3">
           {SWATCHES.map(([name, className]) => (
             <li key={name} className="flex flex-col gap-1">
@@ -87,16 +78,16 @@ export default function DesignSystemPage() {
             </li>
           ))}
         </ul>
-      </Section>
+      </ShowcaseSection>
 
-      <Section title="Tipografía">
+      <ShowcaseSection title="Tipografía">
         <p className="text-display tabular-nums">$12,480.50</p>
         <p className="text-title">Título de sección</p>
         <p className="text-body">Texto de cuerpo para párrafos y listas.</p>
         <p className="text-caption text-text-muted">Texto secundario y etiquetas.</p>
-      </Section>
+      </ShowcaseSection>
 
-      <Section title="Botones">
+      <ShowcaseSection title="Botones">
         <div className="flex flex-wrap gap-2">
           <Button>Primario</Button>
           <Button variant="secondary">Secundario</Button>
@@ -113,9 +104,9 @@ export default function DesignSystemPage() {
         <Button fullWidth size="lg">
           Ancho completo
         </Button>
-      </Section>
+      </ShowcaseSection>
 
-      <Section title="Campos">
+      <ShowcaseSection title="Campos">
         <TextField
           label="Correo o celular"
           placeholder="nombre@correo.com"
@@ -128,9 +119,9 @@ export default function DesignSystemPage() {
         />
         <TextField label="Deshabilitado" defaultValue="No editable" disabled />
         <AmountDemo />
-      </Section>
+      </ShowcaseSection>
 
-      <Section title="Feedback">
+      <ShowcaseSection title="Feedback">
         <Alert tone="info" title="Información">
           Las transferencias entre cuentas de Mini Wallet son inmediatas.
         </Alert>
@@ -154,9 +145,9 @@ export default function DesignSystemPage() {
         <Card>
           <RetryDemo />
         </Card>
-      </Section>
+      </ShowcaseSection>
 
-      <Section title="Datos">
+      <ShowcaseSection title="Datos">
         <Stepper
           label="Pasos del envío"
           steps={["Destinatario", "Monto", "Confirmar"]}
@@ -189,11 +180,11 @@ export default function DesignSystemPage() {
           <StatusPill status="pending" />
           <StatusPill status="failed" />
         </div>
-      </Section>
+      </ShowcaseSection>
 
-      <Section title="Notificaciones">
+      <ShowcaseSection title="Notificaciones">
         <ToastDemo />
-      </Section>
+      </ShowcaseSection>
     </main>
   );
 }

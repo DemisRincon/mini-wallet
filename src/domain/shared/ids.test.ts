@@ -1,12 +1,6 @@
 import { describe, expect, it } from "@jest/globals";
-import {
-  parseContactId,
-  parseIdempotencyKey,
-  parseTransferId,
-  parseUserId,
-  type ContactId,
-  type UserId,
-} from "./ids";
+import { parseContactId, parseIdempotencyKey, parseTransferId, parseUserId } from "./ids";
+import type { ContactId, UserId } from "./ids.types";
 
 describe("entity ids", () => {
   it.each([

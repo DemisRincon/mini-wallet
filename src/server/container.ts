@@ -1,8 +1,10 @@
 import "server-only";
 import { getDb } from "@/server/db/mock-db";
-import type { MockDb } from "@/server/db/types";
-import { createLatency, type Delay } from "@/server/mock/latency";
-import { alwaysSucceed, type ScenarioPicker } from "@/server/mock/scenarios";
+import type { MockDb } from "@/server/db/mock-db.types";
+import { createLatency } from "@/server/mock/latency";
+import type { Delay } from "@/server/mock/latency.types";
+import { alwaysSucceed } from "@/server/mock/scenarios";
+import type { ScenarioPicker } from "@/server/mock/scenarios.types";
 import { inMemoryRepositories } from "@/server/repositories/in-memory";
 import { createAuthService } from "@/server/services/auth";
 import { createContactsService } from "@/server/services/contacts";
