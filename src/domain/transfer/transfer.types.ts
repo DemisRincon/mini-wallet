@@ -25,7 +25,8 @@ export type RecipientRef = { readonly id: ContactId; readonly userId?: UserId };
 
 /** What the person has filled in so far. The amount was already parsed (`parseAmount`). */
 export type TransferDraft<R extends RecipientRef = Contact> = {
-  readonly sender: User;
+  /** Only the id is read (self-transfer rule); the server passes the full User. */
+  readonly sender: Pick<User, "id">;
   readonly balance: Cents;
   readonly recipient: R | null;
   readonly amount: Cents;

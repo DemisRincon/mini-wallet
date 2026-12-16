@@ -374,7 +374,7 @@ bun run lint && bun run typecheck && bun run test && bun run build
 ### Fase 7 — Nueva transferencia (monto + destinatario + resumen)
 
 - [x] Store Zustand del borrador (`amount`, `contactId`, `idempotencyKey`, `ownerId`) con provider por layout + `persist(sessionStorage)` (ADR-025)
-- [ ] Paso 1 `/transfer`: `AmountInput` con saldo disponible visible; validación en vivo con `validateTransfer`
+- [x] Paso 1 `/transfer`: `AmountInput` con saldo disponible visible; validación en vivo con `validateTransfer` (`checkTransferForm`)
 - [ ] `RecipientPicker`: lista de favoritos (RSC → props), búsqueda, selección accesible (radiogroup)
 - [ ] `NewContactForm`: nombre + teléfono/email, checkbox "Guardar en favoritos" → `POST /api/contacts` (mock), manejo de duplicados
 - [ ] Botón "Continuar" deshabilitado + mensajes por regla incumplida

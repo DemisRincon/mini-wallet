@@ -15,6 +15,30 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(transfer): paso de monto con validación en vivo · rama `feat/transfer-form` · #33
+
+**Qué:**
+
+- **`/transfer`:** título, `Stepper` (Datos → Revisar → Comprobante) y el formulario detrás de `Suspense` y de su propio error boundary.
+- **`TransferForm`:** muestra el monto y el saldo disponible como descripción accesible del campo. El monto se guarda en el borrador, así que sobrevive a una recarga.
+- **`checkTransferForm`:** corre `validateTransfer` del dominio y separa los mensajes por campo (monto o destinatario). Es la misma regla que aplica el servidor (ADR-003).
+- **Dominio:** `TransferDraft.sender` se redujo a `Pick<User, "id">`, que es lo único que leen las reglas.
+- **Provider:** recibe `ownerId` y reclama el borrador antes de marcarse como hidratado.
+
+**Por qué:**
+
+- **Cuándo se muestra cada error:**
+  - "mayor al saldo" y "sobre el tope" aparecen mientras se escribe, porque solo empeoran si se sigue escribiendo;
+  - "ingresa el monto" y "mayor a $0" esperan a que la persona salga del campo;
+  - es el mismo criterio del login: no regañar un campo que la persona no ha terminado.
+- **El saldo del formulario solo sirve para avisar rápido:** el servidor lo vuelve a comprobar de forma atómica.
+
+**Verificado en Chrome:** el aviso de saldo insuficiente aparece en vivo y el monto sigue ahí al recargar. Sin errores en la consola.
+
+**Estado actual:** 590 tests en verde.
+
+---
+
 ## 2026-12-16 — feat(transfer): borrador de la transferencia con Zustand (ADR-025) · rama `feat/transfer-form` · #32
 
 **Qué:**

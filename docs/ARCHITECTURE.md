@@ -147,6 +147,8 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<mód
 | `domain/transfer/transfer.types.ts`                                  | `TransferRuleViolation`, `Recovery`, `RecipientRef`, `TransferDraft<R>`, `ValidTransfer<R>`, `TransferRule`                      |
 | `domain/user.types.ts` · `contact.types.ts` · `transaction.types.ts` | `User` · `Contact` · `Transaction` y `TransactionStatus`                                                                         |
 | `features/auth/auth.types.ts`                                        | `LoginState`                                                                                                                     |
+| `features/transfers/transfer-form.types.ts`                          | `TransferFormInput`, `AmountProblem`, `FieldProblem`, `TransferFormCheck`                                                        |
+| `server/queries/transfer.types.ts`                                   | `TransferFormData`                                                                                                               |
 | `features/transfers/draft/transfer-draft.types.ts`                   | `TransferDraftData`, `TransferDraftActions`, `TransferDraftState`                                                                |
 | `features/wallet/wallet.types.ts`                                    | `TransactionGroup`                                                                                                               |
 | `server/db/mock-db.types.ts`                                         | `UserRecord`, `MockDb`, `TransferRecord`, `SessionRecord`                                                                        |
@@ -182,6 +184,7 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<mód
 | `env.ts`                                        | Variables de entorno validadas con Zod (ADR-008)                                                                                                               |
 | `dal.ts`                                        | `verifySession` (con `await io()` antes de leer el reloj), `getCurrentUser`: la autorización real (ADR-006)                                                    |
 | `queries/wallet.ts`                             | `getBalance`, `getRecentTransactions`: datos para Server Components; convierten el `Result` en valor o excepción para el error boundary (precisión de ADR-021) |
+| `queries/transfer.ts`                           | `getTransferFormData`: id de quien envía y saldo para el formulario de transferencia                                                                           |
 | `auth/session-token.ts`                         | Token HMAC puro (Web Crypto): `userId.sid.issuedAt.expiresAt.firma`, expiración por inactividad y tope absoluto (ADR-022, G4)                                  |
 | `auth/session-cookie.ts`                        | Opciones de la cookie, `peekSession` (firma y expiración, para el proxy) y renovación; no carga la DB                                                          |
 | `auth/session.ts`                               | Crear (registra el `sid`), cerrar (lo revoca) y leer la sesión con el chequeo completo: firma, expiración y que no esté revocada (ADR-022, G5)                 |

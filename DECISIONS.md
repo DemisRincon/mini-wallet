@@ -1028,12 +1028,12 @@ Se usa el **App Router**.
 
 ### Decisión
 
-| Estado                     | Ejemplo                                                              | Dónde vive                                                                                     | Por qué                                                                                                                        |
-| -------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| **Del servidor**           | Saldo, movimientos, contactos, usuario                               | Server Components que leen el DAL; tras una mutación, `router.refresh()`                       | Una sola fuente de verdad. No se copia a un store del cliente que pueda quedar desactualizado, algo grave con dinero (ADR-015) |
-| **Local de un componente** | Texto de la búsqueda, formulario de contacto nuevo abierto o cerrado | `useState`                                                                                     | Nadie más lo necesita                                                                                                          |
-| **Del flujo, entre pasos** | Monto, destinatario e idempotency key de la transferencia            | **Zustand**, un store por provider en el layout de `/transfer`, persistido en `sessionStorage` | Ver abajo                                                                                                                      |
-| **Del envío**              | `idle`, `submitting`, `slow`, `success`, `failed`                    | `useReducer` dentro del hook `useTransferSubmission` (Fase 8)                                  | Es una máquina de estados local a la confirmación (ADR-011)                                                                    |
+| Estado                     | Ejemplo                                                              | Dónde vive                                                                                                  | Por qué                                                                                                                        |
+| -------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Del servidor**           | Saldo, movimientos, contactos, usuario                               | Server Components que leen el DAL; tras una mutación, `router.refresh()`                                    | Una sola fuente de verdad. No se copia a un store del cliente que pueda quedar desactualizado, algo grave con dinero (ADR-015) |
+| **Local de un componente** | Texto de la búsqueda, formulario de contacto nuevo abierto o cerrado | `useState`                                                                                                  | Nadie más lo necesita                                                                                                          |
+| **Del flujo, entre pasos** | Monto, destinatario e idempotency key de la transferencia            | **Zustand**, un store por provider en cada paso de `/transfer`, compartido y persistido en `sessionStorage` | Ver abajo                                                                                                                      |
+| **Del envío**              | `idle`, `submitting`, `slow`, `success`, `failed`                    | `useReducer` dentro del hook `useTransferSubmission` (Fase 8)                                               | Es una máquina de estados local a la confirmación (ADR-011)                                                                    |
 
 **Por qué Zustand para el borrador:**
 
@@ -1047,7 +1047,7 @@ Se usa el **App Router**.
 - **Un store por provider, no global:** en el servidor, un store de módulo lo compartirían todas las peticiones, es decir, personas distintas. Es el patrón que recomienda Zustand para Next.js.
 - **`sessionStorage` y no `localStorage`:** el borrador muere al cerrar la pestaña, así que no queda dinero a medio enviar en un equipo compartido.
 - **Solo datos mínimos:** el monto tal como se escribió, el id opaco del contacto y la clave de idempotencia. Nombres, identificadores y saldo se leen siempre del servidor. Así no se guardan datos personales en el navegador, ni datos que puedan quedar desactualizados.
-- **El borrador tiene dueño (`ownerId`):** si otra persona entra en la misma pestaña, empieza uno nuevo.
+- **El borrador tiene dueño (`ownerId`):** el provider lo reclama para la persona en sesión **antes** de marcarse como hidratado. Si otra persona entra en la misma pestaña, empieza uno nuevo y nunca ve, ni por un instante, el borrador anterior.
 - **La clave de idempotencia cambia solo cuando cambia la transferencia** (monto o destinatario). Los reintentos de la Fase 8 reusan la misma clave (ADR-012).
 - **`skipHydration` y rehidratación después de montar:** el HTML del servidor y el primer render del cliente coinciden, así que no hay hydration mismatch. Las guardas (como "sin borrador, vuelve a `/transfer`") esperan a `useTransferDraftHydrated()`.
 
