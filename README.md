@@ -8,13 +8,13 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 ## Estado actual
 
-|                             |                                                                                                                                                                                                                                                                   |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Fase**                    | 6 — Home (en curso): AppShell ✅ · Fase 5 integrada en el PR #63                                                                                                                                                                                                  |
-| **Qué se puede probar hoy** | Login y logout; Home con saldo, movimientos por día y estados de carga, vacío (empty@) y error con reintento (error@); `/design-system` en local                                                                                                                  |
-| **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                                                                                                                      |
-| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                                                                                                               |
-| **En curso**                | Fase 9 en `feat/e2e-playwright`: E2E de login, inicio, transferencia y los escenarios de confirmación ([ADR-030](DECISIONS.md#adr-030--e2e-con-playwright-un-servidor-por-proyecto-pruebas-en-serie-webkit-en-ci)) · siguiente: accesibilidad con axe y E2E en CI |
+|                             |                                                                                                                                                                                                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fase**                    | 6 — Home (en curso): AppShell ✅ · Fase 5 integrada en el PR #63                                                                                                                                                                                        |
+| **Qué se puede probar hoy** | Login y logout; Home con saldo, movimientos por día y estados de carga, vacío (empty@) y error con reintento (error@); `/design-system` en local                                                                                                        |
+| **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                                                                                                            |
+| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                                                                                                     |
+| **En curso**                | Fase 9 en `feat/e2e-playwright`: E2E de login, inicio, transferencia, escenarios y accesibilidad con axe ([ADR-030](DECISIONS.md#adr-030--e2e-con-playwright-un-servidor-por-proyecto-pruebas-en-serie-webkit-en-ci)) · siguiente: E2E en CI con WebKit |
 
 ### ¿Por qué en español?
 

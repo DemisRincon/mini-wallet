@@ -1341,4 +1341,6 @@ Se usa el **App Router**.
 ### Consecuencias
 
 - La suite tarda más que en paralelo, pero es determinista.
+- **Hallazgo de accesibilidad:** `a11y.spec` encontró que en escritorio el botón de salir decía "Salir" mientras su `aria-label` era "Cerrar sesión". Eso viola WCAG 2.5.3 (Label in Name): quien usa control por voz y dice lo que ve no lo encuentra.
+  - **Corrección:** el texto "Cerrar sesión" es el nombre. Está oculto a la vista en pantallas chicas (solo el ícono), visible desde `sm`, y el botón ya no tiene `aria-label`.
 - Los E2E ya encontraron un error real en su primera corrida: la violación del CSP de Zod (ADR-029).

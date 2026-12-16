@@ -449,7 +449,7 @@ Va después de la Fase 8, para que existan todos los endpoints, y antes de la Fa
   - [x] `home.spec`: saldo y movimientos, estado vacío, estado de error + reintentar
   - [x] `transfer.spec`: happy path completo → comprobante y saldo actualizado; reglas (0, mayor al saldo, sin destinatario); nuevo contacto guardado
   - [x] `confirmation.spec`: red → reintentar → éxito; fondos insuficientes; timeout → verificar estado; desconocido. Cada uno revisa el saldo contra `/api/me`: se cobra una sola vez o nada
-  - `a11y.spec`: `@axe-core/playwright` en cada pantalla
+  - [x] `a11y.spec`: `@axe-core/playwright` en cada pantalla, en modo claro y oscuro (WCAG 2.2 AA): login, inicio (normal, vacío y con error), formulario, resumen, envío fallido y comprobante
 - [ ] Integrar a CI (con caché de navegadores, subir traces si falla)
 
 **Commits:**

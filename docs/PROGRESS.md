@@ -15,6 +15,26 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — test(e2e): accesibilidad con axe en cada pantalla · fix(a11y): nombre del botón de salir · Fase 9 · rama `feat/e2e-playwright` · #42
+
+**Qué:**
+
+- **`e2e/a11y.spec.ts`** corre `@axe-core/playwright` (WCAG 2.2 AA) en modo claro y oscuro, en escritorio y móvil, sobre:
+  - el login, con y sin error;
+  - el inicio: normal, vacío y con secciones en error;
+  - el formulario, con y sin errores;
+  - el resumen, el envío fallido y el comprobante.
+
+**Hallazgo:** en escritorio, el botón de salir mostraba "Salir" y su `aria-label` decía "Cerrar sesión" (WCAG 2.5.3, Label in Name). Quien usa control por voz y dice lo que ve no lo encontraba.
+
+- **Corrección:** el texto "Cerrar sesión" es el nombre. Está oculto a la vista en pantallas chicas y visible desde `sm`, y el botón ya no tiene `aria-label`.
+- **Prueba unitaria:** el nombre sale del texto, no de un `aria-label`.
+- **Diseño:** revisé capturas del encabezado a 640 y 1280 px; el texto cabe.
+
+**Verificado:** 58 de 58 en E2E (16 de accesibilidad), y la verificación completa (`bun run check`) pasa.
+
+---
+
 ## 2026-12-16 — test(e2e): una sesión por cuenta y por proyecto · Fase 9 · rama `feat/e2e-playwright` · ADR-030
 
 **Por qué:** al sumar las pruebas de accesibilidad, cada proyecto llegó a unos 24 logins por minuto. El límite de login (G2, 20 por minuto) empezó a responder "Demasiados intentos". La app hacía lo correcto, así que cambian las pruebas, no el límite.
