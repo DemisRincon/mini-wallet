@@ -5,6 +5,7 @@ import { TransferFormSkeleton } from "@/features/transfers/components/transfer-f
 import { TransferSteps } from "@/features/transfers/components/transfer-steps";
 import { RefreshOnReturn } from "@/shared/ui/refresh-on-return";
 import { SectionErrorBoundary } from "@/shared/ui/section-error-boundary";
+import { PageHeading } from "@/shared/ui/page-heading";
 
 export const metadata: Metadata = { title: "Enviar dinero" };
 
@@ -13,7 +14,7 @@ export default function TransferPage() {
   return (
     <>
       <RefreshOnReturn />
-      <h1 className="text-title">Enviar dinero</h1>
+      <PageHeading className="text-title">Enviar dinero</PageHeading>
       <TransferSteps current={0} />
       <SectionErrorBoundary title="No pudimos preparar el envío">
         <Suspense fallback={<TransferFormSkeleton />}>

@@ -4,6 +4,7 @@ import { FreshDocument } from "@/features/auth/components/fresh-document";
 import { DemoAccounts } from "@/features/auth/components/demo-accounts";
 import { LoginFormSection } from "@/features/auth/components/login-form-section";
 import { LoginFormSkeleton } from "@/features/auth/components/login-form-skeleton";
+import { PageHeading } from "@/shared/ui/page-heading";
 
 export const metadata: Metadata = { title: "Inicia sesión" };
 
@@ -13,7 +14,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
       <FreshDocument />
       <header className="flex flex-col gap-2">
         <p className="text-caption font-medium text-brand-text">Mini Wallet</p>
-        <h1 className="text-display">Inicia sesión</h1>
+        <PageHeading className="text-display">Inicia sesión</PageHeading>
         <p className="text-body text-text-muted">Entra con el correo o celular de tu cuenta.</p>
       </header>
 

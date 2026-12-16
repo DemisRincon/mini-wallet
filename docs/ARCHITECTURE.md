@@ -59,6 +59,7 @@ Un componente por archivo; el nombre del archivo es el del componente en kebab-c
 | `AmountInput`          | `amount-input.tsx`           | C   | Monto con máscara es-MX; la lógica pura está en `amount-mask.ts`                                                   |
 | `Spinner`              | `spinner.tsx`                | S   | Indicador de carga                                                                                                 |
 | `ZodJitless`           | `zod-jitless.tsx`            | C   | Apaga el JIT de Zod en el navegador para que nunca llame a `Function()` bajo la CSP (ADR-029); no pinta nada       |
+| `PageHeading`          | `page-heading.tsx`           | C   | El `<h1>` de cada página: toma el foco al llegar por navegación si estaba perdido (ADR-031)                        |
 | `Skeleton`             | `skeleton.tsx`               | S   | Espacio reservado mientras llega el contenido                                                                      |
 | `EmptyState`           | `empty-state.tsx`            | S   | Sin datos y una acción sugerida                                                                                    |
 | `ErrorState`           | `error-state.tsx`            | S   | Error con "Reintentar"                                                                                             |

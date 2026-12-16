@@ -1350,3 +1350,34 @@ Se usa el **App Router**.
 - **Hallazgo de accesibilidad:** `a11y.spec` encontró que en escritorio el botón de salir decía "Salir" mientras su `aria-label` era "Cerrar sesión". Eso viola WCAG 2.5.3 (Label in Name): quien usa control por voz y dice lo que ve no lo encuentra.
   - **Corrección:** el texto "Cerrar sesión" es el nombre. Está oculto a la vista en pantallas chicas (solo el ícono), visible desde `sm`, y el botón ya no tiene `aria-label`.
 - Los E2E ya encontraron un error real en su primera corrida: la violación del CSP de Zod (ADR-029).
+
+---
+
+## ADR-031 — El foco va al título de la página después de cada navegación
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** revisión de accesibilidad de la Fase 10 (#44).
+
+### Problema, medido
+
+- **Una prueba E2E midió dónde queda el foco** al pasar del inicio al formulario, de ahí al resumen y luego al comprobante: siempre en `<body>`.
+- **Por qué:** el elemento que se activó, como "Continuar" o "Enviar", desaparece de la vista. La página anterior queda oculta en `<Activity>` (ADR-028).
+- **Efecto:** quien usa teclado o lector de pantalla vuelve al principio del documento y pierde su lugar (WCAG 2.4.3, orden del foco).
+- **Lo que ya hace Next:** anuncia el título de la nueva página (route announcer), pero no mueve el foco.
+
+### Decisión
+
+`PageHeading` (`shared/ui/page-heading.tsx`) es el `<h1>` de cada página. Al llegar por una navegación de cliente (un paso, un enlace, Atrás), toma el foco con `tabIndex={-1}`. Reglas:
+
+- **No en la primera carga de un documento:** el navegador empieza arriba, como se espera.
+- **Nunca roba el foco:** solo lo toma si estaba perdido, es decir en `<body>` o en un elemento que ya no es visible. Ese segundo caso es el botón de la página que quedó oculta en `<Activity>`, del que el navegador mueve el foco después.
+- **Atrás queda cubierto:** las páginas guardadas en `<Activity>` vuelven a correr el efecto al mostrarse.
+
+### Alternativas descartadas
+
+- **Enfocar `<main>`:** se lee todo el contenido en lugar del título.
+- **Solo el anuncio de Next:** anuncia la página, pero el foco queda al principio del documento.
+
+### Verificado
+
+- **`e2e/focus.spec.ts`:** el título tiene el foco en cada paso, también después de Atrás, y un documento nuevo conserva el punto de inicio del navegador.
+- **5 pruebas unitarias.**

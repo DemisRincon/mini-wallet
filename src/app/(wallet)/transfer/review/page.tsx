@@ -5,6 +5,7 @@ import { TransferReviewSkeleton } from "@/features/transfers/components/transfer
 import { TransferSteps } from "@/features/transfers/components/transfer-steps";
 import { RefreshOnReturn } from "@/shared/ui/refresh-on-return";
 import { SectionErrorBoundary } from "@/shared/ui/section-error-boundary";
+import { PageHeading } from "@/shared/ui/page-heading";
 
 export const metadata: Metadata = { title: "Revisa tu envío" };
 
@@ -13,7 +14,7 @@ export default function TransferReviewPage() {
   return (
     <>
       <RefreshOnReturn />
-      <h1 className="text-title">Revisa tu envío</h1>
+      <PageHeading className="text-title">Revisa tu envío</PageHeading>
       <TransferSteps current={1} />
       <SectionErrorBoundary title="No pudimos preparar el resumen">
         <Suspense fallback={<TransferReviewSkeleton />}>

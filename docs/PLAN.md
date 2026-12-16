@@ -463,7 +463,7 @@ Va después de la Fase 8, para que existan todos los endpoints, y antes de la Fa
 
 ### Fase 10 — Hardening y pulido
 
-- [ ] Revisión de a11y: orden de foco, foco al cambiar de paso, mensajes anunciados, contraste
+- [x] Revisión de a11y: orden de foco, foco al cambiar de paso, mensajes anunciados, contraste. El foco caía en `<body>` tras cada paso; ahora va al título (ADR-031). Los anuncios y el contraste ya estaban cubiertos (axe en modo claro y oscuro, `theme.test.ts`)
 - [ ] Metadata por página, `not-found`, `global-error`
 - [ ] Microinteracciones sobrias (transición entre pasos, check de éxito) con `prefers-reduced-motion`
 - [ ] Revisar bundle (`next build` output), eliminar dependencias no usadas

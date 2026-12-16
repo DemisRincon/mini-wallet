@@ -15,6 +15,32 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — fix(a11y): el foco va al título de cada página · Fase 10 · rama `feat/hardening` · #44 · ADR-031
+
+**Problema, medido con Playwright:** tras cada paso del envío (inicio → formulario → resumen → comprobante), el foco quedaba en `<body>`. Quien usa teclado o lector de pantalla volvía al principio del documento (WCAG 2.4.3). Next anuncia el título nuevo, pero no mueve el foco.
+
+**Qué:**
+
+- **`PageHeading`** es el `<h1>` de cada página. Al llegar por navegación toma el foco, solo si estaba perdido:
+  - en `<body>`;
+  - o en un elemento que ya no es visible, como el botón de la página que quedó oculta en `<Activity>`.
+- **No actúa en la primera carga** de un documento.
+- **Se usa en** el login, el inicio, el formulario, el resumen y el comprobante.
+
+**Hallazgo al implementarlo:** la primera versión solo revisaba `<body>` y no funcionaba. Al correr el efecto, el foco seguía en el botón "Continuar", oculto en `<Activity>`: el navegador lo quita de ahí después.
+
+**Ya estaba cubierto (revisado):**
+
+- **Anuncios:** errores con `role="alert"` y foco en el campo, estados con `role="status"`, `aria-busy` en los botones.
+- **Contraste:** `theme.test.ts` y axe en modo claro y oscuro.
+
+**Verificado:**
+
+- **`e2e/focus.spec.ts`:** el foco está en el título en cada paso, también después de Atrás, y no se mueve en un documento nuevo.
+- **790 pruebas unitarias, 62 de 62 en E2E.**
+
+---
+
 ## 2026-12-16 — Fase 9 completa: E2E en escritorio, Android e iPhone · rama `feat/e2e-playwright` · PR #77
 
 **Último ajuste:** en CI, WebKit corrió axe una vez en el instante entre el cambio de URL y el momento en que Next pone el `<title>` tras una navegación de cliente (`document-title`). La prueba pasó al reintentar, pero era inestable. Ahora `expectAccessible` espera el título antes de analizar.
