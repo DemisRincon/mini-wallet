@@ -15,6 +15,28 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — feat(ui): componentes de feedback · Fase 3 · rama `feat/design-system` · #19 (1/3)
+
+**Qué cambió:**
+
+- `Skeleton`: decorativo (`aria-hidden`); su tamaño se da con `className`. La región que lo contiene se marca con `aria-busy`.
+- `EmptyState`: ícono, título, descripción y acción, por ejemplo "Enviar dinero" cuando no hay movimientos.
+- `ErrorState`: `role="alert"` con un título en español por defecto. `onRetry` muestra el botón "Reintentar", que queda en estado de carga mientras `retrying` es verdadero.
+- `Alert` con 4 tonos:
+  - `danger` y `warning` usan `role="alert"`, que interrumpe al lector de pantalla;
+  - `info` y `success` usan `role="status"`, que espera su turno.
+- Íconos de `lucide-react` 1.92 (se verificó que los nombres existan en esa versión), siempre con `aria-hidden`.
+- El test de contraste ahora también cubre **texto normal sobre los fondos `-subtle`** de cada tono, que es el cuerpo de los `Alert`.
+- #19 se divide en tres commits (feedback, datos y toasts) para mantener los pasos pequeños.
+
+**Por qué:** el reto valora manejar los errores y no solo el camino feliz, así que cada pantalla necesita estados de carga, vacío y error consistentes. Elegir el rol ARIA según la urgencia evita que un aviso informativo interrumpa a quien usa un lector de pantalla.
+
+**Estado actual:** 12 tests nuevos y axe sin violaciones; el test de contraste pasó de 76 a 84 comprobaciones.
+
+**Cómo verificar:** `bun run test -- feedback theme`.
+
+---
+
 ## 2026-12-15 — feat(ui): primitivas `Button`, `TextField` y `AmountInput` · Fase 3 · rama `feat/design-system` · #18
 
 **Qué cambió:**

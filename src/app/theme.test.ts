@@ -74,7 +74,9 @@ const pairs: readonly Pair[] = [
   ["danger", "danger-subtle", TEXT],
   ["warning", "warning-subtle", TEXT],
   ["info", "info-subtle", TEXT],
-  ["text", "brand-subtle", TEXT],
+  ...["brand-subtle", "success-subtle", "danger-subtle", "warning-subtle", "info-subtle"].map(
+    (subtle): Pair => ["text", subtle, TEXT], // body text inside alerts and badges
+  ),
 ];
 
 describe.each(Object.entries(themes))("%s theme", (_name, tokens) => {
