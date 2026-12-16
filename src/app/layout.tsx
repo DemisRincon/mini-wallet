@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { connection } from "next/server";
 import { Toaster } from "@/shared/ui/toaster";
+import { ZodJitless } from "@/shared/ui/zod-jitless";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -45,6 +46,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         {/* The only toaster of the app: mounting a second one would duplicate every toast. */}
         <Toaster />
+        {/* Zod without eval: no CSP violation in the browser (ADR-029). */}
+        <ZodJitless />
       </body>
     </html>
   );

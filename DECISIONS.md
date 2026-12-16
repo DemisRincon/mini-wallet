@@ -1303,3 +1303,50 @@ Se usa el **App Router**.
   - el proxy: el nonce va en la respuesta y en la petición, y cambia en cada petición;
   - el matcher: cubre todas las páginas, pero no la API ni los archivos estáticos.
 - **Fase 9:** un E2E que falle con cualquier violación del CSP en cada pantalla.
+- **Hallazgo de ese E2E (2026-12-16):** Zod 4 llama a `Function("")` en su primera validación de un objeto, para saber si puede compilar validadores. Atrapa el error y sigue sin JIT, pero el navegador registra una violación del CSP. La revisión en Chrome no la vio porque su listener se agregó después de la carga.
+  - **Corrección:** `ZodJitless` en el layout raíz aplica `z.config({ jitless: true })` en el navegador antes de cualquier validación.
+
+---
+
+## ADR-030 — E2E con Playwright: un servidor por proyecto, pruebas en serie, WebKit en CI
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** la Fase 9 pide E2E sobre el build de producción, en escritorio y en móvil (WebKit ≈ Safari de iPhone), además del CSP de ADR-029.
+
+### Decisión
+
+- **Playwright contra `bun run start`** (build de producción), como recomienda la guía de Next. `bun run test:e2e` construye y corre las pruebas.
+- **Un servidor por proyecto, cada uno en su puerto:** `desktop-chrome` en 3210, `mobile-chrome` (Pixel 7) en 3211 y `mobile-safari` (iPhone 14) en 3212.
+  - **Por qué:** la base de datos vive en memoria (ADR-005) y el límite de login es por servidor. Fuera de Vercel, ese límite junta todas las peticiones en un solo bucket de 20 por minuto (G11).
+  - **Un solo servidor** mezclaría las transferencias de un proyecto con las de otro y agotaría el límite.
+  - **Con uno por proyecto,** cada proyecto empieza con los datos semilla y su propio límite.
+- **En serie dentro de cada proyecto** (`workers: 1`): las pruebas comparten el estado de ese servidor. Los saldos se comparan contra `/api/me` antes y después, no contra números fijos, así que el orden no importa.
+- **Escenarios forzados** con `page.route`, que agrega el header `x-mock-scenario` (ADR-014; el servidor de E2E lo permite con `MOCK_SCENARIOS_OVERRIDE=true`).
+- **Un fixture automático** (`guard`) hace fallar cualquier prueba con una violación del CSP o un error de JavaScript sin atrapar.
+- **`SESSION_SECRET` desechable por corrida:** producción no arranca sin uno, y nunca es el secreto real.
+- **Una sesión por cuenta, creada una vez por proyecto** (`auth.setup.ts`, guardada con `storageState`):
+  - **Por qué:** con la suite completa, cada proyecto hacía unos 24 logins por minuto. El límite de 20 por minuto (G2) los frenaba, con razón.
+  - **`signIn(cuenta)`** reutiliza la sesión guardada.
+  - **`signInWithForm`** queda para las pruebas cuyo tema es el login. Lo usa también el logout, que revoca su propia sesión y no debe tocar la compartida.
+  - **No se relaja el límite para las pruebas:** las pruebas se adaptan a la app.
+
+### WebKit solo en CI
+
+- **En la máquina de desarrollo no corre:** Smart App Control (ADR-019) bloquea las DLL sin firmar de WebKit; Playwright reporta que "faltan" aunque están en disco. Chromium sí corre, porque está firmado.
+- **Por eso, en local:** `desktop-chrome` y `mobile-chrome`, que cubre el diseño móvil.
+- **En CI (Linux):** se suma `mobile-safari`, con WebKit real. `E2E_WEBKIT=1` lo fuerza en cualquier máquina que sí pueda correrlo.
+- **Alternativas descartadas:**
+  - apagar Smart App Control: es irreversible sin reinstalar Windows;
+  - quitar WebKit: el reto es móvil, y Safari de iPhone es justo el navegador que más difiere.
+
+### Consecuencias
+
+- La suite tarda más que en paralelo, pero es determinista.
+- **Hallazgo de WebKit en CI:** el login no se sostenía en Safari al correr el build de producción en `http://localhost`, que es como se evaluará el reto.
+  - **Causa:** la cookie de sesión era `Secure` en producción, y WebKit descarta una cookie `Secure` en `http://localhost`; Chrome la acepta.
+  - **Corrección:** se sigue marcando `Secure` en producción, salvo cuando el `Host` es de esta misma máquina (`localhost`, `*.localhost`, `127.0.0.1`, `[::1]`), que no sale a la red. Los hosts de Vercel nunca lo son.
+  - **El host se lee del header `Host`:** `request.nextUrl.host` en `next start` dice `localhost` aunque el cliente mande otro.
+  - **Un `Host` falsificado no es un riesgo:** solo cambiaría la cookie del propio atacante, porque el navegador de una víctima manda el host real.
+  - **Verificado en el build de producción:** sin `Secure` con `Host: localhost`, y con `Secure` con otro host, tanto en la API como en las páginas.
+- **Hallazgo de accesibilidad:** `a11y.spec` encontró que en escritorio el botón de salir decía "Salir" mientras su `aria-label` era "Cerrar sesión". Eso viola WCAG 2.5.3 (Label in Name): quien usa control por voz y dice lo que ve no lo encuentra.
+  - **Corrección:** el texto "Cerrar sesión" es el nombre. Está oculto a la vista en pantallas chicas (solo el ícono), visible desde `sm`, y el botón ya no tiene `aria-label`.
+- Los E2E ya encontraron un error real en su primera corrida: la violación del CSP de Zod (ADR-029).

@@ -15,6 +15,165 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — Fase 9 completa: E2E en escritorio, Android e iPhone · rama `feat/e2e-playwright` · PR #77
+
+**Último ajuste:** en CI, WebKit corrió axe una vez en el instante entre el cambio de URL y el momento en que Next pone el `<title>` tras una navegación de cliente (`document-title`). La prueba pasó al reintentar, pero era inestable. Ahora `expectAccessible` espera el título antes de analizar.
+
+**Estado final de la suite:**
+
+- **87 de 87 en CI,** sin inestables: Chrome de escritorio, Chrome Android y Safari iPhone (WebKit).
+- **58 de 58 en local:** Chrome de escritorio y Android.
+
+**Errores reales que encontraron los E2E en esta fase:**
+
+1. **La violación del CSP de Zod**, por su detección de JIT (`ZodJitless`).
+2. **WCAG 2.5.3:** el nombre del botón de salir no coincidía con su texto visible.
+3. **El login no se sostenía en Safari** con `bun start` en localhost, por la cookie `Secure`.
+
+**Siguiente:** Fase 10, endurecimiento y pulido.
+
+---
+
+## 2026-12-16 — fix(auth): el login no se sostenía en Safari con `bun start` en localhost · Fase 9 · rama `feat/e2e-playwright` · #43
+
+**Cómo apareció:** en CI, el proyecto `mobile-safari` (WebKit) falló en todas las pruebas que necesitan sesión. El login llegaba al inicio, pero la siguiente navegación volvía al login.
+
+**Causa:** la cookie de sesión era `Secure` en producción. WebKit descarta una cookie `Secure` en `http://localhost`, mientras que Chrome la acepta. El reto se evalúa con el build de producción en local, así que en Safari no se podía entrar.
+
+**Corrección (ADR-030):**
+
+- **`Secure` en producción, salvo en un host de esta misma máquina** (`localhost`, `*.localhost`, `127.0.0.1`, `[::1]`), que no sale a la red. Los hosts de Vercel nunca lo son.
+- **El host sale del header `Host`,** que se lee igual en el proxy, la API y el login. `request.nextUrl.host` no sirve: en `next start` dice `localhost` aunque el cliente mande otro. Lo comprobé con un log temporal.
+
+**Verificado:**
+
+- **Build de producción:** sin `Secure` con `Host: localhost`, y con `Secure` con otro host, en la API y en las páginas.
+- **Pruebas nuevas:** hosts locales y no locales (incluido `localhost.evil.example`), el host desconocido, que da `Secure`, y la renovación en producción.
+- **Gate:** 785 pruebas unitarias, y 58 de 58 en E2E local.
+
+---
+
+## 2026-12-16 — ci: E2E en el pipeline, con WebKit · Fase 9 · rama `feat/e2e-playwright` · #43
+
+**Qué:** un job `e2e` en `ci.yml`, en paralelo con `quality`.
+
+- **Pasos:** instala dependencias, construye y corre Playwright con los tres proyectos: `desktop-chrome`, `mobile-chrome` y `mobile-safari` (iPhone 14, WebKit real, que en la máquina de desarrollo no corre; ADR-030).
+- **Caché de navegadores** por versión de Playwright (`bun.lock`). Con caché, igual instala las bibliotecas del sistema que necesitan.
+- **Si falla,** sube el reporte HTML y las trazas como artefacto, por 7 días.
+- **En CI** cada prueba tiene un reintento (`retries: 1`), y `forbidOnly` evita que un `test.only` olvidado deje pasar la suite.
+
+**Cómo verificar:** el check "E2E (Chromium and WebKit)" del PR.
+
+---
+
+## 2026-12-16 — test(e2e): accesibilidad con axe en cada pantalla · fix(a11y): nombre del botón de salir · Fase 9 · rama `feat/e2e-playwright` · #42
+
+**Qué:**
+
+- **`e2e/a11y.spec.ts`** corre `@axe-core/playwright` (WCAG 2.2 AA) en modo claro y oscuro, en escritorio y móvil, sobre:
+  - el login, con y sin error;
+  - el inicio: normal, vacío y con secciones en error;
+  - el formulario, con y sin errores;
+  - el resumen, el envío fallido y el comprobante.
+
+**Hallazgo:** en escritorio, el botón de salir mostraba "Salir" y su `aria-label` decía "Cerrar sesión" (WCAG 2.5.3, Label in Name). Quien usa control por voz y dice lo que ve no lo encontraba.
+
+- **Corrección:** el texto "Cerrar sesión" es el nombre. Está oculto a la vista en pantallas chicas y visible desde `sm`, y el botón ya no tiene `aria-label`.
+- **Prueba unitaria:** el nombre sale del texto, no de un `aria-label`.
+- **Diseño:** revisé capturas del encabezado a 640 y 1280 px; el texto cabe.
+
+**Verificado:** 58 de 58 en E2E (16 de accesibilidad), y la verificación completa (`bun run check`) pasa.
+
+---
+
+## 2026-12-16 — test(e2e): una sesión por cuenta y por proyecto · Fase 9 · rama `feat/e2e-playwright` · ADR-030
+
+**Por qué:** al sumar las pruebas de accesibilidad, cada proyecto llegó a unos 24 logins por minuto. El límite de login (G2, 20 por minuto) empezó a responder "Demasiados intentos". La app hacía lo correcto, así que cambian las pruebas, no el límite.
+
+**Qué:**
+
+- **Un proyecto `setup-*` por destino** (`e2e/auth.setup.ts`): inicia sesión una vez con cada cuenta de demostración (`demo`, `empty`, `error`), por el formulario real, y guarda la sesión.
+- **`signIn(cuenta)`** abre el inicio con esa sesión guardada.
+- **`signInWithForm`** se queda para las pruebas del login y del logout.
+
+**Verificado:** 58 de 58 en dos corridas: 52 pruebas más 6 de setup.
+
+---
+
+## 2026-12-16 — test(e2e): transferencia y escenarios de confirmación · Fase 9 · rama `feat/e2e-playwright` · #42
+
+**Qué cubren (`e2e/transfer.spec.ts`, `e2e/confirmation.spec.ts`), en escritorio y móvil:**
+
+- **Camino feliz:** monto, contacto, resumen, "Enviar $125.50", comprobante. El saldo de `/api/me` baja exactamente una vez, y el inicio muestra el saldo nuevo.
+- **Reglas, antes de enviar nada:** monto 0, monto mayor al saldo y sin destinatario.
+- **Contacto nuevo:** se guarda (con el toast), queda elegido y sigue ahí tras recargar.
+- **Los escenarios de confirmación (ADR-014, ADR-027):** cada prueba revisa el saldo antes y después.
+
+  | Escenario            | Qué pasa                                             | Cargo                   |
+  | -------------------- | ---------------------------------------------------- | ----------------------- |
+  | Error de red         | "Reintentar" lleva al comprobante                    | Uno solo (idempotencia) |
+  | Fondos insuficientes | "Editar monto" regresa al formulario                 | Ninguno                 |
+  | Timeout              | "Verificar estado" encuentra el envío que sí se hizo | Uno solo                |
+  | Desconocido          | Muestra un código para soporte                       | Ninguno                 |
+
+**Nota:** las páginas que se dejan siguen en el DOM, ocultas en `<Activity>` (ADR-028). Por ejemplo, el campo "Correo o celular" del login sigue ahí con el mismo nombre. Por eso algunos localizadores se limitan a lo visible.
+
+**Verificado:** 36 de 36 en dos corridas completas, unos 60 s cada una.
+
+**Cómo verificar:** `bun run test:e2e`.
+
+---
+
+## 2026-12-16 — test(e2e): login e inicio · Fase 9 · rama `feat/e2e-playwright` · #41
+
+**Qué cubren (`e2e/auth.spec.ts`, `e2e/home.spec.ts`), en escritorio y móvil:**
+
+- **Login:**
+  - validaciones antes de enviar;
+  - una cuenta inexistente recibe un mensaje que no revela si existe (G3);
+  - la falla simulada de `down@`;
+  - entrar por celular, y la sesión sigue tras recargar.
+- **Rutas protegidas:**
+  - una visita sin sesión va al login y, al entrar, vuelve a donde iba (`returnTo`);
+  - el logout termina la sesión: Atrás y una visita directa llevan al login (G7).
+- **Inicio:**
+  - el saldo es el mismo que reporta `/api/me`;
+  - los movimientos, el estado vacío y su invitación a transferir;
+  - el error por sección con "Reintentar", y el resto de la página sigue funcionando.
+
+**Hallazgo de la prueba del logout:** después de salir, la página de login se recarga sola como documento nuevo (G7). Si Atrás llegaba antes de que terminara esa recarga, la recarga lo cancelaba, y la prueba fallaba a veces. Ahora la prueba marca el documento y espera a que el nuevo lo reemplace. No es un error de la app, pero era una prueba inestable.
+
+**Verificado:** 18 de 18 en dos corridas completas. La prueba del logout pasó 6 de 6 corridas seguidas.
+
+**Cómo verificar:** `bun run test:e2e`.
+
+---
+
+## 2026-12-16 — test(e2e): Playwright con proyectos de escritorio y móvil · Fase 9 · rama `feat/e2e-playwright` · ADR-030
+
+**Qué:**
+
+- **`playwright.config.ts`:** un servidor de producción por proyecto, para que cada uno tenga su propia DB en memoria y su propio límite de login; las pruebas corren en serie dentro de cada proyecto. Proyectos:
+  - `desktop-chrome`;
+  - `mobile-chrome` (Pixel 7);
+  - `mobile-safari` (iPhone 14), solo en CI.
+- **`e2e/fixtures.ts`:**
+  - `signIn`, por el formulario real;
+  - `forceScenarios`, que inyecta `x-mock-scenario`;
+  - `guard`, automático: falla con cualquier violación del CSP o error sin atrapar.
+- **`bun run test:e2e`:** construye y corre la suite.
+
+**Hallazgos:**
+
+- **Zod 4 provocaba una violación del CSP en el navegador:** llama a `Function("")` para detectar si puede usar JIT. Lo corrige `ZodJitless` (`z.config({ jitless: true })`, ADR-029). La revisión en Chrome no la vio porque su listener se agregó después de la carga; el fixture lo agrega antes.
+- **WebKit no corre en esta máquina:** Smart App Control bloquea sus DLL sin firmar. Corre en CI (ADR-030).
+
+**Verificado:** la prueba de humo pasa en `desktop-chrome` y `mobile-chrome`, sin violaciones.
+
+**Cómo verificar:** `bun run test:e2e`.
+
+---
+
 ## 2026-12-16 — docs(security): resultado de `/security-review` (G11) · Fase 8.5 · rama `feat/security-csp` · #69
 
 **Qué:** `/security-review` revisó toda la rama: CSP, auditoría, `bun audit` y las tres correcciones de G11. **No encontró ninguna vulnerabilidad con más de 80 % de confianza.**

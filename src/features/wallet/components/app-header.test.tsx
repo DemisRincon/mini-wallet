@@ -32,4 +32,11 @@ describe("LogoutButton", () => {
     expect(button).toHaveAttribute("type", "submit");
     expect(button.closest("form")).not.toBeNull();
   });
+
+  it("takes its name from its own text, so the visible words match it (WCAG 2.5.3)", () => {
+    render(<LogoutButton />);
+    const button = screen.getByRole("button", { name: "Cerrar sesión" });
+    expect(button).not.toHaveAttribute("aria-label");
+    expect(button).toHaveTextContent("Cerrar sesión");
+  });
 });

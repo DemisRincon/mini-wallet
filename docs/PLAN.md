@@ -442,15 +442,15 @@ Va después de la Fase 8, para que existan todos los endpoints, y antes de la Fa
 
 **Justificación:** recomendado por la doc oficial de Next; motores Chromium/**WebKit**/Firefox (WebKit ≈ Safari iOS, clave para un challenge mobile); emulación de dispositivos; auto-wait; trace viewer; `page.route` para interceptar. Cypress no soporta WebKit de forma estable y es más lento en paralelo.
 
-- [ ] `playwright.config.ts`: `webServer` con `bun run build && bun run start`, `MOCK_SCENARIOS_OVERRIDE=true`, proyectos `desktop-chrome` y `mobile-safari (iPhone 14)`
-- [ ] Fixtures: `loggedInPage`, `forceScenario(name)` (inyecta el header)
+- [x] `playwright.config.ts`: `webServer` con `bun run build && bun run start`, `MOCK_SCENARIOS_OVERRIDE=true`, proyectos `desktop-chrome` y `mobile-safari (iPhone 14)`. Un servidor por proyecto, en serie; más `mobile-chrome` (Pixel 7), porque WebKit solo corre en CI por Smart App Control (ADR-030)
+- [x] Fixtures: `signIn(identifier)` por el formulario real, `forceScenarios(...)` (inyecta el header) y `guard` automático: falla con cualquier violación del CSP o error sin atrapar (ADR-030)
 - [ ] Specs:
-  - `auth.spec`: validaciones, error simulado, login OK, persiste tras recarga, ruta protegida redirige, logout
-  - `home.spec`: saldo y movimientos, estado vacío, estado de error + reintentar
-  - `transfer.spec`: happy path completo → comprobante y saldo actualizado; reglas (0, mayor al saldo, sin destinatario); nuevo contacto guardado
-  - `confirmation.spec`: red → reintentar → éxito; fondos insuficientes; timeout → verificar estado; desconocido
-  - `a11y.spec`: `@axe-core/playwright` en cada pantalla
-- [ ] Integrar a CI (con caché de navegadores, subir traces si falla)
+  - [x] `auth.spec`: validaciones, error simulado, login OK, persiste tras recarga, ruta protegida redirige, logout
+  - [x] `home.spec`: saldo y movimientos, estado vacío, estado de error + reintentar
+  - [x] `transfer.spec`: happy path completo → comprobante y saldo actualizado; reglas (0, mayor al saldo, sin destinatario); nuevo contacto guardado
+  - [x] `confirmation.spec`: red → reintentar → éxito; fondos insuficientes; timeout → verificar estado; desconocido. Cada uno revisa el saldo contra `/api/me`: se cobra una sola vez o nada
+  - [x] `a11y.spec`: `@axe-core/playwright` en cada pantalla, en modo claro y oscuro (WCAG 2.2 AA): login, inicio (normal, vacío y con error), formulario, resumen, envío fallido y comprobante
+- [x] Integrar a CI (con caché de navegadores, subir traces si falla): job `e2e` en paralelo con `quality`, con WebKit (iPhone 14) solo ahí (ADR-030)
 
 **Commits:**
 

@@ -8,13 +8,13 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 ## Estado actual
 
-|                             |                                                                                                                                                                      |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Fase**                    | 6 — Home (en curso): AppShell ✅ · Fase 5 integrada en el PR #63                                                                                                     |
-| **Qué se puede probar hoy** | Login y logout; Home con saldo, movimientos por día y estados de carga, vacío (empty@) y error con reintento (error@); `/design-system` en local                     |
-| **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                         |
-| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                  |
-| **En curso**                | Fase 8.5 completa (G1–G11): CSP con nonce, auditoría sin datos personales, `bun audit` en CI y revisión de seguridad · siguiente: Fase 9, pruebas E2E con Playwright |
+|                             |                                                                                                                                                                                                                                                                                   |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fase**                    | 6 — Home (en curso): AppShell ✅ · Fase 5 integrada en el PR #63                                                                                                                                                                                                                  |
+| **Qué se puede probar hoy** | Login y logout; Home con saldo, movimientos por día y estados de carga, vacío (empty@) y error con reintento (error@); `/design-system` en local                                                                                                                                  |
+| **Por qué está así**        | La Fase 1 dejó el tooling listo (integrada en el PR #51). La Fase 2 construye primero el dominio puro con TDD, antes que cualquier pantalla.                                                                                                                                      |
+| **Decisiones**              | Índice completo en [`DECISIONS.md`](DECISIONS.md) (formato ADR: contexto → decisión → alternativas → consecuencias)                                                                                                                                                               |
+| **En curso**                | Fase 9 completa: E2E en Chrome de escritorio, Chrome Android y Safari iPhone, con axe y la CSP vigilada en cada prueba ([ADR-030](DECISIONS.md#adr-030--e2e-con-playwright-un-servidor-por-proyecto-pruebas-en-serie-webkit-en-ci)) · siguiente: Fase 10, endurecimiento y pulido |
 
 ### ¿Por qué en español?
 
@@ -103,17 +103,19 @@ Con `MOCK_SCENARIOS_OVERRIDE=true` en `.env.local`, el header `x-mock-scenario` 
 
 ## Scripts
 
-| Script                            | Qué hace                                                                               |
-| --------------------------------- | -------------------------------------------------------------------------------------- |
-| `bun dev`                         | Servidor de desarrollo                                                                 |
-| `bun run build` / `bun start`     | Build de producción y servidor                                                         |
-| `bun run lint`                    | ESLint estricto, sin warnings permitidos                                               |
-| `bun run lint:fix`                | Corrige lo que ESLint puede arreglar solo                                              |
-| `bun run typecheck`               | Genera los tipos de Next (`next typegen`) y verifica tipos (`tsc --noEmit`)            |
-| `bun run format` / `format:check` | Formatea con Prettier / verifica el formato                                            |
-| `bun run test` / `test:watch`     | Tests unitarios y de componentes (Jest + Testing Library)                              |
-| `bun run test:coverage`           | Tests con reporte de cobertura                                                         |
-| `bun run check`                   | Gate completo antes de un PR: lint → typecheck → formato → tests con cobertura → build |
+| Script                            | Qué hace                                                                                                                                                            |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun dev`                         | Servidor de desarrollo                                                                                                                                              |
+| `bun run build` / `bun start`     | Build de producción y servidor                                                                                                                                      |
+| `bun run lint`                    | ESLint estricto, sin warnings permitidos                                                                                                                            |
+| `bun run lint:fix`                | Corrige lo que ESLint puede arreglar solo                                                                                                                           |
+| `bun run typecheck`               | Genera los tipos de Next (`next typegen`) y verifica tipos (`tsc --noEmit`)                                                                                         |
+| `bun run format` / `format:check` | Formatea con Prettier / verifica el formato                                                                                                                         |
+| `bun run test` / `test:watch`     | Tests unitarios y de componentes (Jest + Testing Library)                                                                                                           |
+| `bun run test:coverage`           | Tests con reporte de cobertura                                                                                                                                      |
+| `bun run test:e2e`                | Construye y corre los E2E (Playwright) en Chrome de escritorio y Android. La primera vez: `bunx playwright install chromium`. Safari (WebKit) corre en CI (ADR-030) |
+| `bun run audit:deps`              | Auditoría de dependencias: producción sin vulnerabilidades, todo el árbol sin altas ni críticas (G9)                                                                |
+| `bun run check`                   | Gate completo antes de un PR: lint → typecheck → formato → tests con cobertura → build                                                                              |
 
 ## Documentación
 

@@ -1,0 +1,14 @@
+import path from "node:path";
+
+/** Demo accounts whose session is created once per project (auth.setup.ts). */
+export const ACCOUNTS = ["demo@wallet.test", "empty@wallet.test", "error@wallet.test"] as const;
+export type Account = (typeof ACCOUNTS)[number];
+
+/**
+ * Where a project keeps an account's session. Each project has its own server, so its
+ * own sessions: `desktop-chrome` and `setup-desktop-chrome` share the folder.
+ */
+export function sessionFile(projectName: string, account: Account): string {
+  const target = projectName.replace(/^setup-/, "");
+  return path.join(__dirname, ".auth", target, `${account}.json`);
+}
