@@ -1303,3 +1303,37 @@ Se usa el **App Router**.
   - el proxy: el nonce va en la respuesta y en la petición, y cambia en cada petición;
   - el matcher: cubre todas las páginas, pero no la API ni los archivos estáticos.
 - **Fase 9:** un E2E que falle con cualquier violación del CSP en cada pantalla.
+- **Hallazgo de ese E2E (2026-12-16):** Zod 4 llama a `Function("")` en su primera validación de un objeto, para saber si puede compilar validadores. Atrapa el error y sigue sin JIT, pero el navegador registra una violación del CSP. La revisión en Chrome no la vio porque su listener se agregó después de la carga.
+  - **Corrección:** `ZodJitless` en el layout raíz aplica `z.config({ jitless: true })` en el navegador antes de cualquier validación.
+
+---
+
+## ADR-030 — E2E con Playwright: un servidor por proyecto, pruebas en serie, WebKit en CI
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** la Fase 9 pide E2E sobre el build de producción, en escritorio y en móvil (WebKit ≈ Safari de iPhone), además del CSP de ADR-029.
+
+### Decisión
+
+- **Playwright contra `bun run start`** (build de producción), como recomienda la guía de Next. `bun run test:e2e` construye y corre las pruebas.
+- **Un servidor por proyecto, cada uno en su puerto:** `desktop-chrome` en 3210, `mobile-chrome` (Pixel 7) en 3211 y `mobile-safari` (iPhone 14) en 3212.
+  - **Por qué:** la base de datos vive en memoria (ADR-005) y el límite de login es por servidor. Fuera de Vercel, ese límite junta todas las peticiones en un solo bucket de 20 por minuto (G11).
+  - **Un solo servidor** mezclaría las transferencias de un proyecto con las de otro y agotaría el límite.
+  - **Con uno por proyecto,** cada proyecto empieza con los datos semilla y su propio límite.
+- **En serie dentro de cada proyecto** (`workers: 1`): las pruebas comparten el estado de ese servidor. Los saldos se comparan contra `/api/me` antes y después, no contra números fijos, así que el orden no importa.
+- **Escenarios forzados** con `page.route`, que agrega el header `x-mock-scenario` (ADR-014; el servidor de E2E lo permite con `MOCK_SCENARIOS_OVERRIDE=true`).
+- **Un fixture automático** (`guard`) hace fallar cualquier prueba con una violación del CSP o un error de JavaScript sin atrapar.
+- **`SESSION_SECRET` desechable por corrida:** producción no arranca sin uno, y nunca es el secreto real.
+
+### WebKit solo en CI
+
+- **En la máquina de desarrollo no corre:** Smart App Control (ADR-019) bloquea las DLL sin firmar de WebKit; Playwright reporta que "faltan" aunque están en disco. Chromium sí corre, porque está firmado.
+- **Por eso, en local:** `desktop-chrome` y `mobile-chrome`, que cubre el diseño móvil.
+- **En CI (Linux):** se suma `mobile-safari`, con WebKit real. `E2E_WEBKIT=1` lo fuerza en cualquier máquina que sí pueda correrlo.
+- **Alternativas descartadas:**
+  - apagar Smart App Control: es irreversible sin reinstalar Windows;
+  - quitar WebKit: el reto es móvil, y Safari de iPhone es justo el navegador que más difiere.
+
+### Consecuencias
+
+- La suite tarda más que en paralelo, pero es determinista.
+- Los E2E ya encontraron un error real en su primera corrida: la violación del CSP de Zod (ADR-029).

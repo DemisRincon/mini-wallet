@@ -58,6 +58,7 @@ Un componente por archivo; el nombre del archivo es el del componente en kebab-c
 | `TextField`            | `text-field.tsx`             | C   | Label, ayuda y error asociados por `aria-describedby`                                                              |
 | `AmountInput`          | `amount-input.tsx`           | C   | Monto con máscara es-MX; la lógica pura está en `amount-mask.ts`                                                   |
 | `Spinner`              | `spinner.tsx`                | S   | Indicador de carga                                                                                                 |
+| `ZodJitless`           | `zod-jitless.tsx`            | C   | Apaga el JIT de Zod en el navegador para que nunca llame a `Function()` bajo la CSP (ADR-029); no pinta nada       |
 | `Skeleton`             | `skeleton.tsx`               | S   | Espacio reservado mientras llega el contenido                                                                      |
 | `EmptyState`           | `empty-state.tsx`            | S   | Sin datos y una acción sugerida                                                                                    |
 | `ErrorState`           | `error-state.tsx`            | S   | Error con "Reintentar"                                                                                             |
@@ -258,3 +259,11 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<mód
 | `http/problem.ts`                               | Respuestas RFC 9457 (ADR-013)                                                                                                                                  |
 | `http/serialize.ts`                             | Dominio → DTO                                                                                                                                                  |
 | `mock/latency.ts` · `mock/scenarios.ts`         | Latencia simulada y sorteo de escenarios (ADR-014)                                                                                                             |
+
+## Pruebas de punta a punta (`e2e/`, ADR-030)
+
+| Archivo                   | Qué cubre                                                                                                                        |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `../playwright.config.ts` | Un servidor de producción por proyecto: `desktop-chrome`, `mobile-chrome` y, en CI, `mobile-safari`. Las pruebas corren en serie |
+| `fixtures.ts`             | `guard` (falla con violaciones del CSP o errores sin atrapar), `signIn`, `forceScenarios`, `apiBalance`, `mxn`                   |
+| `*.spec.ts`               | Un archivo por flujo; la lista está en PLAN, Fase 9                                                                              |

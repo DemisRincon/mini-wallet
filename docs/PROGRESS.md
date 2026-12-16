@@ -15,6 +15,31 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — test(e2e): Playwright con proyectos de escritorio y móvil · Fase 9 · rama `feat/e2e-playwright` · ADR-030
+
+**Qué:**
+
+- **`playwright.config.ts`:** un servidor de producción por proyecto, para que cada uno tenga su propia DB en memoria y su propio límite de login; las pruebas corren en serie dentro de cada proyecto. Proyectos:
+  - `desktop-chrome`;
+  - `mobile-chrome` (Pixel 7);
+  - `mobile-safari` (iPhone 14), solo en CI.
+- **`e2e/fixtures.ts`:**
+  - `signIn`, por el formulario real;
+  - `forceScenarios`, que inyecta `x-mock-scenario`;
+  - `guard`, automático: falla con cualquier violación del CSP o error sin atrapar.
+- **`bun run test:e2e`:** construye y corre la suite.
+
+**Hallazgos:**
+
+- **Zod 4 provocaba una violación del CSP en el navegador:** llama a `Function("")` para detectar si puede usar JIT. Lo corrige `ZodJitless` (`z.config({ jitless: true })`, ADR-029). La revisión en Chrome no la vio porque su listener se agregó después de la carga; el fixture lo agrega antes.
+- **WebKit no corre en esta máquina:** Smart App Control bloquea sus DLL sin firmar. Corre en CI (ADR-030).
+
+**Verificado:** la prueba de humo pasa en `desktop-chrome` y `mobile-chrome`, sin violaciones.
+
+**Cómo verificar:** `bun run test:e2e`.
+
+---
+
 ## 2026-12-16 — docs(security): resultado de `/security-review` (G11) · Fase 8.5 · rama `feat/security-csp` · #69
 
 **Qué:** `/security-review` revisó toda la rama: CSP, auditoría, `bun audit` y las tres correcciones de G11. **No encontró ninguna vulnerabilidad con más de 80 % de confianza.**
