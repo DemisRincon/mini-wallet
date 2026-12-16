@@ -15,6 +15,39 @@ Plantilla:
 
 ---
 
+## 2026-12-15 — feat(ui): primitivas `Button`, `TextField` y `AmountInput` · Fase 3 · rama `feat/design-system` · #18
+
+**Qué cambió:**
+
+- `shared/lib/cn.ts`: `cn()` (`clsx` + `tailwind-merge`) **configurado con la escala tipográfica propia**. Sin esa configuración, `tailwind-merge` interpreta `text-display` como un color y lo borra cuando va junto a `text-text-muted`; se comprobó antes de escribir el código y quedó cubierto por un test.
+- `shared/ui/button.tsx` (`cva`):
+  - variantes `primary`, `secondary`, `ghost` y `danger`, y tamaños `sm` (36 px), `md` (44 px) y `lg` (48 px);
+  - `fullWidth`, y `type="button"` por defecto, para no enviar formularios por accidente;
+  - `loading` lo deshabilita, muestra un spinner y pone `aria-busy`, lo que evita el doble envío;
+  - una variante desconocida no compila.
+- `shared/ui/text-field.tsx`:
+  - etiqueta asociada, `hint` y `error` conectados con `aria-describedby` (primero el error) y `aria-invalid`;
+  - adorno inicial decorativo (`aria-hidden`);
+  - foco visible en el contenedor.
+- `shared/ui/amount-input.tsx` y `amount-mask.ts`:
+  - prefijo `$` e `inputMode="decimal"`, que abre el teclado numérico en el celular;
+  - agrupa los miles mientras se escribe y **conserva la posición del cursor**;
+  - acepta montos pegados como `$1,500.75`;
+  - **rechaza** una edición en vez de corregirla si corregir cambiaría el monto: pegar `1.234,56` no se convierte en `$1.23`. El criterio quedó agregado a ADR-020, S3.
+- `shared/ui/spinner.tsx`: decorativo dentro de botones; con `label` funciona solo como `role="status"`.
+- Tests de accesibilidad con **axe** (`jest-axe`) mediante el helper `src/test/axe.ts`.
+- `src/test/setup.ts` ahora **limpia el DOM después de cada test**. Testing Library solo lo hace sola cuando Jest inyecta globales, y este proyecto los importa explícitamente (`injectGlobals: false`). El problema apareció al renderizar varios componentes en un mismo archivo.
+
+**Por qué:** son las piezas que usan todas las pantallas: login (campo y botón), nueva transferencia (monto y botón con `loading`) y confirmación. La accesibilidad se prueba desde el primer componente y no al final. El monto es el campo más delicado de una wallet: la máscara nunca cambia en silencio lo que la persona quiso escribir.
+
+**Estado actual:** 271 tests en verde. Cobertura de `shared/ui`: 100 % de líneas; solo falta la rama de respaldo para cuando el navegador no informa la posición del cursor. Axe no reporta violaciones en ningún componente.
+
+- Al principio falló el test de `cn`. La causa no era `tailwind-merge`: `prettier-plugin-tailwindcss` reordena las clases dentro de `cn()`, también en los tests, así que la aserción ahora compara conjuntos de clases.
+
+**Cómo verificar:** `bun run test -- shared`.
+
+---
+
 ## 2026-12-15 — feat(ui): tokens de diseño y tema · Fase 3 · rama `feat/design-system` · #17
 
 **Qué cambió:**

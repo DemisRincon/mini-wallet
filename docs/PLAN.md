@@ -238,9 +238,9 @@ bun run lint && bun run typecheck && bun run test && bun run build
 
 **Primitivas (`shared/ui/`)** con `cva` + `tailwind-merge` (`cn()`), `forwardRef`/ref-as-prop, props tipadas:
 
-- [ ] `Button` (primary/secondary/ghost/danger · sm/md/lg · `loading` con spinner y `aria-busy`)
-- [ ] `TextField` (label, hint, error con `aria-describedby`/`aria-invalid`)
-- [ ] `AmountInput` (prefijo `$`, `inputMode="decimal"`, máscara, máx. 2 decimales)
+- [x] `Button` (primary/secondary/ghost/danger · sm/md/lg · `loading` con spinner y `aria-busy`)
+- [x] `TextField` (label, hint, error con `aria-describedby`/`aria-invalid`)
+- [x] `AmountInput` (prefijo `$`, `inputMode="decimal"`, máscara, máx. 2 decimales)
 - [ ] `Card`, `ListItem`, `Avatar` (iniciales + color determinista), `Badge`/`StatusPill`
 - [ ] `Skeleton`, `Spinner`, `EmptyState`, `ErrorState` (con `onRetry`), `Alert` (`role="alert"`)
 - [ ] `Money` (formato, signo, color por dirección), `Stepper`
