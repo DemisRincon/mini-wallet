@@ -15,6 +15,19 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — ci: E2E en el pipeline, con WebKit · Fase 9 · rama `feat/e2e-playwright` · #43
+
+**Qué:** un job `e2e` en `ci.yml`, en paralelo con `quality`.
+
+- **Pasos:** instala dependencias, construye y corre Playwright con los tres proyectos: `desktop-chrome`, `mobile-chrome` y `mobile-safari` (iPhone 14, WebKit real, que en la máquina de desarrollo no corre; ADR-030).
+- **Caché de navegadores** por versión de Playwright (`bun.lock`). Con caché, igual instala las bibliotecas del sistema que necesitan.
+- **Si falla,** sube el reporte HTML y las trazas como artefacto, por 7 días.
+- **En CI** cada prueba tiene un reintento (`retries: 1`), y `forbidOnly` evita que un `test.only` olvidado deje pasar la suite.
+
+**Cómo verificar:** el check "E2E (Chromium and WebKit)" del PR.
+
+---
+
 ## 2026-12-16 — test(e2e): accesibilidad con axe en cada pantalla · fix(a11y): nombre del botón de salir · Fase 9 · rama `feat/e2e-playwright` · #42
 
 **Qué:**
