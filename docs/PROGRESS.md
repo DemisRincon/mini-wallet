@@ -22,6 +22,25 @@ Fase N · rama `<rama>` · #<issue>
 
 ---
 
+## 2026-12-17 — docs: ARCHITECTURE explica qué significan las flechas de las capas
+
+Fase 13 · rama `docs/architecture-arrows`
+
+**Qué:** "`domain/` no importa nada del proyecto. Una flecha que apunte hacia
+arriba es un error de diseño" se reemplaza por una explicación:
+
+- qué significa cada flecha del diagrama;
+- que las dependencias solo bajan;
+- que `src/domain/` no importa ninguna otra carpeta;
+- un ejemplo de lo que sería un error.
+
+**Por qué:** la frase estaba mal escrita: no decía qué es "hacia arriba" ni qué
+significa no importar "nada del proyecto".
+
+**Estado actual:** sin cambios en la app.
+
+---
+
 ## 2026-12-17 — docs: las ideas de arquitectura del README, mejor explicadas
 
 Fase 13 · rama `docs/readme-architecture-wording`
