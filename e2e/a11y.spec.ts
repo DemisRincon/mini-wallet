@@ -83,13 +83,13 @@ for (const colorScheme of ["light", "dark"] as const) {
     });
 
     test("home without movements", async ({ page, signIn }) => {
-      await signIn("empty@wallet.test");
+      await signIn("mariana.ortiz@wallet.test");
       await expect(page.getByText("Aún no tienes movimientos")).toBeVisible();
       await expectAccessible(page, "empty home");
     });
 
     test("home whose sections fail", async ({ page, signIn }) => {
-      await signIn("error@wallet.test");
+      await signIn("elena.ruiz@wallet.test");
       await expect(page.getByText("No pudimos cargar tus movimientos")).toBeVisible();
       await expectAccessible(page, "failing home");
     });

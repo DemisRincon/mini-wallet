@@ -75,13 +75,13 @@ bun start
 
 Se entra con el correo o con el celular, sin contraseña ([ADR-020](DECISIONS.md#adr-020--supuestos-de-alcance-una-wallet-para-el-mercado-mexicano), S15). La pantalla de login las lista.
 
-| Cuenta              | Qué muestra                                                        |
-| ------------------- | ------------------------------------------------------------------ |
-| `demo@wallet.test`  | Saldo de $12,480.50, movimientos y contactos. También `5512345678` |
-| `empty@wallet.test` | Sin movimientos (dos contactos guardados)                          |
-| `broke@wallet.test` | Saldo bajo ($85.50), para probar la regla de saldo suficiente      |
-| `error@wallet.test` | El Home no carga: estados de error con reintento                   |
-| `down@wallet.test`  | El inicio de sesión falla del lado del servidor                    |
+| Cuenta                      | Qué muestra                                                        |
+| --------------------------- | ------------------------------------------------------------------ |
+| `ana.lopez@wallet.test`     | Saldo de $12,480.50, movimientos y contactos. También `5512345678` |
+| `mariana.ortiz@wallet.test` | Sin movimientos (dos contactos guardados)                          |
+| `carlos.mendez@wallet.test` | Saldo bajo ($85.50), para probar la regla de saldo suficiente      |
+| `elena.ruiz@wallet.test`    | El Home no carga: estados de error con reintento                   |
+| `jorge.salas@wallet.test`   | El inicio de sesión falla del lado del servidor                    |
 
 ### Cómo ver los cinco escenarios de la confirmación
 

@@ -67,7 +67,7 @@ describe("pseudonym", () => {
 
   it("changes with the input and with the secret", async () => {
     const a = await pseudonym("email:ana@wallet.test", "secret-1");
-    expect(await pseudonym("email:luis@wallet.test", "secret-1")).not.toBe(a);
+    expect(await pseudonym("email:luis.perez@wallet.test", "secret-1")).not.toBe(a);
     expect(await pseudonym("email:ana@wallet.test", "secret-2")).not.toBe(a);
   });
 });

@@ -2,11 +2,14 @@ import { Card } from "@/shared/ui/card";
 
 /** Seed accounts (server/db/seed.ts) and the state each one shows. */
 const DEMO_ACCOUNTS = [
-  { identifier: "demo@wallet.test", description: "Saldo y movimientos (también 55 1234 5678)" },
-  { identifier: "empty@wallet.test", description: "Sin movimientos" },
-  { identifier: "broke@wallet.test", description: "Saldo bajo" },
-  { identifier: "error@wallet.test", description: "El inicio no carga" },
-  { identifier: "down@wallet.test", description: "El inicio de sesión falla" },
+  {
+    identifier: "ana.lopez@wallet.test",
+    description: "Saldo y movimientos (también 55 1234 5678)",
+  },
+  { identifier: "mariana.ortiz@wallet.test", description: "Sin movimientos" },
+  { identifier: "carlos.mendez@wallet.test", description: "Saldo bajo" },
+  { identifier: "elena.ruiz@wallet.test", description: "El inicio no carga" },
+  { identifier: "jorge.salas@wallet.test", description: "El inicio de sesión falla" },
 ] as const;
 
 /** For reviewers of the challenge; a real product would not list accounts (ADR-020, S15). */

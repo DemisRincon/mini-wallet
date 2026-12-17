@@ -19,7 +19,7 @@ export function createAuthService(deps: {
       await deps.delay();
       const account = await deps.users.findByIdentifier(identifier);
       if (!account) return err("ACCOUNT_NOT_FOUND");
-      // down@wallet.test: lets the demo show a failing sign-in on purpose.
+      // jorge.salas@wallet.test: lets the demo show a failing sign-in on purpose.
       if (account.simulate.loginFailure) return err("SERVICE_UNAVAILABLE");
       return ok(account.user);
     },

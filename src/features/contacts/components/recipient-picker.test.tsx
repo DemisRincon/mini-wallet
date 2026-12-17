@@ -10,7 +10,11 @@ const CONTACTS: ContactDto[] = [
   { id: "c1", name: "Luis Pérez", identifier: { kind: "phone", value: "5534567890" } },
   { id: "c2", name: "Sofía Ramírez", identifier: { kind: "phone", value: "5545678901" } },
   { id: "c3", name: "Diego Cruz", identifier: { kind: "phone", value: "5556789012" } },
-  { id: "c4", name: "Valeria Torres", identifier: { kind: "email", value: "valeria@wallet.test" } },
+  {
+    id: "c4",
+    name: "Valeria Torres",
+    identifier: { kind: "email", value: "valeria.torres@wallet.test" },
+  },
 ];
 
 function Controlled({ contacts = CONTACTS, error }: { contacts?: ContactDto[]; error?: string }) {

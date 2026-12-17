@@ -37,14 +37,14 @@ beforeEach(() => {
 
 describe("auth", () => {
   it("finds an account by email or by phone", async () => {
-    const byEmail = await services.auth.authenticate(ident("DEMO@wallet.test"));
+    const byEmail = await services.auth.authenticate(ident("ANA.LOPEZ@wallet.test"));
     const byPhone = await services.auth.authenticate(ident("+52 55 1234 5678"));
     expect(byEmail.ok && byEmail.value.id).toBe("usr_demo");
     expect(byPhone.ok && byPhone.value.id).toBe("usr_demo");
   });
 
-  it("simulates a failing sign-in for down@wallet.test", async () => {
-    expect(await services.auth.authenticate(ident("down@wallet.test"))).toEqual({
+  it("simulates a failing sign-in for jorge.salas@wallet.test", async () => {
+    expect(await services.auth.authenticate(ident("jorge.salas@wallet.test"))).toEqual({
       ok: false,
       error: "SERVICE_UNAVAILABLE",
     });
@@ -121,7 +121,7 @@ describe("contacts", () => {
 
   it("adds a contact by the identifier of an existing account", async () => {
     const added = await services.contacts.add(user("usr_empty"), {
-      identifier: ident("diego@wallet.test"),
+      identifier: ident("diego.cruz@wallet.test"),
     });
     expect(added).toEqual({
       ok: true,
@@ -132,9 +132,9 @@ describe("contacts", () => {
 
   it.each([
     ["nadie@wallet.test", "RECIPIENT_NOT_FOUND"],
-    ["luis@wallet.test", "CONTACT_EXISTS"],
+    ["luis.perez@wallet.test", "CONTACT_EXISTS"],
     ["55 3456 7890", "CONTACT_EXISTS"], // same account, other identifier
-    ["demo@wallet.test", "SELF_CONTACT"],
+    ["ana.lopez@wallet.test", "SELF_CONTACT"],
   ])("rejects %s with %s", async (raw, error) => {
     expect(await services.contacts.add(DEMO, { identifier: ident(raw) })).toEqual({
       ok: false,

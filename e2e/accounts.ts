@@ -1,7 +1,11 @@
 import path from "node:path";
 
 /** Demo accounts whose session is created once per project (auth.setup.ts). */
-export const ACCOUNTS = ["demo@wallet.test", "empty@wallet.test", "error@wallet.test"] as const;
+export const ACCOUNTS = [
+  "ana.lopez@wallet.test",
+  "mariana.ortiz@wallet.test",
+  "elena.ruiz@wallet.test",
+] as const;
 export type Account = (typeof ACCOUNTS)[number];
 
 /**

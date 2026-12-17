@@ -88,11 +88,11 @@ describe("LoginForm", () => {
     const user = userEvent.setup();
     render(<LoginForm returnTo="/transfer" />);
 
-    await user.type(field(), "demo@wallet.test");
+    await user.type(field(), "ana.lopez@wallet.test");
     await user.click(submit());
 
     const formData = login.mock.calls[0]?.[1];
-    expect(formData?.get("identifier")).toBe("demo@wallet.test");
+    expect(formData?.get("identifier")).toBe("ana.lopez@wallet.test");
     expect(formData?.get("returnTo")).toBe("/transfer");
   });
 

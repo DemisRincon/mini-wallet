@@ -101,7 +101,7 @@ describe("GET /api/me", () => {
 
     expect(response.status).toBe(200);
     expect(meResponseSchema.parse(await response.json())).toEqual({
-      user: { name: "Ana López", identifier: { kind: "email", value: "demo@wallet.test" } },
+      user: { name: "Ana López", identifier: { kind: "email", value: "ana.lopez@wallet.test" } },
       balance: 1_248_050,
     });
   });
@@ -252,7 +252,7 @@ describe("/api/contacts", () => {
 
   it.each([
     ["nadie@wallet.test", 422, "RECIPIENT_NOT_FOUND"],
-    ["demo@wallet.test", 422, "SELF_CONTACT"],
+    ["ana.lopez@wallet.test", 422, "SELF_CONTACT"],
     ["5534567890", 409, "CONTACT_EXISTS"],
   ] as const)("answers %s with %i %s", async (identifier, status, code) => {
     const response = await call(contactsRoute.POST, "/api/contacts", {

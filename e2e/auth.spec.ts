@@ -21,7 +21,7 @@ test.describe("login", () => {
 
   test("explains a simulated service failure", async ({ page }) => {
     await page.goto("/login");
-    await page.getByLabel("Correo o celular").fill("down@wallet.test");
+    await page.getByLabel("Correo o celular").fill("jorge.salas@wallet.test");
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page.getByText("No pudimos iniciar sesión", { exact: true })).toBeVisible();
     await expect(page).toHaveURL(/\/login$/);
@@ -43,7 +43,7 @@ test.describe("protected pages", () => {
   test("send a signed-out visit to login, then back where it was going", async ({ page }) => {
     await page.goto("/transfer");
     await expect(page).toHaveURL(/\/login\?returnTo=%2Ftransfer$/);
-    await page.getByLabel("Correo o celular").fill("demo@wallet.test");
+    await page.getByLabel("Correo o celular").fill("ana.lopez@wallet.test");
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(/\/transfer$/);
     await expect(page.getByLabel("¿Cuánto quieres enviar?")).toBeVisible();

@@ -15,6 +15,18 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — refactor(seed): correos acordes al nombre en las cuentas demo · Fase 12 · rama `feat/password-login` · #81
+
+**Qué:** cada cuenta demo usa `nombre.apellido@wallet.test`: `ana.lopez@` (antes `demo@`), `mariana.ortiz@` (`empty@`), `carlos.mendez@` (`broke@`), `elena.ruiz@` (`error@`), `jorge.salas@` (`down@`), y los destinatarios `luis.perez@`, `sofia.ramirez@`, `diego.cruz@` y `valeria.torres@`. Se actualizaron pruebas, E2E y README. Los ids internos (`usr_demo`, …) no cambian.
+
+**Por qué:** en la revisión, `demo@wallet.test` mostraba "Ana López"; un correo que no corresponde al nombre confunde a quien revisa (ADR-034).
+
+**Estado actual:** las 805 pruebas pasan. El login todavía entra sin contraseña (siguiente commit).
+
+**Cómo verificar:** `bun run test`; en `/login`, la tarjeta de cuentas de prueba muestra los correos nuevos.
+
+---
+
 ## 2026-12-16 — feat(auth): hash de contraseñas con scrypt · Fase 12 · rama `feat/password-login` · #81
 
 **Qué:** `server/auth/password.ts` guarda contraseñas con scrypt de `node:crypto`: sal aleatoria, formato `scrypt$N$r$p$sal$hash` y comparación con `timingSafeEqual`. Incluye un hash señuelo para comparar cuando la cuenta no existe, así un identificador desconocido tarda lo mismo que una contraseña incorrecta.

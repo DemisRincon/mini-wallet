@@ -46,7 +46,7 @@ export const test = base.extend<Fixtures>({
   ],
 
   signIn: async ({ page }, provide, testInfo) => {
-    await provide(async (account = "demo@wallet.test") => {
+    await provide(async (account = "ana.lopez@wallet.test") => {
       const saved = JSON.parse(
         await readFile(sessionFile(testInfo.project.name, account), "utf8"),
       ) as { cookies: Parameters<BrowserContext["addCookies"]>[0] };
@@ -57,7 +57,7 @@ export const test = base.extend<Fixtures>({
   },
 
   signInWithForm: async ({ page }, provide) => {
-    await provide(async (identifier = "demo@wallet.test") => {
+    await provide(async (identifier = "ana.lopez@wallet.test") => {
       await page.goto("/login");
       await page.getByLabel("Correo o celular").fill(identifier);
       await page.getByRole("button", { name: "Entrar" }).click();

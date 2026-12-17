@@ -12,13 +12,13 @@ test("an account without movements sees the empty state and a way to start", asy
   page,
   signIn,
 }) => {
-  await signIn("empty@wallet.test");
+  await signIn("mariana.ortiz@wallet.test");
   await expect(page.getByText("Aún no tienes movimientos")).toBeVisible();
   await expect(page.getByRole("link", { name: "Hacer mi primera transferencia" })).toBeVisible();
 });
 
 test("a failing home shows each section's error with a retry", async ({ page, signIn }) => {
-  await signIn("error@wallet.test");
+  await signIn("elena.ruiz@wallet.test");
   await expect(page.getByText("No pudimos cargar tu saldo")).toBeVisible();
   await expect(page.getByText("No pudimos cargar tus movimientos")).toBeVisible();
 
