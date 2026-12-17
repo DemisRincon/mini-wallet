@@ -28,8 +28,9 @@ Fase 13 · rama `docs/readme-no-demo-link`
 
 **Qué:** se quita la línea "Demo" de la cabecera del README.
 
-**Por qué:** lo pidió el autor. El reto se evalúa en local. La URL sigue en
-"Ambientes y despliegue".
+**Por qué:** la demo en Vercel no es parte de lo que se entrega: el reto se
+evalúa en local. La URL sigue en "Ambientes y despliegue", donde se describe el
+despliegue.
 
 **Estado actual:** sin cambios en la app.
 
