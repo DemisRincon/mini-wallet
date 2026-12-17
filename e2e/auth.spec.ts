@@ -1,3 +1,4 @@
+import { DEMO_PASSWORD } from "./accounts";
 import { expect, test } from "./fixtures";
 
 test.describe("login", () => {
@@ -15,13 +16,26 @@ test.describe("login", () => {
   test("does not say whether an account exists", async ({ page }) => {
     await page.goto("/login");
     await page.getByLabel("Correo o celular").fill("nadie@wallet.test");
+    await page.getByLabel("Contraseña").fill(DEMO_PASSWORD);
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page.getByText("No pudimos iniciar sesión con esos datos")).toBeVisible();
+  });
+
+  test("rejects a wrong password with the same message, and empties it", async ({ page }) => {
+    await page.goto("/login");
+    await page.getByLabel("Correo o celular").fill("ana.lopez@wallet.test");
+    await page.getByLabel("Contraseña").fill("otra-contraseña");
+    await page.getByRole("button", { name: "Entrar" }).click();
+    await expect(page.getByText("No pudimos iniciar sesión con esos datos")).toBeVisible();
+    await expect(page.getByLabel("Contraseña")).toHaveValue("");
+    await expect(page.getByLabel("Contraseña")).toBeFocused();
+    await expect(page).toHaveURL(/\/login$/);
   });
 
   test("explains a simulated service failure", async ({ page }) => {
     await page.goto("/login");
     await page.getByLabel("Correo o celular").fill("jorge.salas@wallet.test");
+    await page.getByLabel("Contraseña").fill(DEMO_PASSWORD);
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page.getByText("No pudimos iniciar sesión", { exact: true })).toBeVisible();
     await expect(page).toHaveURL(/\/login$/);
@@ -44,6 +58,7 @@ test.describe("protected pages", () => {
     await page.goto("/transfer");
     await expect(page).toHaveURL(/\/login\?returnTo=%2Ftransfer$/);
     await page.getByLabel("Correo o celular").fill("ana.lopez@wallet.test");
+    await page.getByLabel("Contraseña").fill(DEMO_PASSWORD);
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL(/\/transfer$/);
     await expect(page.getByLabel("¿Cuánto quieres enviar?")).toBeVisible();

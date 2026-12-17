@@ -1,5 +1,8 @@
 import path from "node:path";
 
+/** The shared demo password (ADR-034); the login page shows it too. */
+export const DEMO_PASSWORD = "Demo1234!";
+
 /** Demo accounts whose session is created once per project (auth.setup.ts). */
 export const ACCOUNTS = [
   "ana.lopez@wallet.test",

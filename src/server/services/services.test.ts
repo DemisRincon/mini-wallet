@@ -37,23 +37,39 @@ beforeEach(() => {
 
 describe("auth", () => {
   it("finds an account by email or by phone", async () => {
-    const byEmail = await services.auth.authenticate(ident("ANA.LOPEZ@wallet.test"));
-    const byPhone = await services.auth.authenticate(ident("+52 55 1234 5678"));
+    const byEmail = await services.auth.authenticate(ident("ANA.LOPEZ@wallet.test"), "Demo1234!");
+    const byPhone = await services.auth.authenticate(ident("+52 55 1234 5678"), "Demo1234!");
     expect(byEmail.ok && byEmail.value.id).toBe("usr_demo");
     expect(byPhone.ok && byPhone.value.id).toBe("usr_demo");
   });
 
   it("simulates a failing sign-in for jorge.salas@wallet.test", async () => {
-    expect(await services.auth.authenticate(ident("jorge.salas@wallet.test"))).toEqual({
+    expect(await services.auth.authenticate(ident("jorge.salas@wallet.test"), "Demo1234!")).toEqual(
+      {
+        ok: false,
+        error: "SERVICE_UNAVAILABLE",
+      },
+    );
+  });
+
+  it("rejects a wrong password with the same error as an unknown account (G3)", async () => {
+    expect(await services.auth.authenticate(ident("ana.lopez@wallet.test"), "demo1234!")).toEqual({
       ok: false,
-      error: "SERVICE_UNAVAILABLE",
+      error: "INVALID_CREDENTIALS",
+    });
+  });
+
+  it("checks the password before the simulated outage, so it reveals nothing", async () => {
+    expect(await services.auth.authenticate(ident("jorge.salas@wallet.test"), "otra")).toEqual({
+      ok: false,
+      error: "INVALID_CREDENTIALS",
     });
   });
 
   it("rejects an identifier that has no account", async () => {
-    expect(await services.auth.authenticate(ident("nadie@wallet.test"))).toEqual({
+    expect(await services.auth.authenticate(ident("nadie@wallet.test"), "Demo1234!")).toEqual({
       ok: false,
-      error: "ACCOUNT_NOT_FOUND",
+      error: "INVALID_CREDENTIALS",
     });
   });
 });

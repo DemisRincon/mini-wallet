@@ -6,7 +6,7 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 ## Qué hace
 
-- **Login** con correo o celular mexicano, sin contraseña, con cuentas de prueba listadas en la pantalla. La sesión es una cookie `HttpOnly` firmada con HMAC.
+- **Login** con correo o celular mexicano y contraseña (guardada con hash scrypt), con cuentas de prueba listadas en la pantalla. La sesión es una cookie `HttpOnly` firmada con HMAC.
 - **Home:** saldo, movimientos agrupados por día y estados de carga, vacío y error con reintento, cada sección por separado.
 - **Nueva transferencia en tres pasos:** monto y destinatario (contacto guardado o nuevo) → resumen → confirmación.
 - **Confirmación con los cinco escenarios del enunciado,** sorteados en el servidor:
@@ -73,7 +73,7 @@ bun start
 
 ### Cuentas de prueba
 
-Se entra con el correo o con el celular, sin contraseña ([ADR-020](DECISIONS.md#adr-020--supuestos-de-alcance-una-wallet-para-el-mercado-mexicano), S15). La pantalla de login las lista.
+Se entra con el correo o con el celular y la contraseña **`Demo1234!`**, la misma para todas las cuentas ([ADR-034](DECISIONS.md#adr-034--login-con-contraseña-y-correos-acordes-al-nombre-en-las-cuentas-demo)). La pantalla de login las lista.
 
 | Cuenta                      | Qué muestra                                                        |
 | --------------------------- | ------------------------------------------------------------------ |
@@ -237,7 +237,7 @@ cp .env.example .env.local
 
 - **La URL de producción es un adelanto, no la forma de evaluar el proyecto.** En Vercel, las páginas y la API pueden correr en instancias distintas, cada una con su propia memoria. Login, Home y navegación funcionan, pero después de enviar dinero el saldo puede verse distinto entre pantallas. En local esto no pasa ([ADR-024](DECISIONS.md#adr-024--datos-mock-en-memoria-el-proyecto-se-evalúa-en-local-sin-base-de-datos)).
 - **Los datos se reinician** al reiniciar el servidor.
-- **El login no pide contraseña ni OTP.** El enunciado no lo pide, y las cuentas son de prueba (S15).
+- **Las cuentas demo comparten una contraseña pública** y no hay OTP, registro ni recuperación de contraseña: son cuentas de prueba (ADR-034).
 - **El rate limit vive en memoria:** es por instancia, no global.
 - **Solo español de México y MXN** (ADR-020); no hay i18n.
 - **WebKit no corre en local en Windows** con Smart App Control; corre en CI (ADR-030).

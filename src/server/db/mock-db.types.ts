@@ -10,6 +10,8 @@ export type UserRecord = {
   /** Every identifier this account can sign in with (email and/or phone). */
   loginIdentifiers: Identifier[];
   balance: Cents;
+  /** scrypt hash (server/auth/password.ts); the password itself is never stored (ADR-034). */
+  passwordHash: string;
   /** Demo switches to reach states that are hard to provoke (plan §Fase 4). */
   simulate: { homeFailure: boolean; loginFailure: boolean };
 };

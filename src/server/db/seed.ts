@@ -19,6 +19,14 @@ const id = (raw: string): UserId => must(parseUserId(raw), `user id ${raw}`);
 const identifier = (raw: string): Identifier => must(parseIdentifier(raw), `identifier ${raw}`);
 const cents = (raw: number): Cents => must(toCents(raw), `amount ${raw}`);
 
+/**
+ * Hash of the shared demo password, `Demo1234!`, which the login page shows to
+ * reviewers (ADR-034). Hashed once with server/auth/password.ts and pasted here, so
+ * starting the server does not spend a scrypt per account.
+ */
+const DEMO_PASSWORD_HASH =
+  "scrypt$16384$8$1$xvaOSl3wXg9o_kLWRWcjkg$7MgwqIMFKCh4yNWb9C7fh-PX00tAbB-PvvROaDv2QtM";
+
 type SeedAccount = {
   id: string;
   name: string;
@@ -175,6 +183,7 @@ export function seed(now: Date): MockDb {
       user: { id: id(account.id), name: account.name, identifier: identifier(account.email) },
       loginIdentifiers: [identifier(account.email), identifier(account.phone)],
       balance: cents(account.balance),
+      passwordHash: DEMO_PASSWORD_HASH,
       simulate: {
         homeFailure: account.homeFailure ?? false,
         loginFailure: account.loginFailure ?? false,

@@ -36,8 +36,10 @@ beforeEach(() => {
   resetDb();
 });
 
+/** The demo password unless the test sets another (ADR-034). */
 const form = (fields: Record<string, string>) => {
   const data = new FormData();
+  data.set("password", "Demo1234!");
   for (const [name, value] of Object.entries(fields)) data.set(name, value);
   return data;
 };
@@ -115,6 +117,64 @@ describe("login action", () => {
     const { state } = await run(actions.login(initialLoginState, form({ identifier })));
 
     expect(state).toMatchObject({ status: "error", formError: { title } });
+    expect(cookieCalls).toEqual([]);
+  });
+
+  it("asks for the password before looking anything up", async () => {
+    const { state } = await run(
+      actions.login(initialLoginState, form({ identifier: "ana.lopez@wallet.test", password: "" })),
+    );
+    expect(state).toMatchObject({
+      status: "error",
+      fieldErrors: { password: "Escribe tu contraseña." },
+    });
+    expect(cookieCalls).toEqual([]);
+  });
+
+  it("rejects a wrong password with the same message as an unknown account (G3)", async () => {
+    const wrong = await run(
+      actions.login(
+        initialLoginState,
+        form({ identifier: "ana.lopez@wallet.test", password: "demo1234!" }),
+      ),
+    );
+    const unknown = await run(
+      actions.login(initialLoginState, form({ identifier: "nadie@wallet.test" })),
+    );
+    expect(wrong.state).toMatchObject({
+      status: "error",
+      formError: { title: "No pudimos iniciar sesión con esos datos" },
+    });
+    expect(wrong.state?.status === "error" && wrong.state.formError).toEqual(
+      unknown.state?.status === "error" && unknown.state.formError,
+    );
+    expect(cookieCalls).toEqual([]);
+  });
+
+  it("never sends the password back in the state", async () => {
+    const { state } = await run(
+      actions.login(
+        initialLoginState,
+        form({ identifier: "ana.lopez@wallet.test", password: "secreto-123" }),
+      ),
+    );
+    expect(JSON.stringify(state)).not.toContain("secreto-123");
+  });
+
+  it("locks an existing account for 15 minutes after 5 wrong passwords (G2)", async () => {
+    for (let i = 0; i < 5; i++) {
+      clientIp = `198.51.100.${i}`;
+      await run(
+        actions.login(
+          initialLoginState,
+          form({ identifier: "ana.lopez@wallet.test", password: "x" }),
+        ),
+      );
+    }
+    const { state } = await run(
+      actions.login(initialLoginState, form({ identifier: "ana.lopez@wallet.test" })),
+    );
+    expect(state).toMatchObject({ formError: { title: "Demasiados intentos" } });
     expect(cookieCalls).toEqual([]);
   });
 

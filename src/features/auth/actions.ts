@@ -21,16 +21,20 @@ import type { LoginState } from "./auth.types";
  */
 export async function login(previous: LoginState, formData: FormData): Promise<LoginState> {
   const typed = String(formData.get("identifier") ?? "");
+  const password = String(formData.get("password") ?? "");
+  // The password is never sent back: the field starts empty after a failed attempt.
   const values = { identifier: typed };
   const attempt = previous.attempt + 1;
 
-  const parsed = loginSchema.safeParse({ identifier: typed });
+  const parsed = loginSchema.safeParse({ identifier: typed, password });
   if (!parsed.success) {
+    const message = (field: "identifier" | "password") =>
+      parsed.error.issues.find((issue) => issue.path[0] === field)?.message;
     return {
       status: "error",
       attempt,
       values,
-      fieldErrors: { identifier: parsed.error.issues[0]?.message },
+      fieldErrors: { identifier: message("identifier"), password: message("password") },
     };
   }
 
@@ -55,9 +59,13 @@ export async function login(previous: LoginState, formData: FormData): Promise<L
 
   let userId;
   try {
-    const result = await getServices().auth.authenticate(parsed.data.identifier);
+    const result = await getServices().auth.authenticate(
+      parsed.data.identifier,
+      parsed.data.password,
+    );
     if (!result.ok) {
-      if (result.error === "ACCOUNT_NOT_FOUND") {
+      // A wrong password counts toward the per-identifier limit (G2, ADR-034).
+      if (result.error === "INVALID_CREDENTIALS") {
         limits.loginFailuresPerIdentifier.record(identifierKey, now);
       }
       audit({

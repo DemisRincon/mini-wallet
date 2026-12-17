@@ -19,6 +19,10 @@ export type Page<T> = { items: T[]; nextCursor: string | null };
 export type UserRepository = {
   findById(id: UserId): Promise<Account | null>;
   findByIdentifier(identifier: Identifier): Promise<Account | null>;
+  /** Only for sign-in: the account and its password hash (ADR-034). */
+  findCredentials(
+    identifier: Identifier,
+  ): Promise<{ account: Account; passwordHash: string } | null>;
 };
 
 export type WalletRepository = {
