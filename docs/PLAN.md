@@ -486,6 +486,20 @@ Va después de la Fase 8, para que existan todos los endpoints, y antes de la Fa
 
 ---
 
+### Fase 12 — Correcciones de la revisión
+
+Revisión del proyecto terminado y auditoría de seguridad completa. Milestone 14.
+
+- [x] **#81 Login con contraseña** y correos acordes al nombre en las cuentas demo (ADR-034)
+  - [x] Módulo de contraseñas: scrypt con sal, comparación en tiempo constante y hash señuelo
+  - [x] Cuentas demo con `nombre.apellido@wallet.test` y la contraseña común
+  - [x] El login pide contraseña; mensaje neutro; el límite por identificador cuenta las incorrectas
+- [ ] **#82 Selector de escenario** en la revisión, para probar los errores con cualquier cuenta
+- [ ] **#83 Avisos de errores conocidos** en la app (Vercel sin memoria compartida)
+- [ ] **#84 Correcciones de la auditoría de seguridad**
+
+---
+
 ## 4. Calendario (3 días)
 
 | Día | Fases          | Hito                                                                   |

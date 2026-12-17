@@ -10,18 +10,18 @@ const byEmail = (email: string) =>
 describe("seed data", () => {
   it("has the demo accounts the plan describes", () => {
     for (const email of [
-      "demo@wallet.test",
-      "empty@wallet.test",
-      "down@wallet.test",
-      "broke@wallet.test",
-      "error@wallet.test",
+      "ana.lopez@wallet.test",
+      "mariana.ortiz@wallet.test",
+      "jorge.salas@wallet.test",
+      "carlos.mendez@wallet.test",
+      "elena.ruiz@wallet.test",
     ]) {
       expect(byEmail(email)).toBeDefined();
     }
   });
 
   it("lets the demo account sign in with its phone too", () => {
-    const demo = byEmail("demo@wallet.test");
+    const demo = byEmail("ana.lopez@wallet.test");
     expect(demo?.loginIdentifiers).toContainEqual({ kind: "phone", value: "5512345678" });
   });
 
@@ -31,7 +31,7 @@ describe("seed data", () => {
   });
 
   it("gives the demo account enough history to paginate, newest first", () => {
-    const demo = byEmail("demo@wallet.test");
+    const demo = byEmail("ana.lopez@wallet.test");
     const history = demo ? (db.transactions.get(demo.user.id) ?? []) : [];
 
     expect(history.length).toBeGreaterThan(20);
@@ -47,15 +47,15 @@ describe("seed data", () => {
   });
 
   it("covers the empty, low-balance and failing-home cases", () => {
-    const empty = byEmail("empty@wallet.test");
-    const broke = byEmail("broke@wallet.test");
-    const error = byEmail("error@wallet.test");
+    const empty = byEmail("mariana.ortiz@wallet.test");
+    const broke = byEmail("carlos.mendez@wallet.test");
+    const error = byEmail("elena.ruiz@wallet.test");
 
     expect(empty && db.transactions.get(empty.user.id)).toEqual([]);
     expect(broke?.balance).toBeLessThan(10_000);
     expect(error?.simulate.homeFailure).toBe(true);
-    expect(byEmail("demo@wallet.test")?.simulate.homeFailure).toBe(false);
-    expect(byEmail("down@wallet.test")?.simulate.loginFailure).toBe(true);
+    expect(byEmail("ana.lopez@wallet.test")?.simulate.homeFailure).toBe(false);
+    expect(byEmail("jorge.salas@wallet.test")?.simulate.loginFailure).toBe(true);
   });
 
   it("only has contacts that point to existing accounts other than the owner", () => {

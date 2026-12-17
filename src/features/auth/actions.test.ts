@@ -36,8 +36,10 @@ beforeEach(() => {
   resetDb();
 });
 
+/** The demo password unless the test sets another (ADR-034). */
 const form = (fields: Record<string, string>) => {
   const data = new FormData();
+  data.set("password", "Demo1234!");
   for (const [name, value] of Object.entries(fields)) data.set(name, value);
   return data;
 };
@@ -58,7 +60,7 @@ async function run(
 describe("login action", () => {
   it("signs in by email: writes the session cookie and goes to /home", async () => {
     const result = await run(
-      actions.login(initialLoginState, form({ identifier: "demo@wallet.test" })),
+      actions.login(initialLoginState, form({ identifier: "ana.lopez@wallet.test" })),
     );
 
     expect(result.redirectedTo).toBe("/home");
@@ -82,13 +84,13 @@ describe("login action", () => {
     const back = await run(
       actions.login(
         initialLoginState,
-        form({ identifier: "demo@wallet.test", returnTo: "/transfer" }),
+        form({ identifier: "ana.lopez@wallet.test", returnTo: "/transfer" }),
       ),
     );
     const evil = await run(
       actions.login(
         initialLoginState,
-        form({ identifier: "demo@wallet.test", returnTo: "https://evil.example" }),
+        form({ identifier: "ana.lopez@wallet.test", returnTo: "https://evil.example" }),
       ),
     );
 
@@ -110,11 +112,69 @@ describe("login action", () => {
 
   it.each([
     ["nadie@wallet.test", "No pudimos iniciar sesión con esos datos"],
-    ["down@wallet.test", "No pudimos iniciar sesión"],
+    ["jorge.salas@wallet.test", "No pudimos iniciar sesión"],
   ])("returns a form error for %s", async (identifier, title) => {
     const { state } = await run(actions.login(initialLoginState, form({ identifier })));
 
     expect(state).toMatchObject({ status: "error", formError: { title } });
+    expect(cookieCalls).toEqual([]);
+  });
+
+  it("asks for the password before looking anything up", async () => {
+    const { state } = await run(
+      actions.login(initialLoginState, form({ identifier: "ana.lopez@wallet.test", password: "" })),
+    );
+    expect(state).toMatchObject({
+      status: "error",
+      fieldErrors: { password: "Escribe tu contraseña." },
+    });
+    expect(cookieCalls).toEqual([]);
+  });
+
+  it("rejects a wrong password with the same message as an unknown account (G3)", async () => {
+    const wrong = await run(
+      actions.login(
+        initialLoginState,
+        form({ identifier: "ana.lopez@wallet.test", password: "demo1234!" }),
+      ),
+    );
+    const unknown = await run(
+      actions.login(initialLoginState, form({ identifier: "nadie@wallet.test" })),
+    );
+    expect(wrong.state).toMatchObject({
+      status: "error",
+      formError: { title: "No pudimos iniciar sesión con esos datos" },
+    });
+    expect(wrong.state?.status === "error" && wrong.state.formError).toEqual(
+      unknown.state?.status === "error" && unknown.state.formError,
+    );
+    expect(cookieCalls).toEqual([]);
+  });
+
+  it("never sends the password back in the state", async () => {
+    const { state } = await run(
+      actions.login(
+        initialLoginState,
+        form({ identifier: "ana.lopez@wallet.test", password: "secreto-123" }),
+      ),
+    );
+    expect(JSON.stringify(state)).not.toContain("secreto-123");
+  });
+
+  it("locks an existing account for 15 minutes after 5 wrong passwords (G2)", async () => {
+    for (let i = 0; i < 5; i++) {
+      clientIp = `198.51.100.${i}`;
+      await run(
+        actions.login(
+          initialLoginState,
+          form({ identifier: "ana.lopez@wallet.test", password: "x" }),
+        ),
+      );
+    }
+    const { state } = await run(
+      actions.login(initialLoginState, form({ identifier: "ana.lopez@wallet.test" })),
+    );
+    expect(state).toMatchObject({ formError: { title: "Demasiados intentos" } });
     expect(cookieCalls).toEqual([]);
   });
 
@@ -151,7 +211,7 @@ describe("login action", () => {
       await run(actions.login(initialLoginState, form({ identifier: "nadie@wallet.test" })));
     }
     expect(
-      (await run(actions.login(initialLoginState, form({ identifier: "demo@wallet.test" }))))
+      (await run(actions.login(initialLoginState, form({ identifier: "ana.lopez@wallet.test" }))))
         .redirectedTo,
     ).toBe("/home");
     const fifth = await run(
@@ -168,7 +228,7 @@ describe("login action", () => {
     }
     cookieCalls.length = 0;
     const { state } = await run(
-      actions.login(initialLoginState, form({ identifier: "demo@wallet.test" })),
+      actions.login(initialLoginState, form({ identifier: "ana.lopez@wallet.test" })),
     );
     expect(state).toMatchObject({ formError: { title: "Demasiados intentos" } });
     expect(cookieCalls).toEqual([]);
@@ -181,7 +241,7 @@ describe("login action", () => {
     }
     clientIp = "198.51.100.200";
     const { state } = await run(
-      actions.login(initialLoginState, form({ identifier: "demo@wallet.test" })),
+      actions.login(initialLoginState, form({ identifier: "ana.lopez@wallet.test" })),
     );
     expect(state).toMatchObject({ formError: { title: "Demasiados intentos" } });
   });
@@ -196,7 +256,7 @@ describe("login action", () => {
       }
       clientIp = "198.51.100.200";
       const { redirectedTo } = await run(
-        actions.login(initialLoginState, form({ identifier: "demo@wallet.test" })),
+        actions.login(initialLoginState, form({ identifier: "ana.lopez@wallet.test" })),
       );
       expect(redirectedTo).toBe("/home");
     } finally {
@@ -219,7 +279,7 @@ describe("login action", () => {
     const error = jest.spyOn(console, "error").mockImplementation(() => {});
     try {
       const { state } = await run(
-        actions.login(initialLoginState, form({ identifier: "demo@wallet.test" })),
+        actions.login(initialLoginState, form({ identifier: "ana.lopez@wallet.test" })),
       );
       expect(state).toMatchObject({ status: "error", formError: { title: "Algo salió mal" } });
       expect(error).toHaveBeenCalled();
@@ -238,7 +298,7 @@ describe("logout action", () => {
   });
 
   it("revokes the session on the server, so a copied cookie stops working (G5)", async () => {
-    await run(actions.login(initialLoginState, form({ identifier: "demo@wallet.test" })));
+    await run(actions.login(initialLoginState, form({ identifier: "ana.lopez@wallet.test" })));
     const token = cookieCalls[0]?.value ?? "";
     const claims = await verifySessionToken(token, sessionSecret());
     expect(claims && (await getServices().auth.isSessionActive(claims.sid))).toBe(true);
@@ -263,7 +323,7 @@ describe("audit log of sign-in and sign-out (G8)", () => {
   const types = () => lines.map((line) => (JSON.parse(line) as { audit: { type: string } }).audit);
 
   it("records a sign-in by user id and a sign-out of that user", async () => {
-    await run(actions.login(initialLoginState, form({ identifier: "demo@wallet.test" })));
+    await run(actions.login(initialLoginState, form({ identifier: "ana.lopez@wallet.test" })));
     await run(actions.logout());
     expect(types()).toEqual([
       expect.objectContaining({ type: "auth.login_succeeded", userId: "usr_demo" }),

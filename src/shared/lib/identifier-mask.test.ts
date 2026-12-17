@@ -7,7 +7,9 @@ describe("maskIdentifier (G6)", () => {
   });
 
   it("keeps two letters and the domain of an email", () => {
-    expect(maskIdentifier({ kind: "email", value: "luis@wallet.test" })).toBe("lu•••@wallet.test");
+    expect(maskIdentifier({ kind: "email", value: "luis.perez@wallet.test" })).toBe(
+      "lu•••@wallet.test",
+    );
   });
 
   it("never shows a short local part whole", () => {
@@ -22,6 +24,8 @@ describe("formatIdentifier", () => {
   });
 
   it("leaves an email as is", () => {
-    expect(formatIdentifier({ kind: "email", value: "luis@wallet.test" })).toBe("luis@wallet.test");
+    expect(formatIdentifier({ kind: "email", value: "luis.perez@wallet.test" })).toBe(
+      "luis.perez@wallet.test",
+    );
   });
 });

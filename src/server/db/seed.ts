@@ -19,6 +19,14 @@ const id = (raw: string): UserId => must(parseUserId(raw), `user id ${raw}`);
 const identifier = (raw: string): Identifier => must(parseIdentifier(raw), `identifier ${raw}`);
 const cents = (raw: number): Cents => must(toCents(raw), `amount ${raw}`);
 
+/**
+ * Hash of the shared demo password, `Demo1234!`, which the login page shows to
+ * reviewers (ADR-034). Hashed once with server/auth/password.ts and pasted here, so
+ * starting the server does not spend a scrypt per account.
+ */
+const DEMO_PASSWORD_HASH =
+  "scrypt$16384$8$1$xvaOSl3wXg9o_kLWRWcjkg$7MgwqIMFKCh4yNWb9C7fh-PX00tAbB-PvvROaDv2QtM";
+
 type SeedAccount = {
   id: string;
   name: string;
@@ -37,28 +45,28 @@ const ACCOUNTS: SeedAccount[] = [
   {
     id: "usr_demo",
     name: "Ana López",
-    email: "demo@wallet.test",
+    email: "ana.lopez@wallet.test",
     phone: "5512345678",
     balance: 1_248_050,
   },
   {
     id: "usr_empty",
     name: "Mariana Ortiz",
-    email: "empty@wallet.test",
+    email: "mariana.ortiz@wallet.test",
     phone: "5523456789",
     balance: 50_000,
   },
   {
     id: "usr_broke",
     name: "Carlos Méndez",
-    email: "broke@wallet.test",
+    email: "carlos.mendez@wallet.test",
     phone: "5578901234",
     balance: 8_550,
   },
   {
     id: "usr_error",
     name: "Elena Ruiz",
-    email: "error@wallet.test",
+    email: "elena.ruiz@wallet.test",
     phone: "5589012345",
     balance: 300_000,
     homeFailure: true,
@@ -66,7 +74,7 @@ const ACCOUNTS: SeedAccount[] = [
   {
     id: "usr_down",
     name: "Jorge Salas",
-    email: "down@wallet.test",
+    email: "jorge.salas@wallet.test",
     phone: "5590123456",
     balance: 100_000,
     loginFailure: true,
@@ -75,28 +83,28 @@ const ACCOUNTS: SeedAccount[] = [
   {
     id: "usr_luis",
     name: "Luis Pérez",
-    email: "luis@wallet.test",
+    email: "luis.perez@wallet.test",
     phone: "5534567890",
     balance: 230_000,
   },
   {
     id: "usr_sofia",
     name: "Sofía Ramírez",
-    email: "sofia@wallet.test",
+    email: "sofia.ramirez@wallet.test",
     phone: "5545678901",
     balance: 415_075,
   },
   {
     id: "usr_diego",
     name: "Diego Cruz",
-    email: "diego@wallet.test",
+    email: "diego.cruz@wallet.test",
     phone: "5556789012",
     balance: 98_000,
   },
   {
     id: "usr_valeria",
     name: "Valeria Torres",
-    email: "valeria@wallet.test",
+    email: "valeria.torres@wallet.test",
     phone: "5567890123",
     balance: 610_000,
   },
@@ -175,6 +183,7 @@ export function seed(now: Date): MockDb {
       user: { id: id(account.id), name: account.name, identifier: identifier(account.email) },
       loginIdentifiers: [identifier(account.email), identifier(account.phone)],
       balance: cents(account.balance),
+      passwordHash: DEMO_PASSWORD_HASH,
       simulate: {
         homeFailure: account.homeFailure ?? false,
         loginFailure: account.loginFailure ?? false,

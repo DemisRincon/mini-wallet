@@ -5,11 +5,11 @@ export const loginErrorMessages: Record<
   LoginError | "UNEXPECTED",
   { title: string; description: string }
 > = {
-  // Does not say whether the account exists, so the form cannot be used to find
-  // out who has one (ADR-022, G3).
-  ACCOUNT_NOT_FOUND: {
+  // Does not say whether the account exists or the password was wrong, so the form
+  // cannot be used to find out who has an account (ADR-022, G3).
+  INVALID_CREDENTIALS: {
     title: "No pudimos iniciar sesión con esos datos",
-    description: "Revisa el correo o celular e inténtalo de nuevo.",
+    description: "Revisa tu correo o celular y tu contraseña, e inténtalo de nuevo.",
   },
   SERVICE_UNAVAILABLE: {
     title: "No pudimos iniciar sesión",

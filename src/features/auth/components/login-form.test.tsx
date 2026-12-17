@@ -19,6 +19,7 @@ beforeEach(() => {
 });
 
 const field = () => screen.getByRole("textbox", { name: "Correo o celular" });
+const password = () => screen.getByLabelText("Contraseña");
 const submit = () => screen.getByRole("button", { name: /Entrar|Entrando/ });
 
 describe("LoginForm", () => {
@@ -31,6 +32,20 @@ describe("LoginForm", () => {
     expect(field()).toHaveAccessibleDescription(expect.stringContaining("Ingresa tu correo"));
     expect(field()).toHaveAttribute("aria-invalid", "true");
     expect(field()).toHaveFocus();
+    expect(login).not.toHaveBeenCalled();
+  });
+
+  it("requires the password on submit, without calling the server", async () => {
+    const user = userEvent.setup();
+    render(<LoginForm returnTo={null} />);
+
+    await user.type(field(), "ana.lopez@wallet.test");
+    await user.click(submit());
+
+    expect(password()).toHaveAccessibleDescription(
+      expect.stringContaining("Escribe tu contraseña"),
+    );
+    expect(password()).toHaveFocus();
     expect(login).not.toHaveBeenCalled();
   });
 
@@ -62,6 +77,7 @@ describe("LoginForm", () => {
     render(<LoginForm returnTo={null} />);
 
     await user.type(field(), "nadie@wallet.test");
+    await user.type(password(), "Demo1234!");
     await user.click(submit());
 
     expect(submit()).toHaveTextContent("Entrando…");
@@ -79,7 +95,9 @@ describe("LoginForm", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("No encontramos tu cuenta");
     expect(field()).toHaveValue("nadie@wallet.test");
-    expect(field()).toHaveFocus();
+    // A wrong pair empties the password and puts the person there to try again.
+    expect(password()).toHaveValue("");
+    expect(password()).toHaveFocus();
     expect(submit()).toHaveTextContent("Entrar");
   });
 
@@ -88,11 +106,13 @@ describe("LoginForm", () => {
     const user = userEvent.setup();
     render(<LoginForm returnTo="/transfer" />);
 
-    await user.type(field(), "demo@wallet.test");
+    await user.type(field(), "ana.lopez@wallet.test");
+    await user.type(password(), "Demo1234!");
     await user.click(submit());
 
     const formData = login.mock.calls[0]?.[1];
-    expect(formData?.get("identifier")).toBe("demo@wallet.test");
+    expect(formData?.get("identifier")).toBe("ana.lopez@wallet.test");
+    expect(formData?.get("password")).toBe("Demo1234!");
     expect(formData?.get("returnTo")).toBe("/transfer");
   });
 
@@ -108,6 +128,7 @@ describe("LoginForm", () => {
 
     // Bypass the client check to simulate a server-only answer.
     await user.type(field(), "5512345678");
+    await user.type(password(), "Demo1234!");
     await user.click(submit());
 
     expect(await screen.findByText("Escribe un celular de 10 dígitos.")).toBeInTheDocument();
@@ -132,5 +153,11 @@ describe("LoginForm — autofill (ADR-022, G10)", () => {
     expect(field).toHaveAttribute("autocapitalize", "none");
     expect(field).toHaveAttribute("autocorrect", "off");
     expect(field).toHaveAttribute("spellcheck", "false");
+  });
+
+  it("hides the password and lets password managers fill it", () => {
+    render(<LoginForm returnTo={null} />);
+    expect(password()).toHaveAttribute("type", "password");
+    expect(password()).toHaveAttribute("autocomplete", "current-password");
   });
 });

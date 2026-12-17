@@ -4,7 +4,11 @@ import { filterContacts, normalizeSearch } from "./search";
 
 const contacts: ContactDto[] = [
   { id: "c1", name: "Luis Pérez", identifier: { kind: "phone", value: "5534567890" } },
-  { id: "c2", name: "Sofía Ramírez", identifier: { kind: "email", value: "sofia@wallet.test" } },
+  {
+    id: "c2",
+    name: "Sofía Ramírez",
+    identifier: { kind: "email", value: "sofia.ramirez@wallet.test" },
+  },
   { id: "c3", name: "Diego Cruz", identifier: { kind: "phone", value: "5556789012" } },
 ];
 const names = (list: ContactDto[]) => list.map((c) => c.name);
@@ -25,7 +29,7 @@ describe("filterContacts", () => {
   });
 
   it("finds emails", () => {
-    expect(names(filterContacts(contacts, "sofia@", null))).toEqual(["Sofía Ramírez"]);
+    expect(names(filterContacts(contacts, "sofia.ramirez@", null))).toEqual(["Sofía Ramírez"]);
   });
 
   it("does not match phones with a query that has no digits", () => {

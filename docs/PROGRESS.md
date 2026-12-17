@@ -15,6 +15,50 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(auth): el login pide contraseña · Fase 12 · rama `feat/password-login` · #81
+
+**Qué:**
+
+- El formulario tiene un campo **Contraseña** (`type="password"`, `autocomplete="current-password"`), validado en el cliente y en la Server Action con el mismo esquema.
+- El servicio compara con scrypt. Si la cuenta no existe, compara contra el hash señuelo, así tarda lo mismo.
+- Correo inexistente y contraseña incorrecta dan el mismo error, `INVALID_CREDENTIALS`, y el mismo mensaje. La falla simulada de `jorge.salas@` solo aparece con la contraseña correcta, para no revelar que la cuenta existe.
+- Una contraseña incorrecta cuenta para el límite de 5 fallos cada 15 minutos por identificador.
+- La contraseña nunca vuelve en el estado del formulario: tras un intento fallido el campo queda vacío y recibe el foco.
+- El hash viaja solo por `findCredentials`, un método del repositorio que usa únicamente el login.
+- La tarjeta de cuentas de prueba y el README muestran la contraseña común `Demo1234!`.
+
+**Por qué:** en la revisión se pidió que el login lleve contraseña (ADR-034).
+
+**Estado actual:** 813 pruebas unitarias y 39 E2E de Chrome pasan; hay pruebas nuevas para contraseña vacía, incorrecta, bloqueo tras 5 fallos y que la contraseña no regresa al cliente.
+
+**Cómo verificar:** `bun run check` y `bunx playwright test --project=desktop-chrome`. En `/login`, `ana.lopez@wallet.test` con `Demo1234!` entra; con otra contraseña aparece "No pudimos iniciar sesión con esos datos".
+
+---
+
+## 2026-12-16 — refactor(seed): correos acordes al nombre en las cuentas demo · Fase 12 · rama `feat/password-login` · #81
+
+**Qué:** cada cuenta demo usa `nombre.apellido@wallet.test`: `ana.lopez@` (antes `demo@`), `mariana.ortiz@` (`empty@`), `carlos.mendez@` (`broke@`), `elena.ruiz@` (`error@`), `jorge.salas@` (`down@`), y los destinatarios `luis.perez@`, `sofia.ramirez@`, `diego.cruz@` y `valeria.torres@`. Se actualizaron pruebas, E2E y README. Los ids internos (`usr_demo`, …) no cambian.
+
+**Por qué:** en la revisión, `demo@wallet.test` mostraba "Ana López"; un correo que no corresponde al nombre confunde a quien revisa (ADR-034).
+
+**Estado actual:** las 805 pruebas pasan. El login todavía entra sin contraseña (siguiente commit).
+
+**Cómo verificar:** `bun run test`; en `/login`, la tarjeta de cuentas de prueba muestra los correos nuevos.
+
+---
+
+## 2026-12-16 — feat(auth): hash de contraseñas con scrypt · Fase 12 · rama `feat/password-login` · #81
+
+**Qué:** `server/auth/password.ts` guarda contraseñas con scrypt de `node:crypto`: sal aleatoria, formato `scrypt$N$r$p$sal$hash` y comparación con `timingSafeEqual`. Incluye un hash señuelo para comparar cuando la cuenta no existe, así un identificador desconocido tarda lo mismo que una contraseña incorrecta.
+
+**Por qué:** en la revisión se pidió que el login lleve contraseña; en una app bancaria entrar solo con el correo no tiene sentido (ADR-034). scrypt viene en Node: bcrypt y argon2 traen binarios nativos que Smart App Control bloquea.
+
+**Estado actual:** el módulo existe con 11 pruebas; el login todavía no lo usa (siguiente commit).
+
+**Cómo verificar:** `bun run test -- src/server/auth/password.test.ts`.
+
+---
+
 ## 2026-12-16 — docs: AI_USAGE.md · Fase 11 · rama `docs/final` · #50
 
 **Qué:** cómo se usó la IA, a partir de datos registrados y no de memoria:

@@ -54,11 +54,14 @@ test.describe("business rules, checked before anything is sent", () => {
 });
 
 test("a new contact is saved, chosen, and still there after a reload", async ({ page, signIn }) => {
-  await signIn("empty@wallet.test");
+  await signIn("mariana.ortiz@wallet.test");
   await page.getByRole("link", { name: "Hacer mi primera transferencia" }).click();
   await page.getByRole("button", { name: "Agregar a alguien nuevo" }).click();
   // The login page is still in the DOM, hidden in <Activity>, with a field of the same label.
-  await page.getByLabel("Correo o celular").filter({ visible: true }).fill("diego@wallet.test");
+  await page
+    .getByLabel("Correo o celular")
+    .filter({ visible: true })
+    .fill("diego.cruz@wallet.test");
   await page.getByLabel("Nombre (opcional)").fill("Diego");
   await page.getByRole("button", { name: "Guardar y elegir" }).click();
 

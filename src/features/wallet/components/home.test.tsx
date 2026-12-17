@@ -54,7 +54,7 @@ describe("TransactionList", () => {
         name: "Sofía Ramírez",
         identifier: {
           kind: "email",
-          value: "sofia@wallet.test",
+          value: "sofia.ramirez@wallet.test",
         } as Transaction["counterparty"]["identifier"],
       },
     }),

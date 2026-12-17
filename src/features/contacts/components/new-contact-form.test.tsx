@@ -83,9 +83,9 @@ describe("NewContactForm", () => {
     await user.click(toggle);
     await user.type(
       screen.getByRole("textbox", { name: "Correo o celular" }),
-      "broke@wallet.test{Enter}",
+      "carlos.mendez@wallet.test{Enter}",
     );
-    expect(saveContact).toHaveBeenCalledWith({ identifier: "broke@wallet.test" });
+    expect(saveContact).toHaveBeenCalledWith({ identifier: "carlos.mendez@wallet.test" });
   });
 
   it("shows a duplicate or unknown account on the field", async () => {

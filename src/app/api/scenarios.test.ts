@@ -137,7 +137,7 @@ describe("idempotency under concurrency", () => {
   });
 
   it("simultaneous transfers with different keys cannot overdraw the account", async () => {
-    // broke@ has $85.50; three $40 transfers fit only twice.
+    // carlos.mendez@ has $85.50; three $40 transfers fit only twice.
     const responses = await Promise.all(
       [6, 7, 8].map((n) =>
         send({
@@ -162,7 +162,7 @@ describe("the whole flow through the API", () => {
     const added = await call(contactsRoute.POST, "/api/contacts", {
       method: "POST",
       cookie,
-      body: { identifier: "valeria@wallet.test" },
+      body: { identifier: "valeria.torres@wallet.test" },
     });
     const contact = contactDto.parse(await added.json());
 

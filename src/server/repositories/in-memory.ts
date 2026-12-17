@@ -22,6 +22,13 @@ function account(record: UserRecord) {
   return { user: record.user, simulate: { ...record.simulate } };
 }
 
+function byIdentifier(db: MockDb, identifier: Identifier): UserRecord | undefined {
+  for (const record of db.users.values()) {
+    if (record.loginIdentifiers.some((i) => sameIdentifier(i, identifier))) return record;
+  }
+  return undefined;
+}
+
 function requireUser(db: MockDb, id: UserId): UserRecord {
   const record = db.users.get(id);
   // Callers pass ids that come from a verified session or a saved contact.
@@ -39,11 +46,12 @@ export function inMemoryRepositories(db: MockDb) {
       return record ? account(record) : null;
     },
     findByIdentifier: async (identifier) => {
-      for (const record of db.users.values()) {
-        if (record.loginIdentifiers.some((i) => sameIdentifier(i, identifier)))
-          return account(record);
-      }
-      return null;
+      const record = byIdentifier(db, identifier);
+      return record ? account(record) : null;
+    },
+    findCredentials: async (identifier) => {
+      const record = byIdentifier(db, identifier);
+      return record ? { account: account(record), passwordHash: record.passwordHash } : null;
     },
   };
 

@@ -64,7 +64,7 @@ describe("data access layer", () => {
     await signIn("usr_demo");
     expect(await dal.getCurrentUser()).toEqual({
       name: "Ana López",
-      identifier: { kind: "email", value: "demo@wallet.test" },
+      identifier: { kind: "email", value: "ana.lopez@wallet.test" },
     });
   });
 

@@ -18,7 +18,7 @@ export function createWalletService(deps: {
     await deps.delay();
     const account = await deps.users.findById(userId);
     if (!account) return err("ACCOUNT_NOT_FOUND");
-    // error@wallet.test: lets the demo show the home error state on purpose.
+    // elena.ruiz@wallet.test: lets the demo show the home error state on purpose.
     if (account.simulate.homeFailure) return err("SERVICE_UNAVAILABLE");
     return ok(account.user);
   }
