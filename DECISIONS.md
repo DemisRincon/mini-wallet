@@ -2895,6 +2895,9 @@ era ilegible:
 - **Listas en lugar de tablas anchas.** Cada fila pasa a ser un elemento: la
   primera columna en negritas y las demás como sublista. Una tabla se queda solo
   si cabe en 80 columnas.
+- **Los mapas de archivos** de `docs/ARCHITECTURE.md` usan una línea por archivo
+  (`Componente · archivo · S: para qué`), con una línea antes que dice qué es
+  cada campo.
 - **Procedimientos como pasos numerados** y comandos en bloques de código.
 - **Los ADR se citan por número** ("ADR-024"), sin enlace. El índice al inicio
   de `DECISIONS.md` los lista, cada uno con su título.
