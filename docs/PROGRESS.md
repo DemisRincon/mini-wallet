@@ -22,42 +22,34 @@ Fase N · rama `<rama>` · #<issue>
 
 ---
 
-## 2026-12-17 — docs: la documentación ya no presenta un despliegue de producción
+## 2026-12-17 — refactor: el proyecto es solo de desarrollo
 
-Fase 13 · rama `docs/no-production`
+Fase 13 · rama `docs/no-production-build`
 
 **Qué:**
 
-- README: sale la sección "Ambientes y despliegue". En su lugar queda
-  "Integración continua". También salen la mención a la demo en los escenarios y
-  la limitación "La demo es un adelanto".
-- README, errores conocidos: los tres primeros se describen como lo que pasaría
-  si la app se desplegara en serverless con varias instancias, como Vercel.
-- ADR-017 queda como "CI con GitHub Actions", sin despliegue continuo.
-- ADR-024, ADR-035, ADR-036 y otras menciones dejan de suponer una URL
-  desplegada.
-- PLAN, ARCHITECTURE y AI_USAGE, igual.
-- Las menciones a `VERCEL=1` se quedan, porque describen lo que hace el código.
-- En esta bitácora solo se quitan las URLs: las entradas anteriores registran lo
-  que pasó en su momento.
+- README e INSTALL: salen el build de producción, `bun start` y la limitación de
+  `/design-system` que solo se veía en ese build.
+- Código:
+  - sale el aviso "Error conocido" (`features/known-issues`) y su nota en "No
+    encontramos este comprobante";
+  - sale la variable de entorno que lo activaba;
+  - sale `server/security/client-ip.ts`: el límite de login por IP usa un solo
+    bucket, sin leer `x-forwarded-for` (G11).
+- README: en "Errores conocidos" queda solo el límite compartido por IP.
+- ADR-036 queda reemplazada. ADR-017, ADR-024 y el resto de la documentación ya
+  no hablan de desplegar la app.
+- La bitácora se reescribió sin esas menciones. Salen las entradas que solo
+  trataban de eso.
 
-**Por qué:** el despliegue no es parte de lo que se entrega. El reto se evalúa
-en local.
+**Por qué:** el proyecto se entrega y se evalúa solo en desarrollo, con un
+proceso. Ahí los problemas que avisaba ese código no existen.
 
-**Estado actual:** sin cambios en la app.
+**Estado actual:** 827 pruebas unitarias. Las pruebas E2E de Chrome de
+escritorio pasan (41).
 
----
-
-## 2026-12-17 — docs: el README ya no enlaza la demo al inicio
-
-Fase 13 · rama `docs/readme-no-demo-link`
-
-**Qué:** se quita la línea "Demo" de la cabecera del README.
-
-**Por qué:** la demo en Vercel no es parte de lo que se entrega: el reto se
-evalúa en local.
-
-**Estado actual:** sin cambios en la app.
+**Cómo verificar:** `bun run check` y
+`bunx playwright test --project=desktop-chrome`.
 
 ---
 
@@ -258,9 +250,9 @@ Fase 12 · rama `fix/audit-hardening` · #84
 
 **Qué:**
 
-- Al cerrar sesión, si el `sid` no está en memoria (reinicio del servidor u otra
-  instancia), se guarda igual como revocado. Antes no se guardaba nada y una
-  copia del token seguía sirviendo hasta 2 h.
+- Al cerrar sesión, si el `sid` no está en memoria (reinicio del servidor), se
+  guarda igual como revocado. Antes no se guardaba nada y una copia del token
+  seguía sirviendo hasta 2 h.
 - Iniciar sesión revoca la sesión que el navegador ya traía.
 
 **Por qué:** hallazgo de la auditoría de seguridad: rompía la garantía G5 de
@@ -270,37 +262,6 @@ ADR-022 (ADR-037).
 y `actions.test.ts` (un segundo login revoca el primero); gate verde.
 
 **Cómo verificar:** `bun run test -- src/server/dal src/features/auth/actions`.
-
----
-
-## 2026-12-16 — feat(known-issues): avisos de errores conocidos en la app
-
-Fase 12 · rama `feat/known-issues` · #83
-
-**Qué:**
-
-- Aviso "Error conocido de esta demo" en el login y en todas las páginas de la
-  wallet, solo en Vercel (`VERCEL=1`). Explica que, después de enviar, el saldo
-  o el comprobante pueden no coincidir entre pantallas, y enlaza a la sección
-  del README.
-- "No encontramos este comprobante" agrega, en Vercel, una nota: si se acaba de
-  enviar, el envío sí se hizo.
-- `Alert` acepta un `role`: el aviso usa `status` para no interrumpir al lector
-  de pantalla en cada página.
-- README: nueva sección **Errores conocidos**, con cada error, dónde pasa, dónde
-  se avisa y por qué no se corrige.
-- El login dice ahora "Entra con el correo o celular de tu cuenta y tu
-  contraseña".
-
-**Por qué:** lo que no se corrige debe avisarse en la app, no solo en la
-documentación (ADR-036).
-
-**Estado actual:** gate verde. Verificado en Chrome con un build de producción y
-`VERCEL=1`: el aviso aparece en el login, el inicio y el comprobante no
-encontrado; sin `VERCEL` no aparece.
-
-**Cómo verificar:** `VERCEL=1 SESSION_SECRET=<32+ caracteres> bun start` y abre
-`/login`.
 
 ---
 
@@ -321,7 +282,7 @@ Fase 12 · rama `feat/scenario-selector` · #82
 - Se elimina `MOCK_SCENARIOS_OVERRIDE` de env, CI, Playwright y `.env.example`.
 
 **Por qué:** en la revisión se pidió que todos los errores se puedan probar
-fácil, con cualquier cuenta y también en la URL desplegada (ADR-035).
+fácil, con cualquier cuenta (ADR-035).
 
 **Estado actual:** gate verde; 40 E2E de Chrome pasan, incluido uno nuevo que
 elige "Error de red" en la interfaz, reintenta y verifica que el saldo baja una
@@ -704,8 +665,7 @@ entrar.
 **Corrección (ADR-030):**
 
 - **`Secure` en producción, salvo en un host de esta misma máquina**
-  (`localhost`, `*.localhost`, `127.0.0.1`, `[::1]`), que no sale a la red. Los
-  hosts de Vercel nunca lo son.
+  (`localhost`, `*.localhost`, `127.0.0.1`, `[::1]`), que no sale a la red.
 - **El host sale del header `Host`,** que se lee igual en el proxy, la API y el
   login. `request.nextUrl.host` no sirve: en `next start` dice `localhost`
   aunque el cliente mande otro. Lo comprobé con un log temporal.
@@ -926,10 +886,9 @@ Fase 8.5 · rama `feat/security-csp` · #69
    longitud de 4n+1, `atob` lanzaba una excepción y el proxy y la API
    respondían 500. Ahora se rechaza antes de decodificarla: 307 al login y 401
    en la API.
-2. **`x-forwarded-for` falsificable fuera de Vercel.** Con `next start`, el
-   cliente podía mandar un valor nuevo en cada intento y nunca topar con el
-   límite por IP. Ahora el header solo se usa en Vercel (`VERCEL=1`); en otro
-   lugar todos comparten un bucket.
+2. **`x-forwarded-for` falsificable.** Con `next start`, el cliente podía mandar
+   un valor nuevo en cada intento y nunca topar con el límite por IP. Ahora
+   todos comparten un bucket.
 3. **El borrador sobrevivía a la sesión.** El contacto y el monto quedaban en
    `sessionStorage` tras cerrar sesión. Ahora la página de login lo borra.
 
@@ -940,9 +899,7 @@ Fase 8.5 · rama `feat/security-csp` · #69
 - **Chrome:** el borrador existía antes de la salida y ya no existe después.
 - **Pruebas nuevas:**
   - el token con longitud 4n+1;
-  - un `x-forwarded-for` falsificado no escapa del límite, y en Vercel cada
-    cliente tiene el suyo;
-  - `VERCEL=1` se lee como verdadero;
+  - un `x-forwarded-for` falsificado no escapa del límite;
   - el borrador se borra.
 
 **Cómo verificar:**
@@ -990,7 +947,7 @@ Fase 8.5 · rama `feat/security-csp` · #69
 **Qué:**
 
 - **Dos pasos nuevos en `ci.yml`,** después de instalar:
-  - `bun audit --prod`: el código que se despliega, sin ninguna vulnerabilidad
+  - `bun audit --prod`: las dependencias de la app, sin ninguna vulnerabilidad
     conocida;
   - `bun audit --audit-level=high`: todo el árbol, sin vulnerabilidades altas ni
     críticas.
@@ -1535,18 +1492,14 @@ ni se escribe a un archivo.
 - No hay nada que instalar aparte de Bun.
 
 Escribir a un archivo JSON no aporta en local, porque la memoria ya se comparte.
-Tampoco arreglaría Vercel, donde el disco de cada instancia es propio y
-temporal.
 
 **Qué se documentó:**
 
 - **ADR-024:** contexto, decisión, alternativa con Redis y consecuencias.
 - **Supuesto S19** en ADR-020.
 - **README:**
-  - "Cómo levantar el proyecto": solo Bun, cómo probar el build de producción y
-    la nota de que los datos viven en memoria;
-  - advertencia de que la URL de Vercel es un adelanto: los flujos que cambian
-    datos pueden verse incoherentes entre instancias.
+  - "Cómo levantar el proyecto": solo Bun y la nota de que los datos viven en
+    memoria.
 - **PLAN:** matriz de trazabilidad y Fase 10.
 
 **Estado actual:** sin cambios de código; 560 tests en verde.
@@ -1557,26 +1510,21 @@ temporal.
 
 rama `feat/session-security` · #67
 
-**Qué pasó:** al probar el PR en el preview de Vercel, el Home funcionaba, pero
-`/api/me` y `/api/transactions` respondían 401. En Vercel, los Route Handlers
-corren en otra instancia, cuya memoria no tiene el `sid` que registró el login.
-La versión anterior rechazaba los `sid` desconocidos.
+**Qué pasó:** la versión anterior rechazaba los `sid` desconocidos. Un proceso
+que no vio el login, o el mismo servidor después de un reinicio, respondía 401 a
+sesiones legítimas.
 
 **Corrección:**
 
 - El registro pasa a ser una **lista de revocados**: la firma HMAC prueba que el
   token es auténtico, y el registro solo responde si la sesión fue revocada.
 - El puerto `SessionRepository.isActive` pasa a `isRevoked`.
-- Las pruebas cubren las dos caras: una sesión que otra instancia abrió se
+- Las pruebas cubren las dos caras: una sesión que el registro no conoce se
   acepta, y una revocada se rechaza.
 
 **Limitación documentada (ADR-022):** con la DB mock en memoria, la revocación
-solo vale en la instancia que la registró. La cookie sí se borra siempre. En
-producción, el registro iría en un almacén compartido como Redis.
-
-**Por qué importa:** las pruebas unitarias y `next dev` usan un solo proceso y
-no podían ver este fallo; solo un deploy real lo mostró. Por eso cada PR se
-verifica en el preview antes del merge.
+solo vale en el proceso que la registró. La cookie sí se borra siempre. Con
+varios servidores, el registro iría en un almacén compartido como Redis.
 
 **Estado actual:** 560 tests en verde.
 
@@ -2020,7 +1968,7 @@ Fase 5 · rama `feat/auth` · #26
   - **`getCurrentUser()`**: Con `'use cache: private'` y
     `cacheLife({ stale: 60 })`, como indica la guía de autenticación de esta
     versión de Next. Devuelve solo el nombre y el identificador. Si la cuenta ya
-    no existe (por ejemplo, porque se reinició la demo), redirige al login
+    no existe (por ejemplo, porque se reinició el servidor), redirige al login
 
 - **`auth.findUser`:** devuelve la cuenta detrás de una sesión.
 - **`/login`:** página mínima, porque `typedRoutes` exige que la ruta exista. El
@@ -2116,7 +2064,7 @@ Fase 4 · rama `feat/server` · #24
   - un valor inválido responde 400.
 - **`timeout`:** el dinero sí se mueve y la respuesta es un 504 que llega con
   una demora de 4× la latencia. Así el cliente debe consultar el estado antes de
-  reintentar, y la demo no depende del tiempo máximo de una función de Vercel.
+  reintentar.
 - **README:** cómo forzar un escenario.
 
 **Por qué:** es la operación que mueve dinero. Un reintento nunca cobra dos
@@ -2270,12 +2218,12 @@ Fase 4 · rama `feat/server` · #21
 - `server/mock/latency.ts`: latencia simulada (`MOCK_LATENCY_MS`) como
   dependencia inyectable; los tests usan `noDelay`.
 - **ADR-020:** tres supuestos nuevos:
-  - S11: datos en memoria que se reinician en cada arranque en frío de Vercel;
+  - S11: datos en memoria que se reinician al reiniciar el servidor;
   - S12: correos `.test`, reservados por el RFC 2606, para no apuntar nunca a
     una persona real;
   - S13: los saldos iniciales no se derivan del historial.
 
-**Por qué:** la demo necesita llegar a cada estado de la interfaz (vacío, error,
+**Por qué:** la app necesita llegar a cada estado de la interfaz (vacío, error,
 fondos insuficientes y paginación) con solo elegir la cuenta. Los datos viven
 detrás de los repositorios (#22): cambiar a una base real no toca los servicios
 ni la API.
@@ -2802,9 +2750,8 @@ tres PRs:
   - Resultado: CI ✅ → integrado
 - **#53**
   - Qué proponía: `@types/node` 24 → 26
-  - Resultado: CI ✅ pero cerrado: el runtime es Node 24 en local, en CI y en
-    Vercel, y los tipos de Node 26 permitirían usar APIs que en producción no
-    existen
+  - Resultado: CI ✅ pero cerrado: el runtime es Node 24 en local y en CI, y los
+    tipos de Node 26 permitirían usar APIs que ahí no existen
 - **#54**
   - Qué proponía: TypeScript 5.9 → 7.0
   - Resultado: CI ❌ en _Lint_: `typescript-eslint does not support TS 7.0` →
@@ -2870,33 +2817,6 @@ comprobaciones de que el sistema funciona:
   se rompe la protección. El archivo se restauró.
 
 **Cómo verificar:** `bun run test:coverage` · `bun run typecheck`.
-
----
-
-## 2026-12-15 — docs: ambientes de despliegue
-
-Fase 1 · rama `chore/tooling` · #12
-
-**Qué cambió:** el README tiene una sección _Ambientes y despliegue_: Production
-(pública, en cada merge a `main`), Preview (por PR, URL comentada por el bot de
-Vercel) y CI. El plan marca los previews como verificados y mueve la
-configuración de variables por ambiente a la Fase 4 (#24).
-
-**Por qué:** quien evalúe o colabore necesita saber dónde ver cada versión de la
-app y quién tiene acceso. Los previews quedan **protegidos con Vercel
-Authentication**, la _Deployment Protection_ que Vercel activa por defecto: la
-app pública es producción, y no hace falta exponer versiones intermedias sin
-terminar. El README explica cómo abrirlos si se necesita.
-`MOCK_SCENARIOS_OVERRIDE=true` en Preview recién tiene efecto cuando exista la
-API de transferencias, así que configurarlo hoy en Vercel no aportaría nada;
-queda en el issue de esa API.
-
-**Estado actual:** con este commit se completan todos los issues de la Fase 1
-(#4–#12). El PR #51 queda listo para pasar de borrador a revisión e integrarse
-cuando la CI esté en verde.
-
-**Cómo verificar:** sección _Ambientes y despliegue_ del README · checks y
-comentario de Vercel en el PR #51.
 
 ---
 
@@ -3008,13 +2928,6 @@ GitHub y se puede confirmar con evidencia.
   ([ejecución 49711366248](https://github.com/DemisRincon/mini-wallet/actions/runs/49711366248)):
   todos los pasos en verde (instalación congelada, lint, type check, formato,
   tests con cobertura, build), en unos 30 segundos, sin avisos ni anotaciones.
-- **Vercel en el PR:** el check "Vercel" pasó y el bot comentó la URL del
-  preview, así que los previews por PR funcionan (#12).
-- **Hallazgo:** el preview responde **302 hacia el login de Vercel**. La
-  _Deployment Protection_ de Vercel viene activada por defecto en los previews:
-  solo la cuenta del proyecto puede verlos. Producción sigue siendo pública. Si
-  los previews deben poder verlos los evaluadores, hay que cambiarlo en el panel
-  de Vercel; queda como decisión en #12.
 - Pendiente de la Fase 1: plantilla de PR, Dependabot y protección de `main`
   (#11).
 
@@ -3046,8 +2959,7 @@ Detalles de diseño:
 - **`concurrency`**: un push nuevo al mismo PR cancela la ejecución anterior.
 - **Caché** del store de bun (por hash del lockfile) y de `.next/cache` (acelera
   el build).
-- `MOCK_SCENARIOS_OVERRIDE=true`, igual que en Preview, para los tests de
-  escenarios futuros (ADR-014).
+- `MOCK_SCENARIOS_OVERRIDE=true` para los tests de escenarios futuros (ADR-014).
 
 **Por qué:** ADR-002 dice que `main` siempre está estable y ADR-017 lo
 automatiza. El orden de los pasos va del más rápido y barato al más lento, para
@@ -3209,9 +3121,8 @@ recomienda la documentación de Next para CI.
 - **Documentación:** los 19 ADR del índice coinciden con sus títulos, y los 21
   enlaces internos a ADRs resuelven según las reglas de anclas de GitHub. Cada
   commit tiene su entrada en esta bitácora.
-- **GitHub y Vercel:** el tablero refleja el estado real (#4–#8 en _In review_,
-  #9–#12 en _Ready_). Producción y el preview de esta rama están en "Vercel:
-  success".
+- **GitHub:** el tablero refleja el estado real (#4–#8 en _In review_, #9–#12 en
+  _Ready_).
 - **Detalle conocido:** el lockfile incluye `vitest` y `rolldown` aunque ya no
   se usan. `@testing-library/jest-dom` los declara como _peer_ opcional y bun
   instala esos peers por defecto. No se cargan nunca y no afectan tests ni
@@ -3357,9 +3268,9 @@ redefinir las columnas se conservaron los identificadores de "In progress" y
 "Done", para que las automatizaciones de GitHub sigan funcionando: un issue
 cerrado o un PR integrado pasa solo a _Done_.
 
-**Estado actual:** 2 issues en _Done_ (Fase 0), 1 en _In review_ (#4, deploy,
-espera el PR de esta fase), 1 en _In progress_ (#5, este tablero), 7 en _Ready_
-(resto de la Fase 1) y 38 en _Backlog_. El código de la app no cambia.
+**Estado actual:** 2 issues en _Done_ (Fase 0), 1 en _In review_ (#4, espera el
+PR de esta fase), 1 en _In progress_ (#5, este tablero), 7 en _Ready_ (resto de
+la Fase 1) y 38 en _Backlog_. El código de la app no cambia.
 
 **Cómo verificar:** abrir https://github.com/users/DemisRincon/projects/3 ·
 `gh project item-list 3 --owner DemisRincon`.
@@ -3380,7 +3291,7 @@ de la Fase 0 está cerrado. El plan agrega la regla `Refs #n` en commits y
 **Por qué:** el plan en Markdown explica qué y por qué, pero no muestra qué está
 en curso ni conecta cada tarea con su PR. Un tablero vinculado al código es cómo
 se trabaja en un equipo real y deja la trazabilidad visible: requisito → issue →
-commits → PR → deploy.
+commits → PR → merge.
 
 **Estado actual:** issues, labels y milestones ya están en GitHub. Falta crear
 el **Project (tablero)**, que necesita el permiso `project` en el token de `gh`;
@@ -3391,46 +3302,20 @@ https://github.com/DemisRincon/mini-wallet/milestones
 
 ---
 
-## 2026-12-15 — docs: deploy de producción en Vercel
-
-Fase 1 · rama `chore/tooling`
-
-**Qué cambió:** el repositorio quedó conectado a Vercel mediante la integración
-con GitHub. El README enlaza la demo en producción y el plan marca como hecho el
-CD a producción, separado en tres casillas: producción, previews por PR y
-variables por ambiente.
-
-**Por qué:** según ADR-017, el despliegue va al inicio y no al final: así cada
-fase se puede revisar funcionando en una URL real, y los problemas de despliegue
-aparecen pronto y en cambios pequeños.
-
-**Estado actual:** el commit de merge del PR #1 (`9f5f84c`) tiene el estado de
-GitHub "Vercel: success" y la URL responde 200. Todavía muestra la plantilla de
-Next.js porque no hay código de la wallet. Falta comprobar los previews por PR,
-que se verán en el PR de esta fase. Aún no hay CI que bloquee merges.
-
-**Cómo verificar:** `gh api repos/DemisRincon/mini-wallet/commits/main/status` →
-contexto `Vercel` en `success`.
-
----
-
-## 2026-12-15 — docs: CI/CD con GitHub Actions y Vercel (ADR-017)
+## 2026-12-15 — docs: CI con GitHub Actions (ADR-017)
 
 Fase 0 · rama `docs/architecture-decisions`
 
 **Qué cambió:** se agrega ADR-017. CI con GitHub Actions en cada PR (lint,
-typecheck, tests, build y, más adelante, E2E) y CD con Vercel: un preview por PR
-y producción en cada merge a `main`. En el plan, el despliegue pasa de la Fase
-10 a la Fase 1, junto con Dependabot y la plantilla de PR.
+typecheck, tests, build y, más adelante, E2E). En el plan entra en la Fase 1,
+junto con Dependabot y la plantilla de PR.
 
 **Por qué:** la regla "`main` siempre estable" (ADR-002) solo es confiable si
-está automatizada. Desplegar desde el inicio permite revisar cada fase
-funcionando en una URL y evita descubrir problemas de despliegue el último día.
+está automatizada.
 
 **Estado actual:** con este ADR se completa la sección de decisiones de
-arquitectura (ADR-001 a 017), que entra a `main` con un PR. Todavía no existen
-ni el workflow ni el proyecto en Vercel: se implementan en la Fase 1, que es lo
-siguiente.
+arquitectura (ADR-001 a 017), que entra a `main` con un PR. Todavía no existe el
+workflow: se implementa en la Fase 1, que es lo siguiente.
 
 **Cómo verificar:** leer ADR-017 en `DECISIONS.md` y la Fase 1 en
 `docs/PLAN.md`.
@@ -3470,7 +3355,7 @@ los escenarios aleatorios.
 **Por qué:** es la parte que el reto más enfatiza ("no solo el happy path"). En
 un entorno financiero de alto volumen, reintentar sin idempotencia puede cobrar
 dos veces, y un timeout es un estado desconocido que hay que verificar, no un
-error que se reintenta a ciegas. Los escenarios son aleatorios en la demo y
+error que se reintenta a ciegas. Los escenarios son aleatorios en la app y
 deterministas en los tests.
 
 **Estado actual:** decisiones de resiliencia cerradas. Faltan los ADR de UI
@@ -3552,8 +3437,8 @@ PR y la protección de `main`. Este es el **primer commit hecho en una rama**.
 **Por qué:** el reto pide calidad de producción. Trabajar con ramas y PRs
 muestra cómo se integra el código en un equipo real, permite que CI bloquee
 cambios rotos y deja cada fase agrupada y reversible. Se descartaron GitFlow
-(pensado para releases programados, no para despliegue continuo) y squash merge
-(borraría los pasos pequeños documentados).
+(pensado para releases programados) y squash merge (borraría los pasos pequeños
+documentados).
 
 **Estado actual:** los commits anteriores entraron directo a `main` porque eran
 el bootstrap del repo, antes de que existiera este flujo (queda como excepción

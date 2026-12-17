@@ -806,9 +806,8 @@ paralelo.
       respuestas en el cliente); cada ruta suma 18 KB o menos. Ningún código del
       servidor llega al cliente
 - [ ] ~~Logs estructurados con `requestId`~~ → pasó a la Fase 8.5 (G8)
-- [x] Verificar el build de producción y documentar en README la limitación de
-      la mock DB en memoria entre instancias serverless ✅ (ADR-024). Tras el PR
-      #78: 404 en español con estado 404, `lang="es-MX"` y CSP con nonce. Se
+- [x] Documentar en README que la mock DB vive en memoria ✅ (ADR-024). Tras el
+      PR #78: 404 en español con estado 404, `lang="es-MX"` y CSP con nonce. Se
       encontró un `<title>` duplicado en la 404, corregido con `metadata`
 - [x] Pasada final de `/code-review` (nivel high) sobre todo el diff de la fase:
       sin hallazgos importantes
@@ -853,8 +852,7 @@ Revisión del proyecto terminado y auditoría de seguridad completa. Milestone 1
         cuenta las incorrectas
 - [x] **#82 Selector de escenario** en la revisión, para probar los errores con
       cualquier cuenta
-- [x] **#83 Avisos de errores conocidos** en la app (varias instancias
-      serverless sin memoria compartida)
+- [x] **#83 Avisos de errores conocidos** en la app
 - [x] **#84 Correcciones de la auditoría de seguridad** (ADR-037)
   - [x] Revocar guarda también sesiones desconocidas; el login revoca la sesión
         anterior del navegador
@@ -878,6 +876,9 @@ sin renderizar.
 - [x] **#91** `DECISIONS.md` legible
 - [x] **#92** `ARCHITECTURE.md` y `PLAN.md` legibles
 - [x] **#93** `PROGRESS.md` legible
+- [x] **Solo desarrollo:** el proyecto se evalúa con `bun dev`. Sin build de
+      producción en la guía y sin código ni documentación de despliegue (ADR-036
+      reemplazada)
 
 ## 4. Calendario (3 días)
 

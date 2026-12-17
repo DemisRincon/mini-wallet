@@ -6,7 +6,7 @@ type Sink = (line: string) => void;
 
 /**
  * Structured audit log (ADR-022, G8): one JSON line per security or money event, on
- * stdout, where Vercel and any log collector pick it up. The event types allow only
+ * stdout, where any log collector can pick it up. The event types allow only
  * ids, amounts and codes, so personal data cannot get in by accident.
  */
 export function createAuditLog({

@@ -6,7 +6,6 @@ describe("parseServerEnv", () => {
     expect(parseServerEnv({})).toEqual({
       NODE_ENV: "development",
       MOCK_LATENCY_MS: 600,
-      VERCEL: false,
     });
   });
 
@@ -14,14 +13,11 @@ describe("parseServerEnv", () => {
     const env = parseServerEnv({
       NODE_ENV: "production",
       MOCK_LATENCY_MS: "250",
-      VERCEL: "1",
     });
 
     expect(env).toEqual({
       NODE_ENV: "production",
       MOCK_LATENCY_MS: 250,
-      // Vercel sets VERCEL=1: only there is x-forwarded-for trusted.
-      VERCEL: true,
     });
   });
 

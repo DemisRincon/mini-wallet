@@ -259,8 +259,7 @@ Cada línea: Módulo · S/C: qué es.
   comprobante. Un folio desconocido o ajeno muestra `ReceiptNotFound`, sin
   `notFound()`, que dentro del streaming causaba React #419
 - `components/receipt-not-found.tsx` · S: La misma respuesta para un folio
-  desconocido o ajeno, con enlace a los movimientos; si corre en Vercel
-  (`VERCEL=1`) explica el error conocido (ADR-036)
+  desconocido o ajeno, con enlace a los movimientos
 - `components/transfer-receipt.tsx` · S: Paso 3: monto, destinatario
   enmascarado, fecha y hora, folio, estado y saldo después; "Volver al inicio"
 - `components/share-receipt-button.tsx` · C: Web Share API; si no existe o la
@@ -283,16 +282,6 @@ Cada línea: Módulo · S/C: qué es.
   identificador enmascarado
 - `components/new-contact-form.tsx` · C: Disclosure con formulario propio;
   guarda, agrega y elige
-
-### `features/known-issues/` (ADR-036)
-
-Cada línea: Módulo · S/C: qué es.
-
-- `messages.ts`: Textos de los errores conocidos y el enlace a la sección del
-  README
-- `components/known-issue-banner.tsx` · S: Aviso "Error conocido de esta demo",
-  solo si corre en Vercel (`VERCEL=1`); en el login y en todas las páginas de la
-  wallet
 
 ### `features/design-system/`: solo para la vitrina
 
@@ -415,8 +404,6 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en
   (ADR-022, G2; S18)
 - `security/csp.ts`: `contentSecurityPolicy(nonce)` y `newNonce()`: la política
   de G1, pura para que el proxy la use sin cargar servicios (ADR-029)
-- `security/client-ip.ts`: `clientIp(xff, trust)`: la IP del límite de login. Se
-  confía en `x-forwarded-for` solo si corre en Vercel (`VERCEL=1`) (G11)
 - `audit/audit.ts`: `audit(event, requestId)`: una línea JSON por evento en
   stdout; `pseudonym()` (HMAC) para quien aún no tiene cuenta identificada
   (ADR-022, G8)

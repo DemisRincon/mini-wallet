@@ -4,9 +4,8 @@ import type { MockDb } from "./mock-db.types";
 
 /**
  * In-memory database (ADR-005). Stored on `globalThis` so that `next dev` hot reloads
- * do not wipe the demo data between edits. On Vercel each serverless instance has its
- * own copy and data resets on cold starts: acceptable for a mock, documented in the
- * README. Repositories are the only code that touches it.
+ * do not wipe the demo data between edits. Data resets when the server restarts:
+ * acceptable for a mock, documented in the README (ADR-024). Repositories are the only code that touches it.
  */
 const globalForDb = globalThis as typeof globalThis & { __miniWalletDb?: MockDb };
 

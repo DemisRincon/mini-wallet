@@ -49,8 +49,8 @@ export function isLoopbackHost(host: string | null | undefined): boolean {
  * `Secure` is left off for a production build served on this same machine
  * (`bun start` at http://localhost), which is how the challenge is run. WebKit
  * (Safari) drops a Secure cookie on http://localhost, so sign-in would not stick
- * there; Chrome accepts it. A loopback address never leaves the machine, and
- * Vercel's hosts are never loopback, so there it is always Secure (ADR-022; found
+ * there; Chrome accepts it. A loopback address never leaves the machine; any
+ * other host always gets Secure (ADR-022; found
  * by the WebKit E2E run, ADR-030). A forged Host only changes the attacker's own
  * cookie: a victim's browser sends the real host.
  */

@@ -52,7 +52,7 @@ commit toma o cambia una decisión.
     ADR-034  Login con contraseña y correos acordes al nombre en las cuentas
              demo
     ADR-035  Selector de escenario en la revisión, visible en todos los builds
-    ADR-036  Errores conocidos visibles en la app
+    ADR-036  Errores conocidos visibles en la app (reemplazada)
     ADR-037  Correcciones de la auditoría de seguridad
     ADR-038  bun como gestor de paquetes y ejecutor de scripts
     ADR-039  Documentación legible como texto plano
@@ -341,7 +341,7 @@ queda atado al mock.
 - Para producción se escribe `HttpWalletRepository` o `PostgresWalletRepository`
   sin tocar servicios ni dominio.
 - **Limitación documentada:** la base en memoria se reinicia al reiniciar el
-  servidor y no se comparte entre instancias serverless.
+  servidor y no se comparte entre varios servidores.
 
 ---
 
@@ -764,12 +764,12 @@ test.
   escenarios imposibles de demostrar a pedido.
 - **Escenarios elegidos desde la UI** (un selector visible): contamina el
   producto con controles de depuración.
-- **Mockear la red en el navegador (MSW) también para la demo**: oculta el
+- **Mockear la red en el navegador (MSW) también para la app**: oculta el
   comportamiento real de la API; se reserva MSW para los tests unitarios.
 
 ### Consecuencias
 
-- La demo es aleatoria, como pide el reto; los tests son 100 % reproducibles.
+- La app es aleatoria, como pide el reto; los tests son 100 % reproducibles.
 - Agregar un escenario nuevo es agregar una estrategia y su caso en la UI
   (TypeScript señala dónde, ADR-011).
 - El README documenta cómo forzar cada escenario para revisarlo manualmente.
@@ -785,8 +785,8 @@ test.
     de 4× la latencia
   - Por qué: El cliente no sabe si se cobró y debe **consultar
     `GET /api/transfers/[key]` antes de reintentar**. Se simula con un 504 en
-    lugar de dejar la conexión colgada, porque una función serverless tiene
-    tiempo máximo y la app no debe depender de él
+    lugar de dejar la conexión colgada, porque una petición colgada no tiene un
+    final claro para la persona
 - **`network_error`**
   - ¿Se mueve el dinero?: No
   - Por qué: Falló antes de llegar al servidor; reintentar con la misma clave es
@@ -1016,8 +1016,6 @@ al runtime, Node 24 (#53).
 
 - **Verificar solo en local, sin CI:** depende de que cada quien corra el gate
   antes de integrar; la CI lo vuelve obligatorio.
-- **El despliegue queda fuera del alcance:** el reto se evalúa en local
-  (ADR-024).
 
 ### Consecuencias
 
@@ -1239,8 +1237,7 @@ tabla indica qué cambiaría.
   - Qué cambia si no se cumple: Una regla y un campo `fee`, con el saldo
     validado contra `monto + comisión`
 - **S11.** **Datos de demostración en memoria**: se reinician al reiniciar el
-  servidor y, en serverless, en cada arranque en frío, y cada instancia tiene su
-  propia copia
+  servidor
   - Justificación: El reto permite datos mock. Una base de datos real (Postgres,
     KV) agrega infraestructura y secretos que no aportan a lo que se evalúa. Los
     repositorios aíslan esta decisión (ADR-005)
@@ -1249,12 +1246,12 @@ tabla indica qué cambiaría.
     una base real; los servicios y la API no cambian
 - **S12.** **Cuentas demo con correos `@wallet.test`** y celulares inventados
   - Justificación: `.test` está reservado por el RFC 2606: nunca pertenecerá a
-    una persona real, así que la demo no puede apuntar a una cuenta ajena
+    una persona real, así que la app no puede apuntar a una cuenta ajena
   - Dónde vive: `server/db/seed.ts`
   - Qué cambia si no se cumple: Nada: solo son datos de demostración
 - **S13.** **El saldo inicial de cada cuenta demo no se deriva de su historial**
   - Justificación: El historial semilla existe para mostrar estados (pendiente,
-    fallida, entradas, salidas) y paginación. Cuadrar ambos no aporta a la demo;
+    fallida, entradas, salidas) y paginación. Cuadrar ambos no aporta a la app;
     desde el primer envío, saldo e historial se actualizan juntos
   - Dónde vive: `server/db/seed.ts`
   - Qué cambia si no se cumple: Calcular el saldo inicial como la suma del
@@ -1634,8 +1631,7 @@ antes de los E2E para que los cubran):
   - Decisión: Rate limiting por IP y por identificador (token bucket); responde
     429 con `Retry-After`
   - Por qué: Frena la fuerza bruta y la enumeración. En el mock vive en memoria;
-    en producción iría en Redis, porque las instancias serverless no comparten
-    memoria (limitación documentada)
+    con varios servidores iría en Redis, porque no comparten memoria
 - **G3.** El login revela si una cuenta existe ("No encontramos tu cuenta")
   - Decisión: Un mensaje único que no distingue si la cuenta existe
   - Por qué: Evita la enumeración de usuarios. En un banco real, el siguiente
@@ -1756,17 +1752,15 @@ Se usa el **App Router**.
 >   logout lo revoca. El DAL y la API rechazan un `sid` revocado aunque la firma
 >   sea válida.
 >   - **Por qué lista de revocados y no de permitidos:** la primera versión
->     rechazaba los `sid` desconocidos. En serverless, los Route Handlers corren
->     en otra instancia, que no vio el login, y responderían 401 a sesiones
->     legítimas.
+>     rechazaba los `sid` desconocidos: un proceso que no vio el login
+>     respondería 401 a sesiones legítimas.
 >   - La autenticidad la prueba la firma HMAC; el registro solo responde "¿fue
 >     revocada?".
 >   - **Limitación:** con la DB mock en memoria, una revocación solo la conoce
->     la instancia que la registró. La cookie sí se borra siempre. En
->     producción, el registro iría en un almacén compartido como Redis, y
->     entonces la revocación valdría en todas las instancias.
->   - El proxy solo revisa la firma y la expiración: es optimista, y en
->     serverless puede correr donde el registro no está compartido.
+>     el proceso que la registró. La cookie sí se borra siempre. Con varios
+>     servidores, el registro iría en un almacén compartido como Redis.
+>   - El proxy solo revisa la firma y la expiración: es optimista, y no carga el
+>     registro.
 >   - El módulo `session-cookie.ts` no carga los servicios, para que el proxy no
 >     dependa de la DB.
 > - **Bug corregido.** Antes, una sesión con firma válida pero inútil (cuenta
@@ -1788,10 +1782,8 @@ Se usa el **App Router**.
 >     `next start`, que es como se correrá el reto, el cliente lo controla**
 >     - Riesgo: Con un valor nuevo en cada intento, el límite de login por IP
 >       (G2) no se activaba nunca
->     - Corrección: `server/security/client-ip.ts`: se confía en el header solo
->       en Vercel (`VERCEL=1`), que lo sobrescribe. En otro lugar todos
->       comparten un bucket. El límite por identificador sigue protegiendo cada
->       cuenta
+>     - Corrección: el header no se usa; todos los intentos comparten un bucket.
+>       El límite por identificador sigue protegiendo cada cuenta
 >   - **El borrador de la transferencia (un contacto y un monto) seguía en
 >     `sessionStorage` después de cerrar sesión**
 >     - Riesgo: Datos de la sesión anterior en la pestaña. Otra cuenta no los
@@ -1817,7 +1809,7 @@ Se usa el **App Router**.
 >   - el `console.error` del login fallido ya existía antes de la rama.
 >
 > - **G8 (2026-12-16, Fase 8.5):** auditoría en `server/audit`: una línea JSON
->   por evento en stdout, donde Vercel o cualquier colector la recoge.
+>   por evento en stdout, donde cualquier colector la puede recoger.
 >   - **Eventos:**
 >     - el inicio de sesión: logrado, fallido y bloqueado;
 >     - la salida;
@@ -1842,7 +1834,7 @@ Se usa el **App Router**.
 >     nombre.
 > - **G9 (2026-12-16, Fase 8.5):** dos pasos de `bun audit` en la CI, también
 >   disponibles en local con `bun run audit:deps`.
->   - **`bun audit --prod`:** el código que se despliega no puede tener ninguna
+>   - **`bun audit --prod`:** las dependencias de la app no pueden tener ninguna
 >     vulnerabilidad conocida, de ningún nivel. Hoy: ninguna. La opción no
 >     aparece en `--help` (bun 1.3), pero se respeta: el resultado cambia con
 >     ella, y una opción inventada no lo cambia.
@@ -1934,11 +1926,8 @@ Se usa el **App Router**.
 
 ## ADR-024 — Datos mock en memoria: el proyecto se evalúa en local, sin base de datos
 
-**Estado:** aceptada (2026-12-16) · **Contexto:** issue #71. En una plataforma
-serverless como Vercel, las páginas y los Route Handlers correrían en instancias
-distintas, cada una con su propia copia de la DB mock en memoria. Una
-transferencia hecha por la API no se vería en un Home renderizado en otra
-instancia.
+**Estado:** aceptada (2026-12-16) · **Contexto:** issue #71. El reto pide datos
+mock. Había que decidir dónde viven.
 
 ### Decisión
 
@@ -1949,39 +1938,32 @@ del proyecto es que funcione en la máquina de quien lo evalúa.
 
 - **El enunciado pide datos mock y un README "con instrucciones claras para
   levantar el proyecto":** quien evalúa lo corre en local.
-- **En local hay un solo proceso:** con `bun dev` o con
-  `bun run build && bun start`, las páginas, los Server Actions y los Route
-  Handlers comparten el mismo proceso de Node. Por lo tanto comparten la misma
-  DB (`globalThis.__miniWalletDb`, que además sobrevive al hot reload). Saldo,
-  movimientos, contactos, transferencias y sesiones son coherentes de punta a
-  punta.
+- **Hay un solo proceso:** con `bun dev`, las páginas, los Server Actions y los
+  Route Handlers comparten el mismo proceso de Node. Por lo tanto comparten la
+  misma DB (`globalThis.__miniWalletDb`, que además sobrevive al hot reload).
+  Saldo, movimientos, contactos, transferencias y sesiones son coherentes de
+  punta a punta.
 - **No hace falta instalar nada:** ni Docker, ni base de datos, ni cuentas en
   servicios externos. `bun install && bun dev` basta.
 - **Los E2E (Fase 9) corren contra `next start`,** el mismo modelo de un solo
   proceso.
 - **Escribir los datos en un archivo JSON** no aporta en local, porque la
-  memoria ya los comparte. En serverless tampoco resolvería el problema: el
-  disco de cada instancia es propio y temporal. Además, agregaría escrituras
-  concurrentes al archivo sin ninguna ventaja.
+  memoria ya los comparte. Además, agregaría escrituras concurrentes al archivo
+  sin ninguna ventaja.
 
 ### Alternativas consideradas
 
-- **Redis compartido (por ejemplo, Upstash):** haría coherentes varias
-  instancias. Pero obliga a quien evalúa a configurar un servicio externo y sus
-  credenciales para correr el proyecto, en contra del enunciado. Queda como el
-  paso natural "con más tiempo": basta un adaptador nuevo para los puertos de
-  ADR-005, sin tocar servicios ni UI.
+- **Redis o una base de datos:** obliga a quien evalúa a configurar un servicio
+  externo y sus credenciales para correr el proyecto, en contra del enunciado.
+  Queda como el paso natural "con más tiempo": basta un adaptador nuevo para los
+  puertos de ADR-005, sin tocar servicios ni UI.
 
 ### Consecuencias
 
-- **Desplegada en serverless, la app no sería coherente.** Login, Home y
-  navegación funcionarían; un flujo que modifica datos (enviar dinero y ver el
-  saldo nuevo) podría verse incoherente entre instancias. El README lo advierte.
 - **Los datos se reinician al reiniciar el servidor,** desde la semilla
   determinista (S11).
-- **Las sesiones ya están resueltas para varias instancias:** la firma HMAC
-  basta para probarlas, y el registro funciona como lista de revocados (ADR-022,
-  G5).
+- **Las sesiones no dependen de la memoria para probarse:** la firma HMAC basta,
+  y el registro funciona como lista de revocados (ADR-022, G5).
 - **Supuesto S19** en ADR-020.
 
 ---
@@ -2332,8 +2314,7 @@ bloquea.
   "strict CSP" de Google, que se centra en los scripts. Sonner inyecta su CSS en
   tiempo de ejecución sin nonce, y un CSS inyectado no ejecuta código.
 - **No se usa `upgrade-insecure-requests`:** el reto se evalúa en
-  `http://localhost`, todos los recursos son del mismo origen, y en Vercel HSTS
-  ya obliga a usar HTTPS.
+  `http://localhost` y todos los recursos son del mismo origen.
 
 ### Consecuencias
 
@@ -2372,8 +2353,8 @@ además del CSP de ADR-029.
 - **Un servidor por proyecto, cada uno en su puerto:** `desktop-chrome` en 3210,
   `mobile-chrome` (Pixel 7) en 3211 y `mobile-safari` (iPhone 14) en 3212.
   - **Por qué:** la base de datos vive en memoria (ADR-005) y el límite de login
-    es por servidor. Fuera de Vercel, ese límite junta todas las peticiones en
-    un solo bucket de 20 por minuto (G11).
+    es por servidor. Ese límite junta todas las peticiones en un solo bucket de
+    20 por minuto (G11).
   - **Un solo servidor** mezclaría las transferencias de un proyecto con las de
     otro y agotaría el límite.
   - **Con uno por proyecto,** cada proyecto empieza con los datos semilla y su
@@ -2421,7 +2402,7 @@ además del CSP de ADR-029.
     una cookie `Secure` en `http://localhost`; Chrome la acepta.
   - **Corrección:** se sigue marcando `Secure` en producción, salvo cuando el
     `Host` es de esta misma máquina (`localhost`, `*.localhost`, `127.0.0.1`,
-    `[::1]`), que no sale a la red. Los hosts de Vercel nunca lo son.
+    `[::1]`), que no sale a la red.
   - **El host se lee del header `Host`:** `request.nextUrl.host` en `next start`
     dice `localhost` aunque el cliente mande otro.
   - **Un `Host` falsificado no es un riesgo:** solo cambiaría la cookie del
@@ -2677,48 +2658,13 @@ hasta obtener el resultado que quería.
 
 ## ADR-036 — Errores conocidos visibles en la app
 
-**Estado:** aceptada (2026-12-16) · **Contexto:** Fase 12 (#83), revisión del
-proyecto. Complementa ADR-024.
+**Estado:** reemplazada (2026-12-17) · **Contexto:** Fase 12 (#83).
 
-### Contexto
-
-Con varias instancias serverless, después de enviar dinero el saldo del inicio
-no bajaría y el comprobante saldría como "no encontrado". La causa ya estaba
-documentada (ADR-024, issue #71): las páginas y la API correrían en instancias
-distintas, cada una con su memoria. Pero solo estaba en el README, y quien
-prueba la app no lo lee antes.
-
-Se decidió no agregar Redis ni Postgres: el reto se evalúa en local y sin base
-de datos.
-
-### Decisión
-
-- **Lo que no se corrige se avisa en la app, donde pasa**, con el título "Error
-  conocido". La documentación sola no basta.
-- **Un aviso en el login y en todas las páginas de la wallet**, solo cuando la
-  app corre en Vercel (`VERCEL=1`, que pone la plataforma). En local no aparece,
-  porque ahí el error no existe.
-- **Una nota en "No encontramos este comprobante"** si corre en Vercel: si se
-  acaba de enviar, el envío sí se hizo.
-- **`role="status"`, no `alert`:** el aviso está desde que carga la página;
-  anunciarlo como urgente en cada pantalla cansaría a quien usa lector de
-  pantalla. `Alert` acepta un `role` que reemplaza al que implica el tono.
-- **Una sección "Errores conocidos" en el README** con todos, dónde pasan, dónde
-  se avisan y por qué no se corrigen. El aviso enlaza a ella.
-
-### Alternativas
-
-- **Una base de datos compartida:** corrige el error en vez de avisarlo, pero
-  agrega un servicio externo a un reto que se evalúa en local (ADR-024).
-- **Fijar todo en una sola instancia:** una plataforma serverless no lo
-  garantiza.
-
-### Consecuencias
-
-- Si la app se despliega en Vercel, dice claramente qué esperar y remite a la
-  evaluación en local.
-- Errores sin efecto visible para la persona, como la revocación por instancia,
-  quedan cubiertos por el aviso general y detallados en el README.
+Se agregó un aviso "Error conocido" para problemas que solo aparecían con varios
+procesos del servidor, cada uno con su propia memoria. El proyecto se usa solo
+en desarrollo, con un proceso (ADR-024), así que esos problemas no existen y el
+aviso se eliminó. Los errores que sí existen están en el README, sección
+"Errores conocidos".
 
 ---
 
@@ -2732,16 +2678,16 @@ ADR-022.
 Se hizo una auditoría de seguridad de todo el código, solo leyendo el código
 fuente. Dejó dos hallazgos por validar y varias notas de endurecimiento. Ninguno
 permite leer ni mover dinero de otra persona. Aquí se registra qué se corrigió y
-por qué; lo que no se corrige está en "Errores conocidos" del README (ADR-036).
+por qué; lo que no se corrige está en "Errores conocidos" del README.
 
 ### Decisión
 
 **Sesiones (G5):**
 
 - **Revocar una sesión desconocida la guarda como revocada.** Antes, cerrar
-  sesión después de un reinicio, o en una instancia que no vio el inicio, no
-  guardaba nada; una copia del token seguía sirviendo hasta 2 h. Ahora `revoke`
-  recibe los datos del token ya verificado y guarda la entrada.
+  sesión después de un reinicio del servidor no guardaba nada; una copia del
+  token seguía sirviendo hasta 2 h. Ahora `revoke` recibe los datos del token ya
+  verificado y guarda la entrada.
 - **Iniciar sesión revoca la sesión que el navegador ya tenía.** Así, una copia
   vieja del token deja de servir.
 
@@ -2790,8 +2736,7 @@ por qué; lo que no se corrige está en "Errores conocidos" del README (ADR-036)
 
 ### Consecuencias
 
-- Con varias instancias, la lista de revocadas sigue siendo por instancia (error
-  conocido, ADR-036).
+- La lista de revocadas vive en la memoria del servidor (ADR-024).
 
 ---
 
@@ -2974,9 +2919,8 @@ Cada caso tiene al menos una prueba. Entre paréntesis, dónde está.
 
 - **Backend real con base de datos transaccional** (PostgreSQL): el saldo y el
   movimiento en una sola transacción, con bloqueo por cuenta. Hoy la DB en
-  memoria lo resuelve en un solo proceso; por eso la app no se puede desplegar
-  en varias instancias (ADR-024).
-- **Estado compartido entre instancias** (Redis): rate limit global, sesiones y
+  memoria lo resuelve en un solo proceso (ADR-024).
+- **Estado compartido entre servidores** (Redis): rate limit global, sesiones y
   llaves de idempotencia con TTL.
 - **Autenticación real:** contraseña o passkey, OTP por SMS y confirmación
   reforzada de envíos grandes. Además, detección de fraude.

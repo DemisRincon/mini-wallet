@@ -44,15 +44,6 @@ No hace falta base de datos, Docker ni servicios externos.
 Abre http://localhost:3000. Con `bun dev` no hace falta ninguna variable de
 entorno.
 
-Para el build de producción hace falta `SESSION_SECRET`, porque en modo
-producción la app no arranca con la clave pública de desarrollo (ADR-022):
-
-    bun run build
-    SESSION_SECRET=$(node -e "console.log(crypto.randomBytes(32).toString('base64url'))") bun start
-
-En Windows (PowerShell), el comando de `SESSION_SECRET` está en
-`docs/INSTALL.md`.
-
 **Los datos viven en memoria** (ADR-024):
 
 - En local, las páginas y la API comparten el mismo proceso: saldo, movimientos,
@@ -283,15 +274,14 @@ variable está mal.
 
 - `MOCK_LATENCY_MS` (por defecto `600`): latencia artificial de los servicios
   mock, en milisegundos (0 a 10000).
-- `SESSION_SECRET` (sin valor por defecto): clave de 32 caracteres o más que
-  firma la cookie de sesión. Obligatoria con `bun start`. Con `bun dev` y en las
-  pruebas se usa una clave fija y pública.
+- `SESSION_SECRET`: clave de 32 caracteres o más que firma la cookie de sesión.
+  Con `bun dev` y en las pruebas se usa una clave fija y pública, así que no
+  hace falta definirla.
 
 ## 13. Scripts
 
     bun dev                  servidor de desarrollo
-    bun run build            build de producción
-    bun start                servidor de producción (pide SESSION_SECRET)
+    bun run build            compila la app
     bun run lint             ESLint, sin warnings permitidos
     bun run lint:fix         corrige lo que ESLint puede arreglar solo
     bun run typecheck        genera los tipos de Next y revisa los tipos
@@ -309,45 +299,15 @@ Safari (WebKit) solo corre en la CI (ADR-030).
 
 ## 14. Errores conocidos
 
-Estos problemas no se corrigen en esta entrega. Los tres primeros no pasan en
-local: solo aparecerían si la app se desplegara en una plataforma serverless con
-varias instancias, como Vercel. Si eso pasa, la app los avisa en pantalla con
-"Error conocido" (ADR-036).
+Estos problemas no se corrigen en esta entrega.
 
-**1. Después de enviar, el saldo o el comprobante no coinciden.**
-
-- Qué pasa: el saldo del inicio no baja, o el comprobante sale como "no
-  encontrado".
-- Cuándo: con varias instancias, porque las páginas y la API correrían en
-  instancias distintas, cada una con su propia memoria.
-- Aviso en la app: en el login, en todas las páginas y en "No encontramos este
-  comprobante".
-- Por qué no se corrige: pide una base de datos compartida, y el reto se evalúa
-  en local, sin base de datos (ADR-024).
-
-**2. Cerrar sesión no revoca la sesión en otras instancias.**
-
-- Qué pasa: el navegador borra la cookie, pero una copia del token sigue
-  sirviendo hasta que vence (15 minutos sin uso, 2 horas en total).
-- Cuándo: con varias instancias.
-- Aviso en la app: el aviso general.
-- Por qué no se corrige: la lista de sesiones revocadas vive en la memoria de
-  cada instancia. Compartirla pide la misma base de datos.
-
-**3. Los límites de intentos se cuentan por instancia.**
-
-- Cuándo: con varias instancias.
-- Aviso en la app: el aviso general.
-- Por qué no se corrige: también viven en memoria.
-
-**4. En local, el límite de intentos por IP es uno para todos.**
+**El límite de intentos por IP es uno para todos.**
 
 - Qué pasa: muchos intentos fallidos de una persona frenan el login de las demás
   durante un minuto.
-- Cuándo: con `bun dev` o `bun start`.
-- Aviso en la app: no aplica; en local evalúa una sola persona.
 - Por qué no se corrige: sin un proxy de confianza, el cliente escribe
-  `x-forwarded-for`. Confiar en él permitiría saltarse el límite (G11).
+  `x-forwarded-for`. Confiar en él permitiría saltarse el límite (G11). Se
+  evalúa en local, con una sola persona.
 
 ## 15. Limitaciones
 
@@ -357,9 +317,6 @@ varias instancias, como Vercel. Si eso pasa, la app los avisa en pantalla con
 - **Solo español de México y MXN**, sin i18n (ADR-020).
 - **WebKit no corre en local en Windows** con Smart App Control; corre en la CI
   (ADR-030).
-- **`/design-system` en el build de producción** muestra la página 404 con
-  estado 200: Next ya no puede cambiar el estado una vez que empezó el
-  streaming. La página no se indexa.
 
 Lo que haría con más tiempo está en `DECISIONS.md`, sección "Qué haría diferente
 con más tiempo".

@@ -76,23 +76,7 @@ contraseña aparecen en la pantalla de login y en el README.
 `bun install --frozen-lockfile`, que falla si el lockfile no coincide con
 `package.json`.
 
-## 4. (Opcional) Build de producción
-
-En producción la app no arranca con la clave pública de desarrollo, así que hay
-que darle una clave propia.
-
-macOS y Linux:
-
-    bun run build
-    SESSION_SECRET=$(node -e "console.log(crypto.randomBytes(32).toString('base64url'))") bun start
-
-Windows (PowerShell):
-
-    bun run build
-    $env:SESSION_SECRET = node -e "console.log(crypto.randomBytes(32).toString('base64url'))"
-    bun start
-
-## 5. (Opcional) Pruebas
+## 4. (Opcional) Pruebas
 
     bun run check       # lint, tipos, formato, pruebas unitarias y build
     bunx playwright install chromium
