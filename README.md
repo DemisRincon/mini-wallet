@@ -299,45 +299,15 @@ Safari (WebKit) solo corre en la CI (ADR-030).
 
 ## 14. Errores conocidos
 
-Estos problemas no se corrigen en esta entrega. Los tres primeros no pasan en
-local: solo aparecerían si la app se desplegara en una plataforma serverless con
-varias instancias, como Vercel. Si eso pasa, la app los avisa en pantalla con
-"Error conocido" (ADR-036).
+Estos problemas no se corrigen en esta entrega.
 
-**1. Después de enviar, el saldo o el comprobante no coinciden.**
-
-- Qué pasa: el saldo del inicio no baja, o el comprobante sale como "no
-  encontrado".
-- Cuándo: con varias instancias, porque las páginas y la API correrían en
-  instancias distintas, cada una con su propia memoria.
-- Aviso en la app: en el login, en todas las páginas y en "No encontramos este
-  comprobante".
-- Por qué no se corrige: pide una base de datos compartida, y el reto se evalúa
-  en local, sin base de datos (ADR-024).
-
-**2. Cerrar sesión no revoca la sesión en otras instancias.**
-
-- Qué pasa: el navegador borra la cookie, pero una copia del token sigue
-  sirviendo hasta que vence (15 minutos sin uso, 2 horas en total).
-- Cuándo: con varias instancias.
-- Aviso en la app: el aviso general.
-- Por qué no se corrige: la lista de sesiones revocadas vive en la memoria de
-  cada instancia. Compartirla pide la misma base de datos.
-
-**3. Los límites de intentos se cuentan por instancia.**
-
-- Cuándo: con varias instancias.
-- Aviso en la app: el aviso general.
-- Por qué no se corrige: también viven en memoria.
-
-**4. En local, el límite de intentos por IP es uno para todos.**
+**El límite de intentos por IP es uno para todos.**
 
 - Qué pasa: muchos intentos fallidos de una persona frenan el login de las demás
   durante un minuto.
-- Cuándo: con `bun dev`.
-- Aviso en la app: no aplica; en local evalúa una sola persona.
 - Por qué no se corrige: sin un proxy de confianza, el cliente escribe
-  `x-forwarded-for`. Confiar en él permitiría saltarse el límite (G11).
+  `x-forwarded-for`. Confiar en él permitiría saltarse el límite (G11). Se
+  evalúa en local, con una sola persona.
 
 ## 15. Limitaciones
 

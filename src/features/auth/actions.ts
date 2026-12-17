@@ -1,18 +1,18 @@
 "use server";
 
 import type { Route } from "next";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { audit, pseudonym } from "@/server/audit/audit";
 import { createSession, deleteSession } from "@/server/auth/session";
 import { getServices } from "@/server/container";
-import { env } from "@/server/env";
-import { clientIp } from "@/server/security/client-ip";
 import { getLimits, minutesText } from "@/server/security/limits";
 import { loginErrorMessages, tooManyAttemptsMessage } from "./messages";
 import { safeReturnTo } from "./return-to";
 import { loginSchema } from "./schemas";
 import type { LoginState } from "./auth.types";
+
+/** Every sign-in attempt shares one per-IP bucket (G11). */
+const SHARED_BUCKET = "shared";
 
 /**
  * Sign-in Server Action (ADR-004): works without JavaScript and is used by the form
@@ -38,13 +38,15 @@ export async function login(previous: LoginState, formData: FormData): Promise<L
     };
   }
 
-  // Rate limits (ADR-022, G2): per IP for bursts, per identifier for guessing one
-  // account from many IPs. Checked before the lookup, so a blocked attempt learns nothing.
+  // Rate limits (ADR-022, G2): one shared bucket for bursts, per identifier for guessing
+  // one account. Checked before the lookup, so a blocked attempt learns nothing.
+  // `x-forwarded-for` is not used: without a trusted proxy the client writes it, and a
+  // new value on every attempt would escape the limit (G11).
   const now = Date.now();
   const limits = getLimits();
   const identifierKey = `${parsed.data.identifier.kind}:${parsed.data.identifier.value}`;
   const blocked = [
-    limits.loginPerIp.hit(clientIp((await headers()).get("x-forwarded-for"), env.VERCEL), now),
+    limits.loginPerIp.hit(SHARED_BUCKET, now),
     limits.loginFailuresPerIdentifier.check(identifierKey, now),
   ].find((result) => !result.allowed);
   if (blocked && !blocked.allowed) {

@@ -11,13 +11,8 @@ const serverEnvSchema = z.object({
   /** Artificial latency added by the mock services, in milliseconds. */
   MOCK_LATENCY_MS: z.coerce.number().int().min(0).max(10_000).default(600),
   /**
-   * "1" on Vercel, set by the platform. Only there is `x-forwarded-for` trustworthy
-   * for the per-IP login limit (server/security/client-ip.ts).
-   */
-  VERCEL: z.stringbool().default(false),
-  /**
-   * Key that signs the session cookie (HMAC-SHA256). Required in production, where
-   * Vercel injects it; development and tests fall back to a fixed, public key.
+   * Key that signs the session cookie (HMAC-SHA256). Required when NODE_ENV is
+   * production; development and tests fall back to a fixed, public key.
    */
   SESSION_SECRET: z.string().min(32).optional(),
 });

@@ -67,7 +67,7 @@ describe("isLoopbackHost", () => {
     ["app.localhost:3000", true],
     ["127.0.0.1:3000", true],
     ["[::1]:3000", true],
-    ["mini-wallet-zeta.vercel.app", false],
+    ["wallet.example.com", false],
     ["localhost.evil.example", false],
     ["127.0.0.1.evil.example", false],
     ["", false],

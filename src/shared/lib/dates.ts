@@ -1,6 +1,6 @@
 /**
  * Dates are shown in Mexico City time (ADR-020, S16) whatever the server's or the
- * browser's zone: Vercel renders in UTC and a visitor could be anywhere, and the
+ * browser's zone: a server may render in UTC and a visitor could be anywhere, and the
  * same transaction must never read "Hoy" on the server and "Ayer" in the browser
  * (a hydration mismatch). Mexico has no daylight saving time since 2022.
  */

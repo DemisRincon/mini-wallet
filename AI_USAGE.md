@@ -76,11 +76,8 @@ descartadas.
   fue una reestructuración completa (ADR-021) y `docs/ARCHITECTURE.md`.
 - **Supuestos sin justificar:** pedí documentar cada uno (ADR-020, supuestos S1
   a S20).
-- **La DB:** la IA buscaba cómo hacer coherentes los datos entre varias
-  instancias serverless. Le señalé que el enunciado dice que el proyecto se
-  corre en local. El análisis mostró que en local la memoria ya comparte los
-  datos, así que quedaron en memoria, con la limitación de varias instancias
-  documentada (ADR-024).
+- **La DB:** pedí que el proyecto funcione sin base de datos, porque el
+  enunciado dice que se corre en local. Los datos quedaron en memoria (ADR-024).
 - **Verificar antes de seguir:** varias veces pedí verificar todo antes de
   avanzar de fase.
 - **Revisión de la Fase 12:** al probar la app vi que los correos no
@@ -89,8 +86,8 @@ descartadas.
   pudieran probar con cualquier cuenta. Elegí:
   - una contraseña común y visible para las cuentas demo (ADR-034);
   - un selector de escenario en la revisión (ADR-035);
-  - no agregar base de datos y, a cambio, que lo que no se corrige se avise en
-    la app como "Error conocido" (ADR-036).
+  - no agregar base de datos y usar el proyecto solo en desarrollo, con un
+    proceso, donde saldo y comprobante siempre coinciden (ADR-024, ADR-036).
 - **Una auditoría exhaustiva** por tratarse de una app bancaria; sus
   correcciones están en ADR-037.
 - **Justificar bun** y dar una guía de instalación (ADR-038).
