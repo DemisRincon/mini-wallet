@@ -13,7 +13,7 @@ export const toTransactionDto = (t: Transaction): TransactionDto => ({
   amount: t.amount,
   status: t.status,
   createdAt: t.createdAt,
-  counterparty: { name: t.counterparty.name, identifier: t.counterparty.identifier },
+  counterparty: { name: t.counterparty.name },
 });
 
 export const toContactDto = (c: Contact): ContactDto => ({

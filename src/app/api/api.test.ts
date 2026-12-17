@@ -53,7 +53,8 @@ describe("every endpoint", () => {
   it("answers 401 to a revoked session, and serves one this instance never saw (G5)", async () => {
     const cookie = await sessionFor("usr_demo");
     const claims = await verifySessionToken(cookie.split("=")[1], sessionSecret());
-    await getServices().auth.endSession(claims?.sid ?? "", new Date());
+    if (!claims) throw new Error("no claims");
+    await getServices().auth.endSession(claims, new Date());
     await expectProblem(await call(meRoute.GET, "/api/me", { cookie }), 401, "UNAUTHORIZED");
 
     // Another serverless instance signed this person in: the signature is the proof.
@@ -141,6 +142,15 @@ describe("GET /api/transactions", () => {
     expect(pages).toBe(3);
     expect(ids).toHaveLength(24);
     expect(new Set(ids).size).toBe(24);
+  });
+
+  it("names the other person and nothing more: no email or phone (G6)", async () => {
+    const response = await call(transactionsRoute.GET, "/api/transactions", {
+      cookie: await sessionFor("usr_demo"),
+    });
+    const { items } = (await response.json()) as { items: { counterparty: object }[] };
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) expect(Object.keys(item.counterparty)).toEqual(["name"]);
   });
 
   it("uses a page of 20 by default", async () => {

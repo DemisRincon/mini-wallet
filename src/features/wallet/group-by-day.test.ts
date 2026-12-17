@@ -11,7 +11,7 @@ const tx = (id: string, createdAt: string) =>
     direction: "outgoing",
     amount: 100,
     status: "completed",
-    counterparty: { name: "Luis Pérez", identifier: { kind: "phone", value: "5534567890" } },
+    counterparty: { name: "Luis Pérez" },
   }) as unknown as Transaction;
 
 describe("groupByDay", () => {

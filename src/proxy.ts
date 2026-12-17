@@ -18,8 +18,10 @@ const isWalletPath = (pathname: string) =>
  * - Signed out on a wallet page → `/login?returnTo=…` (307, no shell streamed first).
  * - A session that ended (idle or too old) → the same, with `reason=expired`, and the
  *   cookie is cleared so the login page can explain it (ADR-022, G4).
- * - `/login?reason=expired` is always let through with the cookie cleared: the DAL
- *   sends a revoked session there, and bouncing it back to /home would loop.
+ * - `/login?reason=expired` is always let through, never bounced back to /home: the
+ *   DAL sends a revoked session there, and that would loop. The cookie is cleared,
+ *   except when another site sent the person there with a live session: a link
+ *   elsewhere must not sign anyone out (ADR-037).
  * - A live session on a page is activity: its idle expiry moves forward.
  * - Every page gets a Content-Security-Policy with a fresh nonce (ADR-029, G1). Next
  *   reads it from the request header and puts it on its own scripts.
@@ -30,7 +32,8 @@ export async function proxy(request: NextRequest) {
   const { session, ended } = await peekSession(request, now);
 
   if (pathname === "/login" && searchParams.get("reason") === "expired") {
-    return clearSession(withCsp(request));
+    const response = withCsp(request);
+    return session && isCrossSite(request) ? response : clearSession(response);
   }
 
   if (pathname === "/") {
@@ -71,15 +74,23 @@ function withCsp(request: NextRequest): NextResponse {
   return response;
 }
 
+/**
+ * Sec-Fetch-Site says who started the navigation. Our own redirects are same-origin,
+ * a typed URL is "none". A browser that does not send it keeps the old behavior.
+ */
+function isCrossSite(request: NextRequest): boolean {
+  const site = request.headers.get("sec-fetch-site");
+  return site !== null && site !== "same-origin" && site !== "none";
+}
+
 function clearSession(response: NextResponse): NextResponse {
   response.cookies.delete(SESSION_COOKIE);
   return response;
 }
 
 export const config = {
-  // Every page (for the CSP). Not the API, which answers JSON and its own 401s, nor
-  // static files, which carry no scripts of their own.
-  matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|webp|ico|txt|xml)$).*)",
-  ],
+  // Every page (for the CSP). Not the API (`/api` and below), which answers JSON and
+  // its own 401s, nor Next's static files and the favicon. Exact prefixes: a page
+  // named `/apidocs` or ending in `.txt` still gets the CSP (ADR-037).
+  matcher: ["/((?!api(?:/|$)|_next/static/|_next/image|favicon\\.ico$).*)"],
 };

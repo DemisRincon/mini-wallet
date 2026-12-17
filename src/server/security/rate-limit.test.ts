@@ -55,4 +55,21 @@ describe("minutesText", () => {
   ])("%i ms → %s", (ms, text) => {
     expect(minutesText(ms)).toBe(text);
   });
+
+  it("drops keys that went idle, so one-off keys do not pile up (ADR-037)", () => {
+    const limiter = createRateLimiter({ limit: 3, windowMs: 1_000 });
+    for (let i = 0; i < 50; i += 1) limiter.record(`one-off-${i}`, 0);
+    expect(limiter.size()).toBe(50);
+
+    limiter.record("later", 1_500);
+    expect(limiter.size()).toBe(1);
+  });
+
+  it("keeps a key that still has events inside its window", () => {
+    const limiter = createRateLimiter({ limit: 3, windowMs: 1_000 });
+    limiter.record("recent", 900);
+    limiter.record("other", 1_500);
+    expect(limiter.check("recent", 1_500)).toEqual({ allowed: true });
+    expect(limiter.size()).toBe(2);
+  });
 });

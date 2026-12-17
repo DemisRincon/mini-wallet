@@ -116,12 +116,12 @@ export function inMemoryRepositories(db: MockDb) {
       const outgoing: Transaction = {
         ...base,
         direction: "outgoing",
-        counterparty: { name: recipient.name, identifier: recipient.identifier },
+        counterparty: { name: recipient.name },
       };
       const incoming: Transaction = {
         ...base,
         direction: "incoming",
-        counterparty: { name: sender.user.name, identifier: sender.user.identifier },
+        counterparty: { name: sender.user.name },
       };
 
       sender.balance = debited.value;
@@ -157,9 +157,17 @@ export function inMemoryRepositories(db: MockDb) {
     async isRevoked(sid) {
       return (db.sessions.get(sid)?.revokedAt ?? null) !== null;
     },
-    async revoke(sid, at) {
-      const session = db.sessions.get(sid);
-      if (session && session.revokedAt === null) session.revokedAt = at.toISOString();
+    async revoke(sid, { userId, issuedAt }, at) {
+      const known = db.sessions.get(sid);
+      if (known) {
+        known.revokedAt ??= at.toISOString();
+        return;
+      }
+      db.sessions.set(sid, {
+        userId,
+        issuedAt: issuedAt.toISOString(),
+        revokedAt: at.toISOString(),
+      });
     },
   };
 

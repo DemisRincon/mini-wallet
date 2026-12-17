@@ -14,6 +14,8 @@ describe("safeReturnTo", () => {
   it.each([
     ["an absolute URL", "https://evil.example/home"],
     ["a protocol-relative URL", "//evil.example"],
+    ["a dot segment that normalizes to //host", "/.//evil.example"],
+    ["a parent segment that normalizes to //host", "/a/..//evil.example"],
     ["a backslash trick", "/\\evil.example"],
     ["a javascript: URL", "javascript:alert(1)"],
     ["a tab inside the host", "/\t/evil.example"],

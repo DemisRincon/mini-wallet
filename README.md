@@ -25,7 +25,7 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Fase**                    | Completo: las fases 1 a 11 del [plan](docs/PLAN.md)                                                                                                                 |
 | **Qué se puede probar hoy** | El flujo completo, del login al comprobante, con los cinco escenarios, modo claro y oscuro, en escritorio y móvil                                                   |
-| **Decisiones**              | 36 ADRs en [`DECISIONS.md`](DECISIONS.md), más casos límite y "qué haría diferente"                                                                                 |
+| **Decisiones**              | 37 ADRs en [`DECISIONS.md`](DECISIONS.md), más casos límite y "qué haría diferente"                                                                                 |
 | **En curso**                | Fase 12, correcciones de la revisión: login con contraseña (#81), selector de escenarios (#82), avisos de errores conocidos (#83) y la auditoría de seguridad (#84) |
 
 ### ¿Por qué en español?
@@ -57,13 +57,13 @@ bun install
 bun dev
 ```
 
-Abrir http://localhost:3000. Ninguna variable de entorno es necesaria en local ([Variables de entorno](#variables-de-entorno)).
+Abrir http://localhost:3000. Con `bun dev` ninguna variable de entorno es necesaria ([Variables de entorno](#variables-de-entorno)).
 
-Para probar el build de producción en local:
+Para probar el build de producción en local hace falta `SESSION_SECRET`: en producción la app no arranca con la clave pública de desarrollo (ADR-022).
 
 ```bash
 bun run build
-bun start
+SESSION_SECRET=$(node -e "console.log(crypto.randomBytes(32).toString('base64url'))") bun start
 ```
 
 **Los datos viven en memoria** ([ADR-024](DECISIONS.md#adr-024--datos-mock-en-memoria-el-proyecto-se-evalúa-en-local-sin-base-de-datos)):

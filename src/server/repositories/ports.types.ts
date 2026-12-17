@@ -69,6 +69,10 @@ export type SessionRepository = {
   create(sid: string, session: { userId: UserId; issuedAt: Date }): Promise<void>;
   /** Whether `sid` was revoked. */
   isRevoked(sid: string): Promise<boolean>;
-  /** Idempotent: revoking twice, or an unknown id, does nothing. */
-  revoke(sid: string, at: Date): Promise<void>;
+  /**
+   * Idempotent. An id this store never saw (after a restart, or a sign-in on another
+   * instance) is stored as revoked too: the token is authentic, so without this entry
+   * it would keep working until it expires (ADR-022, G5).
+   */
+  revoke(sid: string, session: { userId: UserId; issuedAt: Date }, at: Date): Promise<void>;
 };

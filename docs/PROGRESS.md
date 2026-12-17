@@ -15,6 +15,55 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — fix(security): returnTo normalizado, movimientos sin identificador, limitador y repositorio · Fase 12 · rama `fix/audit-hardening` · #84
+
+**Qué:**
+
+- `safeReturnTo` revisa la ruta ya normalizada: `/.//evil.example` terminaba en `//evil.example`, una redirección abierta después del login.
+- Los movimientos solo llevan el nombre de la otra persona. El correo o celular ya no se guarda en el movimiento ni sale por `GET /api/transactions`.
+- El limitador de intentos borra las llaves inactivas una vez por ventana.
+- `Cache-Control: private, no-store` explícito en `/home` y `/transfer/*`, con un E2E que lo revisa.
+- `.gitignore` ignora llaves y certificados; se quita `ignoreScripts`, que nadie lee, de `package.json`; el README explica que `bun start` necesita `SESSION_SECRET`.
+
+**Por qué:** hallazgos y notas de la auditoría de seguridad (ADR-037).
+
+**Estado actual:** pruebas nuevas para cada cambio; gate y E2E de Chrome verdes.
+
+**Cómo verificar:** `bun run test -- src/features/auth/return-to src/server/security src/app/api`.
+
+---
+
+## 2026-12-16 — fix(proxy): matcher con prefijos exactos y sin cierre de sesión desde otro sitio · Fase 12 · rama `fix/audit-hardening` · #84
+
+**Qué:**
+
+- El matcher del proxy excluye `/api` y lo que va debajo, `_next/static/`, `_next/image` y `favicon.ico`. Ya no se salta páginas que empiecen con "api" o terminen en `.txt` o `.png`, que se quedaban sin CSP.
+- `/login?reason=expired` ya no borra la cookie si un enlace de otro sitio llega con una sesión viva (`Sec-Fetch-Site: cross-site`). Las redirecciones propias siguen limpiándola.
+- `Secure` según el Host se mantiene; la razón está en ADR-037.
+
+**Por qué:** notas de endurecimiento de la auditoría de seguridad (ADR-037).
+
+**Estado actual:** 31 pruebas del proxy, con casos nuevos del matcher y de `Sec-Fetch-Site`; gate y E2E de Chrome verdes.
+
+**Cómo verificar:** `bun run test -- src/proxy`.
+
+---
+
+## 2026-12-16 — fix(auth): revocar sesiones desconocidas y la anterior al iniciar sesión · Fase 12 · rama `fix/audit-hardening` · #84
+
+**Qué:**
+
+- Al cerrar sesión, si el `sid` no está en memoria (reinicio del servidor u otra instancia), se guarda igual como revocado. Antes no se guardaba nada y una copia del token seguía sirviendo hasta 2 h.
+- Iniciar sesión revoca la sesión que el navegador ya traía.
+
+**Por qué:** hallazgo de la auditoría de seguridad: rompía la garantía G5 de ADR-022 (ADR-037).
+
+**Estado actual:** pruebas nuevas en `dal.test.ts` (sesión desconocida revocada) y `actions.test.ts` (un segundo login revoca el primero); gate verde.
+
+**Cómo verificar:** `bun run test -- src/server/dal src/features/auth/actions`.
+
+---
+
 ## 2026-12-16 — feat(known-issues): avisos de errores conocidos en la app · Fase 12 · rama `feat/known-issues` · #83
 
 **Qué:**

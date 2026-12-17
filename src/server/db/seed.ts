@@ -161,7 +161,7 @@ function history(
       status,
       // Every ~7 hours back from now: the first ones read as "Hoy" and "Ayer".
       createdAt: new Date(now.getTime() - (index * 7 + 1) * HOURS).toISOString(),
-      counterparty: { name: counterparty.name, identifier: identifier(counterparty.phone) },
+      counterparty: { name: counterparty.name },
     };
     return direction === "incoming" ? { ...base, direction } : { ...base, direction };
   });

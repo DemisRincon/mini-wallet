@@ -1,4 +1,3 @@
-import type { Identifier } from "./identity/identifier.types";
 import type { Cents } from "./money/money.types";
 import type { TransferId } from "./shared/ids.types";
 
@@ -11,7 +10,11 @@ type TransactionBase = {
   readonly status: TransactionStatus;
   /** ISO 8601, UTC. */
   readonly createdAt: string;
-  readonly counterparty: { readonly name: string; readonly identifier: Identifier };
+  /**
+   * Only the name: the list shows nothing else, so the other person's email or phone
+   * never leaves the server (data minimization, ADR-022 G6, ADR-037).
+   */
+  readonly counterparty: { readonly name: string };
 };
 
 /** Discriminated by `direction` (ADR-011): the UI switches on it exhaustively. */

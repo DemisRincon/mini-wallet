@@ -40,6 +40,7 @@ Registro de decisiones en formato ADR (_Architecture Decision Record_): contexto
 | [034](#adr-034--login-con-contraseña-y-correos-acordes-al-nombre-en-las-cuentas-demo)                               | Login con contraseña y correos acordes al nombre en las cuentas demo                | Aceptada                          |
 | [035](#adr-035--selector-de-escenario-en-la-revisión-visible-también-en-producción)                                 | Selector de escenario en la revisión, visible también en producción                 | Aceptada                          |
 | [036](#adr-036--errores-conocidos-visibles-en-la-app)                                                               | Errores conocidos visibles en la app                                                | Aceptada                          |
+| [037](#adr-037--correcciones-de-la-auditoría-de-seguridad)                                                          | Correcciones de la auditoría de seguridad                                           | Aceptada                          |
 | [—](#casos-límite-considerados)                                                                                     | Casos límite considerados, y dónde está la prueba de cada uno                       | —                                 |
 | [—](#qué-haría-diferente-con-más-tiempo)                                                                            | Qué haría diferente con más tiempo                                                  | —                                 |
 
@@ -1546,6 +1547,50 @@ Se decidió no agregar Redis ni Postgres: el reto se evalúa en local y sin base
 
 - La URL desplegada dice claramente qué esperar, y remite a la evaluación en local.
 - Errores sin efecto visible para la persona, como la revocación por instancia, quedan cubiertos por el aviso general y detallados en el README.
+
+---
+
+## ADR-037 — Correcciones de la auditoría de seguridad
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** Fase 12 (#84). Completa ADR-022.
+
+### Contexto
+
+Se hizo una auditoría de seguridad de todo el código, solo leyendo el código fuente: no se probaron servicios desplegados. Dejó dos hallazgos por validar y varias notas de endurecimiento. Ninguno permite leer ni mover dinero de otra persona. Aquí se registra qué se corrigió y por qué; lo que no se corrige está en "Errores conocidos" del README (ADR-036).
+
+### Decisión
+
+**Sesiones (G5):**
+
+- **Revocar una sesión desconocida la guarda como revocada.** Antes, cerrar sesión después de un reinicio, o en una instancia que no vio el inicio, no guardaba nada; una copia del token seguía sirviendo hasta 2 h. Ahora `revoke` recibe los datos del token ya verificado y guarda la entrada.
+- **Iniciar sesión revoca la sesión que el navegador ya tenía.** Así, una copia vieja del token deja de servir.
+
+**Proxy:**
+
+- **El matcher excluye prefijos exactos:** `/api` y lo que va debajo, `_next/static/`, `_next/image` y `favicon.ico`. Antes, una página llamada `/apidocs` o una ruta que terminara en `.txt` o `.png` se quedaba sin CSP.
+- **Un enlace de otro sitio a `/login?reason=expired` ya no cierra la sesión.** Con una sesión viva y `Sec-Fetch-Site: cross-site`, la cookie no se borra. La página se muestra igual y no se redirige a `/home`, porque una sesión revocada entraría en un ciclo con el DAL. Las redirecciones propias son `same-origin` y siguen limpiando la cookie.
+- **Se mantiene `Secure` según el Host.** La cookie no lleva `Secure` en `localhost` para que Safari la guarde con `bun start` sobre http. Un Host falsificado solo cambia la cookie de quien lo falsifica: el navegador de otra persona manda el host real. Moverlo a una variable rompería la evaluación local en Safari.
+
+**Datos y entradas:**
+
+- **`safeReturnTo` revisa la ruta ya normalizada.** `/.//evil.example` pasaba los filtros y `new URL` lo convertía en `//evil.example`: el navegador lo lee como otro sitio, y era una redirección abierta después del login.
+- **Los movimientos ya no traen el correo ni el celular de la otra persona.** La lista solo muestra el nombre; ahora el dominio, el contrato y la API tampoco guardan ni envían el identificador (minimización de datos, G6).
+- **El limitador de intentos borra las llaves inactivas** una vez por ventana. Antes, cada identificador o IP que no volvía a aparecer se quedaba en memoria.
+- **`Cache-Control: private, no-store` explícito** en `/home` y `/transfer/*`. Next ya lo enviaba en páginas dinámicas; declararlo evita perderlo si una página se vuelve cacheable. Un E2E revisa el header.
+
+**Repositorio:**
+
+- `.gitignore` ignora `*.key`, `*.p12` y `*.pfx`.
+- Se quita `ignoreScripts` de `package.json`: ni bun ni npm lo leen, y junto a `trustedDependencies` confundía.
+- El README dice que `bun start` necesita `SESSION_SECRET`.
+
+**No se cambia, con su razón:**
+
+- **Agregar un contacto sin nombre devuelve el nombre real de la cuenta.** Sirve para confirmar a quién se envía, como hacen las transferencias bancarias. Requiere sesión y tiene límite de 20 por minuto por persona.
+
+### Consecuencias
+
+- En Vercel, la lista de revocadas sigue siendo por instancia (error conocido, ADR-036).
 
 ---
 
