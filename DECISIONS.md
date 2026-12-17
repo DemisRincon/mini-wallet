@@ -44,6 +44,7 @@ commit toma o cambia una decisión.
 | [036](#adr-036--errores-conocidos-visibles-en-la-app)                                                               | Errores conocidos visibles en la app                                                | Aceptada                          |
 | [037](#adr-037--correcciones-de-la-auditoría-de-seguridad)                                                          | Correcciones de la auditoría de seguridad                                           | Aceptada                          |
 | [038](#adr-038--bun-como-gestor-de-paquetes-y-ejecutor-de-scripts)                                                  | bun como gestor de paquetes y ejecutor de scripts                                   | Aceptada                          |
+| [039](#adr-039--documentación-legible-como-texto-plano)                                                             | Documentación legible como texto plano                                              | Aceptada                          |
 | [—](#casos-límite-considerados)                                                                                     | Casos límite considerados, y dónde está la prueba de cada uno                       | —                                 |
 | [—](#qué-haría-diferente-con-más-tiempo)                                                                            | Qué haría diferente con más tiempo                                                  | —                                 |
 
@@ -2554,6 +2555,47 @@ detecta `bun.lock` e instala con bun.
   cómo, paso a paso, en Windows, macOS y Linux.
 - `npm install` también funcionaría, pero ignora `bun.lock` y podría instalar
   otras versiones. No se recomienda.
+
+---
+
+## ADR-039 — Documentación legible como texto plano
+
+**Estado:** aceptada (2026-12-17) · **Contexto:** Fase 13 (#90 a #93).
+
+### Contexto
+
+La documentación se lee en el editor, como texto, no renderizada en GitHub. Así
+era ilegible:
+
+- cada párrafo era una sola línea de cientos de caracteres;
+- prettier rellena las tablas hasta que todas las columnas se alinean, y una
+  tabla con texto largo llegaba a más de 1,000 caracteres por línea;
+- los enlaces a los ADR llevaban anclas larguísimas, como
+  `(DECISIONS.md#adr-024--datos-mock-en-memoria-...)`.
+
+### Decisión
+
+- **Prosa cortada a 80 columnas.** Prettier lo hace solo en los `.md`
+  (`proseWrap: "always"`, `printWidth: 80`), así que no depende de quién
+  escriba.
+- **Listas en lugar de tablas anchas.** Una tabla se queda solo si cabe en 80
+  columnas.
+- **Procedimientos como pasos numerados** y comandos en bloques de código.
+- **Los ADR se citan por número** ("ADR-024"), sin enlace. El índice de
+  `DECISIONS.md` lleva a cada uno.
+- **Secciones cortas, con un índice numerado al inicio** del README.
+
+### Alternativas
+
+- **Un sitio HTML de documentación:** se lee bien, pero no en el editor, y
+  agrega una herramienta más.
+- **Dejar que GitHub lo renderice:** no resuelve la lectura en el editor.
+
+### Consecuencias
+
+- Los diffs de la documentación muestran más líneas cambiadas cuando se edita un
+  párrafo, porque prettier lo vuelve a cortar.
+- En GitHub se pierden los enlaces directos a cada ADR desde el README.
 
 ---
 

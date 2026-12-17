@@ -733,7 +733,7 @@ sin renderizar.
 
 - [x] **#89** Justificar bun (ADR-038) y guía de instalación paso a paso
       (`docs/INSTALL.md`)
-- [ ] **#90** Markdown legible como texto: `proseWrap` en prettier y README
+- [x] **#90** Markdown legible como texto: `proseWrap` en prettier y README
       reescrito
 - [ ] **#91** `DECISIONS.md` legible
 - [ ] **#92** `ARCHITECTURE.md` y `PLAN.md` legibles

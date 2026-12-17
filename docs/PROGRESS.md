@@ -15,6 +15,32 @@ por qué. **Cómo verificar:** comandos o pasos manuales.
 
 ---
 
+## 2026-12-17 — docs: README y AI_USAGE reescritos para leerse como texto · Fase 13 · rama `docs/readable-readme` · #90
+
+**Qué:**
+
+- README reescrito para leerse como texto:
+  - índice numerado e inicio rápido primero;
+  - cómo probar los escenarios en pasos;
+  - las tablas anchas pasaron a listas: cuentas, librerías, estado, variables,
+    ambientes y errores conocidos;
+  - scripts en un bloque alineado;
+  - ADR citados por número, sin anclas largas;
+  - números de pruebas al día: 834 unitarias, 93 % de líneas.
+- `AI_USAGE.md`: tablas convertidas en listas, más lo nuevo de las fases 12 y 13
+  (correcciones de la revisión, auditoría, bun y documentación).
+- ADR-039 justifica el formato.
+
+**Por qué:** la documentación se lee en el editor y era ilegible (ADR-039).
+
+**Estado actual:** README y `AI_USAGE.md` sin líneas de más de 80 caracteres,
+salvo un comando que no se puede partir. Siguen DECISIONS, ARCHITECTURE, PLAN y
+PROGRESS (#91 a #93).
+
+**Cómo verificar:** abre `README.md` en el editor, sin vista previa.
+
+---
+
 ## 2026-12-17 — docs: Markdown con líneas de 80 columnas · Fase 13 · rama `docs/readable-readme` · #90
 
 **Qué:** prettier corta ahora la prosa de los `.md` a 80 columnas
