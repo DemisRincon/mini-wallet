@@ -3,6 +3,7 @@ import { SessionTimeoutWarning } from "@/features/auth/components/session-timeou
 import { SignedInMarker } from "@/features/auth/components/signed-in-marker";
 import { LogoutButton } from "@/features/auth/components/logout-button";
 import { SESSION_IDLE_MS } from "@/server/auth/session-token";
+import { KnownIssueBanner } from "@/features/known-issues/components/known-issue-banner";
 import { AppHeader } from "@/features/wallet/components/app-header";
 import { SignedInUser } from "@/features/wallet/components/signed-in-user";
 import { SkipLink } from "@/shared/ui/skip-link";
@@ -29,6 +30,7 @@ export default function WalletLayout({ children }: { children: ReactNode }) {
         actions={<LogoutButton />}
       />
       <main id={CONTENT_ID} className="app-container flex w-full flex-1 flex-col gap-6 py-6">
+        <KnownIssueBanner />
         {children}
       </main>
     </div>

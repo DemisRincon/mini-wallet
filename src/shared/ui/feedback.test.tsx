@@ -67,6 +67,12 @@ describe("Alert", () => {
     expect(screen.getByRole(role)).toHaveTextContent("Título");
   });
 
+  it("lets a warning that is there from the start use status instead of alert", () => {
+    render(<Alert tone="warning" role="status" title="Error conocido" />);
+    expect(screen.getByRole("status")).toHaveTextContent("Error conocido");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("renders a body under the title", () => {
     render(
       <Alert tone="danger" title="Saldo insuficiente">

@@ -15,6 +15,24 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(known-issues): avisos de errores conocidos en la app · Fase 12 · rama `feat/known-issues` · #83
+
+**Qué:**
+
+- Aviso "Error conocido de esta demo" en el login y en todas las páginas de la wallet, solo en Vercel (`VERCEL=1`). Explica que, después de enviar, el saldo o el comprobante pueden no coincidir entre pantallas, y enlaza a la sección del README.
+- "No encontramos este comprobante" agrega, en Vercel, una nota: si se acaba de enviar, el envío sí se hizo.
+- `Alert` acepta un `role`: el aviso usa `status` para no interrumpir al lector de pantalla en cada página.
+- README: nueva sección **Errores conocidos**, con cada error, dónde pasa, dónde se avisa y por qué no se corrige.
+- El login dice ahora "Entra con el correo o celular de tu cuenta y tu contraseña".
+
+**Por qué:** lo que no se corrige debe avisarse en la app, no solo en la documentación (ADR-036).
+
+**Estado actual:** gate verde. Verificado en Chrome con un build de producción y `VERCEL=1`: el aviso aparece en el login, el inicio y el comprobante no encontrado; sin `VERCEL` no aparece.
+
+**Cómo verificar:** `VERCEL=1 SESSION_SECRET=<32+ caracteres> bun start` y abre `/login`.
+
+---
+
 ## 2026-12-16 — feat(transfers): selector de escenario en la revisión · Fase 12 · rama `feat/scenario-selector` · #82
 
 **Qué:**

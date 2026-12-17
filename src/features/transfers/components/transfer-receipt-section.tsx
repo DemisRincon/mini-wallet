@@ -1,3 +1,4 @@
+import { env } from "@/server/env";
 import { getTransferReceipt } from "@/server/queries/receipt";
 import { ReceiptNotFound } from "./receipt-not-found";
 import { TransferReceipt } from "./transfer-receipt";
@@ -18,6 +19,6 @@ export async function TransferReceiptSection({
 }) {
   const { transferId } = await params;
   const receipt = await getTransferReceipt(transferId);
-  if (!receipt) return <ReceiptNotFound />;
+  if (!receipt) return <ReceiptNotFound knownIssue={env.VERCEL} />;
   return <TransferReceipt {...receipt} />;
 }

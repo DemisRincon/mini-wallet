@@ -159,7 +159,7 @@ Un componente por archivo; el nombre del archivo es el del componente en kebab-c
 | `components/transfer-summary.tsx`          | S   | Monto, destinatario, comisión y saldo después del envío, en una `dl`                                                                                                            |
 | `components/transfer-review-skeleton.tsx`  | S   | Esqueleto del resumen                                                                                                                                                           |
 | `components/transfer-receipt-section.tsx`  | S   | Espera los `params` y lee el comprobante. Un folio desconocido o ajeno muestra `ReceiptNotFound`, sin `notFound()`, que dentro del streaming causaba React #419                 |
-| `components/receipt-not-found.tsx`         | S   | La misma respuesta para un folio desconocido o ajeno, con enlace a los movimientos                                                                                              |
+| `components/receipt-not-found.tsx`         | S   | La misma respuesta para un folio desconocido o ajeno, con enlace a los movimientos; en Vercel explica el error conocido (ADR-036)                                               |
 | `components/transfer-receipt.tsx`          | S   | Paso 3: monto, destinatario enmascarado, fecha y hora, folio, estado y saldo después; "Volver al inicio"                                                                        |
 | `components/share-receipt-button.tsx`      | C   | Web Share API; si no existe o la niega, copia al portapapeles con un toast                                                                                                      |
 | `components/transfer-receipt-skeleton.tsx` | S   | Esqueleto del comprobante                                                                                                                                                       |
@@ -175,6 +175,13 @@ Un componente por archivo; el nombre del archivo es el del componente en kebab-c
 | `components/recipient-picker.tsx` | C   | Radios nativos en `fieldset`, búsqueda con más de 3 contactos                   |
 | `components/recipient-option.tsx` | C   | Una fila: avatar decorativo, nombre, identificador enmascarado                  |
 | `components/new-contact-form.tsx` | C   | Disclosure con formulario propio; guarda, agrega y elige                        |
+
+### `features/known-issues/` (ADR-036)
+
+| Módulo                              | S/C | Qué es                                                                                               |
+| ----------------------------------- | --- | ---------------------------------------------------------------------------------------------------- |
+| `messages.ts`                       | —   | Textos de los errores conocidos y el enlace a la sección del README                                  |
+| `components/known-issue-banner.tsx` | S   | Aviso "Error conocido de esta demo", solo en Vercel; en el login y en todas las páginas de la wallet |
 
 ### `features/design-system/`: solo para la vitrina
 
