@@ -4,49 +4,60 @@ Registro de decisiones en formato ADR (_Architecture Decision Record_): contexto
 → decisión → alternativas → consecuencias. Se agrega una entrada cada vez que un
 commit toma o cambia una decisión.
 
-| #                                                                                                                   | Decisión                                                                            | Estado                            |
-| ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------- |
-| [001](#adr-001--idioma-interfaz-y-documentación-en-español-código-en-inglés)                                        | Interfaz y documentación en español (es-MX); código en inglés                       | Aceptada                          |
-| [002](#adr-002--flujo-de-git-ramas-cortas-por-fase-con-pull-request-a-main)                                         | Flujo de Git: ramas cortas por fase con Pull Request a `main`                       | Aceptada                          |
-| [003](#adr-003--arquitectura-en-capas-con-puertos-y-adaptadores-hexagonal-ligera)                                   | Capas con puertos y adaptadores (hexagonal ligera)                                  | Aceptada                          |
-| [004](#adr-004--organización-por-funcionalidad-feature-folders)                                                     | Organización del código por funcionalidad                                           | Aceptada                          |
-| [005](#adr-005--repository-pattern-con-interfaces)                                                                  | Repository pattern con interfaces                                                   | Aceptada                          |
-| [006](#adr-006--data-access-layer-dal-y-server-only)                                                                | Data Access Layer y `server-only`                                                   | Aceptada                          |
-| [007](#adr-007--backend-for-frontend-con-route-handlers)                                                            | Backend for Frontend con Route Handlers                                             | Aceptada                          |
-| [008](#adr-008--validación-en-las-fronteras-con-zod)                                                                | Validación en las fronteras con Zod                                                 | Aceptada                          |
-| [009](#adr-009--value-objects-y-tipos-de-marca-dinero-en-centavos)                                                  | Value Objects y tipos de marca (dinero en centavos)                                 | Aceptada                          |
-| [010](#adr-010--errores-esperados-como-valores-resultt-e)                                                           | Errores esperados como valores (`Result<T, E>`)                                     | Aceptada                          |
-| [011](#adr-011--máquina-de-estados-con-uniones-discriminadas)                                                       | Máquina de estados con uniones discriminadas                                        | Aceptada                          |
-| [012](#adr-012--idempotency-key-en-las-transferencias)                                                              | Idempotency key en las transferencias                                               | Aceptada                          |
-| [013](#adr-013--errores-de-api-con-problem-details-rfc-9457)                                                        | Errores de API con Problem Details (RFC 9457)                                       | Aceptada                          |
-| [014](#adr-014--strategy-para-los-escenarios-simulados)                                                             | Strategy para los escenarios simulados                                              | Aceptada                          |
-| [015](#adr-015--server-components-obtienen-datos-client-components-presentan-e-interactúan)                         | Server Components obtienen datos; Client Components presentan e interactúan         | Aceptada; actualizada por ADR-029 |
-| [016](#adr-016--design-system-basado-en-tokens-y-variantes)                                                         | Design system basado en tokens y variantes                                          | Aceptada                          |
-| [017](#adr-017--cicd-github-actions--vercel-con-previews-por-pr)                                                    | CI/CD: GitHub Actions + Vercel con previews por PR                                  | Aceptada                          |
-| [018](#adr-018--gestión-del-trabajo-con-github-projects-issues-y-milestones)                                        | Gestión del trabajo con GitHub Projects, issues y milestones                        | Aceptada                          |
-| [019](#adr-019--tests-unitarios-con-jest-y-nextjest-en-lugar-de-vitest)                                             | Tests unitarios con Jest y `next/jest` (en lugar de Vitest)                         | Aceptada                          |
-| [020](#adr-020--supuestos-de-alcance-una-wallet-para-el-mercado-mexicano)                                           | Supuestos de alcance: una wallet para el mercado mexicano                           | Aceptada                          |
-| [021](#adr-021--estructura-del-proyecto-según-nextjs-capas-un-componente-por-archivo-y-tipos-separados)             | Estructura según Next.js: capas, un componente por archivo y tipos separados        | Aceptada                          |
-| [022](#adr-022--modelo-de-seguridad-de-una-app-bancaria)                                                            | Modelo de seguridad de una app bancaria: controles implementados y brechas con plan | Aceptada                          |
-| [023](#adr-023--app-router-en-lugar-de-pages-router)                                                                | App Router en lugar de Pages Router                                                 | Aceptada                          |
-| [024](#adr-024--datos-mock-en-memoria-el-proyecto-se-evalúa-en-local-sin-base-de-datos)                             | Datos mock en memoria: el proyecto se evalúa en local, sin base de datos            | Aceptada                          |
-| [025](#adr-025--manejo-de-estado-cada-tipo-de-estado-en-su-lugar-zustand-solo-para-el-borrador-de-la-transferencia) | Manejo de estado: cada tipo de estado en su lugar; Zustand solo para el borrador    | Aceptada                          |
-| [026](#adr-026--formularios-cuándo-se-muestra-cada-error-y-el-botón-principal-nunca-se-deshabilita)                 | Formularios: cuándo se muestra cada error; el botón principal nunca se deshabilita  | Aceptada                          |
-| [027](#adr-027--envío-de-la-transferencia-máquina-de-estados-con-usereducer-y-pruebas-sin-msw)                      | Envío de la transferencia: máquina de estados con `useReducer`, y pruebas sin MSW   | Aceptada                          |
-| [028](#adr-028--páginas-que-next-conserva-en-activity-qué-se-reinicia-y-qué-se-vuelve-a-pedir)                      | Páginas que Next conserva en `<Activity>`: qué se reinicia y qué se vuelve a pedir  | Aceptada                          |
-| [029](#adr-029--csp-estricta-con-nonce-cada-página-se-renderiza-por-petición)                                       | CSP estricta con nonce: cada página se renderiza por petición                       | Aceptada                          |
-| [030](#adr-030--e2e-con-playwright-un-servidor-por-proyecto-pruebas-en-serie-webkit-en-ci)                          | E2E con Playwright: un servidor por proyecto, pruebas en serie, WebKit en CI        | Aceptada                          |
-| [031](#adr-031--el-foco-va-al-título-de-la-página-después-de-cada-navegación)                                       | El foco va al título de la página después de cada navegación                        | Aceptada                          |
-| [032](#adr-032--dos-microinteracciones-solo-con-css-y-un-fundido-con-movimiento-reducido)                           | Dos microinteracciones, solo con CSS, y un fundido con movimiento reducido          | Aceptada                          |
-| [033](#adr-033--revisión-del-bundle-y-de-las-dependencias)                                                          | Revisión del bundle y de las dependencias                                           | Aceptada                          |
-| [034](#adr-034--login-con-contraseña-y-correos-acordes-al-nombre-en-las-cuentas-demo)                               | Login con contraseña y correos acordes al nombre en las cuentas demo                | Aceptada                          |
-| [035](#adr-035--selector-de-escenario-en-la-revisión-visible-también-en-producción)                                 | Selector de escenario en la revisión, visible también en producción                 | Aceptada                          |
-| [036](#adr-036--errores-conocidos-visibles-en-la-app)                                                               | Errores conocidos visibles en la app                                                | Aceptada                          |
-| [037](#adr-037--correcciones-de-la-auditoría-de-seguridad)                                                          | Correcciones de la auditoría de seguridad                                           | Aceptada                          |
-| [038](#adr-038--bun-como-gestor-de-paquetes-y-ejecutor-de-scripts)                                                  | bun como gestor de paquetes y ejecutor de scripts                                   | Aceptada                          |
-| [039](#adr-039--documentación-legible-como-texto-plano)                                                             | Documentación legible como texto plano                                              | Aceptada                          |
-| [—](#casos-límite-considerados)                                                                                     | Casos límite considerados, y dónde está la prueba de cada uno                       | —                                 |
-| [—](#qué-haría-diferente-con-más-tiempo)                                                                            | Qué haría diferente con más tiempo                                                  | —                                 |
+Índice (cada ADR es una sección `## ADR-NNN` más abajo):
+
+    ADR-001  Interfaz y documentación en español (es-MX); código en inglés
+    ADR-002  Flujo de Git: ramas cortas por fase con Pull Request a `main`
+    ADR-003  Capas con puertos y adaptadores (hexagonal ligera)
+    ADR-004  Organización del código por funcionalidad
+    ADR-005  Repository pattern con interfaces
+    ADR-006  Data Access Layer y `server-only`
+    ADR-007  Backend for Frontend con Route Handlers
+    ADR-008  Validación en las fronteras con Zod
+    ADR-009  Value Objects y tipos de marca (dinero en centavos)
+    ADR-010  Errores esperados como valores (`Result<T, E>`)
+    ADR-011  Máquina de estados con uniones discriminadas
+    ADR-012  Idempotency key en las transferencias
+    ADR-013  Errores de API con Problem Details (RFC 9457)
+    ADR-014  Strategy para los escenarios simulados
+    ADR-015  Server Components obtienen datos; Client Components presentan e
+             interactúan (actualizada por ADR-029)
+    ADR-016  Design system basado en tokens y variantes
+    ADR-017  CI/CD: GitHub Actions + Vercel con previews por PR
+    ADR-018  Gestión del trabajo con GitHub Projects, issues y milestones
+    ADR-019  Tests unitarios con Jest y `next/jest` (en lugar de Vitest)
+    ADR-020  Supuestos de alcance: una wallet para el mercado mexicano
+    ADR-021  Estructura según Next.js: capas, un componente por archivo y tipos
+             separados
+    ADR-022  Modelo de seguridad de una app bancaria: controles implementados y
+             brechas con plan
+    ADR-023  App Router en lugar de Pages Router
+    ADR-024  Datos mock en memoria: el proyecto se evalúa en local, sin base de
+             datos
+    ADR-025  Manejo de estado: cada tipo de estado en su lugar; Zustand solo
+             para el borrador
+    ADR-026  Formularios: cuándo se muestra cada error; el botón principal nunca
+             se deshabilita
+    ADR-027  Envío de la transferencia: máquina de estados con `useReducer`, y
+             pruebas sin MSW
+    ADR-028  Páginas que Next conserva en `<Activity>`: qué se reinicia y qué se
+             vuelve a pedir
+    ADR-029  CSP estricta con nonce: cada página se renderiza por petición
+    ADR-030  E2E con Playwright: un servidor por proyecto, pruebas en serie,
+             WebKit en CI
+    ADR-031  El foco va al título de la página después de cada navegación
+    ADR-032  Dos microinteracciones, solo con CSS, y un fundido con movimiento
+             reducido
+    ADR-033  Revisión del bundle y de las dependencias
+    ADR-034  Login con contraseña y correos acordes al nombre en las cuentas
+             demo
+    ADR-035  Selector de escenario en la revisión, visible también en producción
+    ADR-036  Errores conocidos visibles en la app
+    ADR-037  Correcciones de la auditoría de seguridad
+    ADR-038  bun como gestor de paquetes y ejecutor de scripts
+    ADR-039  Documentación legible como texto plano
+
+Al final: "Casos límite considerados" y "Qué haría diferente con más tiempo".
 
 ---
 
@@ -287,8 +298,7 @@ src/
   usan dos o más funcionalidades).
 
 > **Actualización (2026-12-16):** las reglas concretas (estrategia de Next, un
-> componente por archivo, tipos en `*.types.ts`, sin barrels) están en
-> [ADR-021](#adr-021--estructura-del-proyecto-según-nextjs-capas-un-componente-por-archivo-y-tipos-separados).
+> componente por archivo, tipos en `*.types.ts`, sin barrels) están en ADR-021.
 
 ---
 
@@ -767,13 +777,26 @@ test.
 
 ### Precisiones de la implementación (#22)
 
-| Escenario            | ¿Se mueve el dinero?                                                     | Por qué                                                                                                                                                                                                                                                      |
-| -------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `success`            | Sí                                                                       | —                                                                                                                                                                                                                                                            |
-| `timeout`            | **Sí**, pero responde **504 `TIMEOUT`** con una demora de 4× la latencia | El cliente no sabe si se cobró y debe **consultar `GET /api/transfers/[key]` antes de reintentar**. Se simula con un 504 en lugar de dejar la conexión colgada, porque una función serverless de Vercel tiene tiempo máximo y la demo no debe depender de él |
-| `network_error`      | No                                                                       | Falló antes de llegar al servidor; reintentar con la misma clave es seguro                                                                                                                                                                                   |
-| `unknown`            | No                                                                       | —                                                                                                                                                                                                                                                            |
-| `insufficient_funds` | No                                                                       | Simula que el saldo cambió entre la validación y el cargo. Además existe el caso real: `settle` vuelve a revisar el saldo de forma atómica, y lo prueba un test de concurrencia                                                                              |
+- **`success`**
+  - ¿Se mueve el dinero?: Sí
+- **`timeout`**
+  - ¿Se mueve el dinero?: **Sí**, pero responde **504 `TIMEOUT`** con una demora
+    de 4× la latencia
+  - Por qué: El cliente no sabe si se cobró y debe **consultar
+    `GET /api/transfers/[key]` antes de reintentar**. Se simula con un 504 en
+    lugar de dejar la conexión colgada, porque una función serverless de Vercel
+    tiene tiempo máximo y la demo no debe depender de él
+- **`network_error`**
+  - ¿Se mueve el dinero?: No
+  - Por qué: Falló antes de llegar al servidor; reintentar con la misma clave es
+    seguro
+- **`unknown`**
+  - ¿Se mueve el dinero?: No
+- **`insufficient_funds`**
+  - ¿Se mueve el dinero?: No
+  - Por qué: Simula que el saldo cambió entre la validación y el cargo. Además
+    existe el caso real: `settle` vuelve a revisar el saldo de forma atómica, y
+    lo prueba un test de concurrencia
 
 - **Antes de sortear el escenario**, se validan las reglas de dominio y se busca
   la clave de idempotencia. Si la clave ya tiene un resultado, se responde con
@@ -783,15 +806,27 @@ test.
 
 ### Precisiones de la implementación (#24)
 
-| Respuesta                       | HTTP                                                                                | ¿Se puede reintentar tal cual?          |
-| ------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------- |
-| Éxito                           | 201; 200 si repite una clave ya resuelta, con el header `Idempotent-Replayed: true` | —                                       |
-| `NETWORK_ERROR`                 | 503                                                                                 | Sí, con la misma clave                  |
-| `INSUFFICIENT_FUNDS`            | 422                                                                                 | No: hay que cambiar el monto            |
-| `TIMEOUT`                       | 504                                                                                 | No: primero hay que verificar el estado |
-| `UNKNOWN`                       | 500                                                                                 | No: contactar a soporte                 |
-| Reglas de dominio               | 422 `BUSINESS_RULE`, con `errors[]`                                                 | No                                      |
-| Misma clave, otra transferencia | 409 `IDEMPOTENCY_KEY_REUSED`                                                        | No                                      |
+- **Éxito**
+  - HTTP: 201; 200 si repite una clave ya resuelta, con el header
+    `Idempotent-Replayed: true`
+- **`NETWORK_ERROR`**
+  - HTTP: 503
+  - ¿Se puede reintentar tal cual?: Sí, con la misma clave
+- **`INSUFFICIENT_FUNDS`**
+  - HTTP: 422
+  - ¿Se puede reintentar tal cual?: No: hay que cambiar el monto
+- **`TIMEOUT`**
+  - HTTP: 504
+  - ¿Se puede reintentar tal cual?: No: primero hay que verificar el estado
+- **`UNKNOWN`**
+  - HTTP: 500
+  - ¿Se puede reintentar tal cual?: No: contactar a soporte
+- **Reglas de dominio**
+  - HTTP: 422 `BUSINESS_RULE`, con `errors[]`
+  - ¿Se puede reintentar tal cual?: No
+- **Misma clave, otra transferencia**
+  - HTTP: 409 `IDEMPOTENCY_KEY_REUSED`
+  - ¿Se puede reintentar tal cual?: No
 
 - **Monto:** el cuerpo lo envía en centavos (entero). El texto que escribe la
   persona se interpreta en el cliente con `parseAmount`, y el servidor vuelve a
@@ -1158,28 +1193,159 @@ tabla indica qué cambiaría.
 
 ### Decisión
 
-| #   | Supuesto                                                                                                                                                                        | Justificación                                                                                                                                                                                                                                                                                                                                              | Dónde vive                                                                                                                                                                                                     | Qué cambia si no se cumple                                                                                         |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| S1  | **Un solo país: México**                                                                                                                                                        | Contexto de Spin by OXXO; el reto no menciona otros mercados                                                                                                                                                                                                                                                                                               | Todo el dominio                                                                                                                                                                                                | Un `Market` (país, moneda, locale, plan de numeración) inyectado en `parseIdentifier`, `parseAmount` y `formatMXN` |
-| S2  | **Una sola moneda: MXN**                                                                                                                                                        | Una wallet P2P local no necesita conversión de divisas; modelar divisas sin requisito agrega complejidad (tipos de cambio, redondeos por moneda)                                                                                                                                                                                                           | `money.ts`: `Cents` no lleva moneda                                                                                                                                                                            | `Money = { amount: Cents, currency }` y reglas que rechacen operar entre monedas distintas                         |
-| S3  | **Montos con formato es-MX**: coma para miles, punto decimal                                                                                                                    | Es como se escriben los montos en México. Aceptar también `1.000,50` obligaría a adivinar: `1.000` podría ser mil o uno                                                                                                                                                                                                                                    | `parseAmount` (ver ADR-009) y la máscara de `AmountInput` (`shared/ui/amount-mask.ts`), que **rechaza** una edición en vez de corregirla si corregir cambiaría el monto: pegar `1.234,56` no se convierte en ` | S3                                                                                                                 | **Montos con formato es-MX**: coma para miles, punto decimal | Es como se escriben los montos en México. Aceptar también `1.000,50` obligaría a adivinar: `1.000` podría ser mil o uno | .23` | Un parser y una máscara por locale; nunca uno que acepte los dos formatos a la vez |
-| S4  | **Celular mexicano de 10 dígitos**, con `+52` opcional; el primer dígito va de 2 a 9                                                                                            | En México todos los números tienen 10 dígitos y ninguna clave de región empieza con 0 o 1. Los prefijos antiguos de celular (`044`, `045`, `+52 1`) dejaron de usarse en 2019 y no se aceptan                                                                                                                                                              | `identity/identifier.ts`                                                                                                                                                                                       | Validación con un plan de numeración por país, por ejemplo con `libphonenumber`                                    |
-| S5  | **`52` sin `+` se rechaza**                                                                                                                                                     | `52 55 1234 5678` tiene 12 dígitos: puede ser la lada de país sin `+` o un número mal escrito. En un login es mejor pedir el formato correcto que adivinar a qué cuenta entrar                                                                                                                                                                             | `identity/identifier.ts`                                                                                                                                                                                       | Aceptarlo es un cambio de una línea, si negocio prefiere menos fricción                                            |
-| S6  | **El correo se normaliza a minúsculas**                                                                                                                                         | En teoría la parte local de un correo distingue mayúsculas (RFC 5321), pero los proveedores reales no lo hacen; normalizar evita que `Ana@…` y `ana@…` parezcan dos cuentas                                                                                                                                                                                | `identity/identifier.ts`                                                                                                                                                                                       | Guardar el correo tal como se escribió y comparar sin distinguir mayúsculas                                        |
-| S7  | **Login con correo o celular y contraseña** (actualizado en ADR-034)                                                                                                            | Son los identificadores habituales en wallets mexicanas. La autenticación es simulada (lo permite el reto)                                                                                                                                                                                                                                                 | `identity/identifier.ts`, Fase 5                                                                                                                                                                               | Agregar otro `kind` a la unión `Identifier`                                                                        |
-| S8  | **Transferencias internas entre cuentas de la wallet**, solo a contactos guardados                                                                                              | El reto habla de "destinatario" sin definir el medio. Una transferencia P2P interna es el caso base de una wallet; SPEI, CLABE o tarjetas implican validaciones (dígito verificador de la CLABE, banco destino) y tiempos fuera del alcance de 3 días                                                                                                      | `Contact.userId`, `transfer/rules.ts`                                                                                                                                                                          | Una unión `Recipient = Contact \| ClabeAccount \| Card`, con sus propias reglas                                    |
-| S9  | **Tope de $50,000.00 MXN por envío**                                                                                                                                            | El reto no define límites. Las cuentas de bajo riesgo en México tienen límites transaccionales, y un tope por operación demuestra cómo se agrega una regla. **Es un valor de demostración, no regulatorio:** el real lo definirían negocio y cumplimiento                                                                                                  | `TRANSFER_LIMIT` en `transfer/rules.ts`                                                                                                                                                                        | Cambiar la constante; los límites diarios o mensuales son una regla más en la lista                                |
-| S10 | **Sin comisiones**                                                                                                                                                              | El reto no las menciona y las transferencias P2P suelen ser gratuitas                                                                                                                                                                                                                                                                                      | `transfer/rules.ts`                                                                                                                                                                                            | Una regla y un campo `fee`, con el saldo validado contra `monto + comisión`                                        |
-| S11 | **Datos de demostración en memoria**: se reinician al reiniciar el servidor y en cada arranque en frío de Vercel, y cada instancia tiene su propia copia                        | El reto permite datos mock. Una base de datos real (Postgres, KV) agrega infraestructura y secretos que no aportan a lo que se evalúa. Los repositorios aíslan esta decisión (ADR-005)                                                                                                                                                                     | `server/db/mock-db.ts` (singleton en `globalThis`)                                                                                                                                                             | Implementar las interfaces de repositorio sobre una base real; los servicios y la API no cambian                   |
-| S12 | **Cuentas demo con correos `@wallet.test`** y celulares inventados                                                                                                              | `.test` está reservado por el RFC 2606: nunca pertenecerá a una persona real, así que la demo no puede apuntar a una cuenta ajena                                                                                                                                                                                                                          | `server/db/seed.ts`                                                                                                                                                                                            | Nada: solo son datos de demostración                                                                               |
-| S13 | **El saldo inicial de cada cuenta demo no se deriva de su historial**                                                                                                           | El historial semilla existe para mostrar estados (pendiente, fallida, entradas, salidas) y paginación. Cuadrar ambos no aporta a la demo; desde el primer envío, saldo e historial se actualizan juntos                                                                                                                                                    | `server/db/seed.ts`                                                                                                                                                                                            | Calcular el saldo inicial como la suma del historial                                                               |
-| S14 | **La sesión termina tras 15 minutos de inactividad y, como máximo, 2 horas después del login** (actualizado en ADR-022, G4)                                                     | Las apps bancarias cierran las sesiones abandonadas en minutos. Los 15 minutos se renuevan con cada página o llamada a la API; el tope de 2 horas obliga a volver a entrar aunque haya actividad constante. No hay una norma pública que fije estos números, así que son valores de demo                                                                   | `server/auth/session-token.ts` (`SESSION_IDLE_MS`, `SESSION_MAX_MS`)                                                                                                                                           | Aviso antes de cerrar con opción de seguir; valores por perfil de riesgo                                           |
-| S15 | **La pantalla de login lista las cuentas de prueba**                                                                                                                            | Quien revisa el reto necesita llegar a cada estado (vacío, saldo bajo, error) sin leer el código. En un producto real no existiría                                                                                                                                                                                                                         | `features/auth/components/demo-accounts.tsx`                                                                                                                                                                   | Quitar la tarjeta                                                                                                  |
-| S16 | **Las fechas se muestran en hora de la Ciudad de México, en formato de 24 horas**                                                                                               | El producto es mexicano (S1) y la gran mayoría de los usuarios vive en ese huso. Con una zona fija, el servidor (Vercel corre en UTC) y el navegador calculan el mismo "Hoy" o "Ayer", sin hydration mismatch. México no tiene horario de verano desde 2022. Las 24 horas evitan la ambigüedad de "a. m." y "p. m." en una lista compacta                  | `shared/lib/dates.ts` (`APP_TIME_ZONE`)                                                                                                                                                                        | Guardar la zona del usuario en su perfil y pasarla al formateador                                                  |
-| S17 | **El Home muestra los últimos 10 movimientos; los completados no llevan etiqueta de estado**                                                                                    | El Home es un resumen: 10 movimientos caben en dos pantallas de un celular de 375 px. Marcar solo "Pendiente" y "Fallida" hace que las excepciones resalten, que es lo que importa revisar                                                                                                                                                                 | `server/queries/wallet.ts` (`RECENT_TRANSACTIONS`), `transaction-item.tsx`                                                                                                                                     | Cambiar la constante; el historial completo ya se puede paginar con `/api/transactions`                            |
-| S18 | **Límites de intentos:** login, 20 por minuto por IP y 5 fallidos cada 15 minutos por identificador; transferencias, 30 por minuto por usuario; contactos nuevos, 20 por minuto | Holgados para una persona y estrictos para un script. Los 5 fallos por identificador frenan a quien prueba una misma cuenta desde muchas IPs; los bloqueos no cuentan, así que esperar siempre basta. No hay una norma pública que fije estos números, así que son valores de demo, fáciles de ajustar                                                     | `server/security/limits.ts`                                                                                                                                                                                    | Cambiar las constantes; en producción, guardar los contadores en Redis                                             |
-| S19 | **El proyecto se evalúa en local, con datos en memoria y sin base de datos**                                                                                                    | El enunciado pide datos mock y un README para levantar el proyecto. En local hay un solo proceso, así que la memoria es coherente para todas las pantallas y la API, y no hay que instalar nada más                                                                                                                                                        | `server/db/mock-db.ts` (ADR-024)                                                                                                                                                                               | Adaptador de Redis para los puertos (ADR-005)                                                                      |
-| S20 | **Agregar a alguien nuevo siempre lo guarda en tus contactos**; no hay casilla "Guardar en favoritos"                                                                           | El reto pide "ingresar uno nuevo y guardarlo", y S8 ya fija que solo se envía a contactos guardados: el contacto es lo que liga a la persona con su cuenta, sin exponer esa cuenta al navegador (ADR-007). Una casilla para no guardar abriría un segundo camino de envío sin ganancia para el reto. Las listas muestran el identificador enmascarado (G6) | `NewContactForm`, `POST /api/contacts`                                                                                                                                                                         | Enviar a un identificador sin guardarlo: un `recipient` alternativo en `POST /api/transfers`                       |
+- **S1.** **Un solo país: México**
+  - Justificación: Contexto de Spin by OXXO; el reto no menciona otros mercados
+  - Dónde vive: Todo el dominio
+  - Qué cambia si no se cumple: Un `Market` (país, moneda, locale, plan de
+    numeración) inyectado en `parseIdentifier`, `parseAmount` y `formatMXN`
+- **S2.** **Una sola moneda: MXN**
+  - Justificación: Una wallet P2P local no necesita conversión de divisas;
+    modelar divisas sin requisito agrega complejidad (tipos de cambio, redondeos
+    por moneda)
+  - Dónde vive: `money.ts`: `Cents` no lleva moneda
+  - Qué cambia si no se cumple: `Money = { amount: Cents, currency }` y reglas
+    que rechacen operar entre monedas distintas
+- **S3.** **Montos con formato es-MX**: coma para miles, punto decimal
+  - Justificación: Es como se escriben los montos en México. Aceptar también
+    `1.000,50` obligaría a adivinar: `1.000` podría ser mil o uno
+  - Dónde vive: `parseAmount` (ver ADR-009) y la máscara de `AmountInput`
+    (`shared/ui/amount-mask.ts`), que **rechaza** una edición en vez de
+    corregirla si corregir cambiaría el monto: pegar `1.234,56` no se convierte
+    en `
+  - Qué cambia si no se cumple: S3
+- **S4.** **Celular mexicano de 10 dígitos**, con `+52` opcional; el primer
+  dígito va de 2 a 9
+  - Justificación: En México todos los números tienen 10 dígitos y ninguna clave
+    de región empieza con 0 o 1. Los prefijos antiguos de celular (`044`, `045`,
+    `+52 1`) dejaron de usarse en 2019 y no se aceptan
+  - Dónde vive: `identity/identifier.ts`
+  - Qué cambia si no se cumple: Validación con un plan de numeración por país,
+    por ejemplo con `libphonenumber`
+- **S5.** **`52` sin `+` se rechaza**
+  - Justificación: `52 55 1234 5678` tiene 12 dígitos: puede ser la lada de país
+    sin `+` o un número mal escrito. En un login es mejor pedir el formato
+    correcto que adivinar a qué cuenta entrar
+  - Dónde vive: `identity/identifier.ts`
+  - Qué cambia si no se cumple: Aceptarlo es un cambio de una línea, si negocio
+    prefiere menos fricción
+- **S6.** **El correo se normaliza a minúsculas**
+  - Justificación: En teoría la parte local de un correo distingue mayúsculas
+    (RFC 5321), pero los proveedores reales no lo hacen; normalizar evita que
+    `Ana@…` y `ana@…` parezcan dos cuentas
+  - Dónde vive: `identity/identifier.ts`
+  - Qué cambia si no se cumple: Guardar el correo tal como se escribió y
+    comparar sin distinguir mayúsculas
+- **S7.** **Login con correo o celular y contraseña** (actualizado en ADR-034)
+  - Justificación: Son los identificadores habituales en wallets mexicanas. La
+    autenticación es simulada (lo permite el reto)
+  - Dónde vive: `identity/identifier.ts`, Fase 5
+  - Qué cambia si no se cumple: Agregar otro `kind` a la unión `Identifier`
+- **S8.** **Transferencias internas entre cuentas de la wallet**, solo a
+  contactos guardados
+  - Justificación: El reto habla de "destinatario" sin definir el medio. Una
+    transferencia P2P interna es el caso base de una wallet; SPEI, CLABE o
+    tarjetas implican validaciones (dígito verificador de la CLABE, banco
+    destino) y tiempos fuera del alcance de 3 días
+  - Dónde vive: `Contact.userId`, `transfer/rules.ts`
+  - Qué cambia si no se cumple: Una unión
+    `Recipient = Contact | ClabeAccount | Card`, con sus propias reglas
+- **S9.** **Tope de $50,000.00 MXN por envío**
+  - Justificación: El reto no define límites. Las cuentas de bajo riesgo en
+    México tienen límites transaccionales, y un tope por operación demuestra
+    cómo se agrega una regla. **Es un valor de demostración, no regulatorio:**
+    el real lo definirían negocio y cumplimiento
+  - Dónde vive: `TRANSFER_LIMIT` en `transfer/rules.ts`
+  - Qué cambia si no se cumple: Cambiar la constante; los límites diarios o
+    mensuales son una regla más en la lista
+- **S10.** **Sin comisiones**
+  - Justificación: El reto no las menciona y las transferencias P2P suelen ser
+    gratuitas
+  - Dónde vive: `transfer/rules.ts`
+  - Qué cambia si no se cumple: Una regla y un campo `fee`, con el saldo
+    validado contra `monto + comisión`
+- **S11.** **Datos de demostración en memoria**: se reinician al reiniciar el
+  servidor y en cada arranque en frío de Vercel, y cada instancia tiene su
+  propia copia
+  - Justificación: El reto permite datos mock. Una base de datos real (Postgres,
+    KV) agrega infraestructura y secretos que no aportan a lo que se evalúa. Los
+    repositorios aíslan esta decisión (ADR-005)
+  - Dónde vive: `server/db/mock-db.ts` (singleton en `globalThis`)
+  - Qué cambia si no se cumple: Implementar las interfaces de repositorio sobre
+    una base real; los servicios y la API no cambian
+- **S12.** **Cuentas demo con correos `@wallet.test`** y celulares inventados
+  - Justificación: `.test` está reservado por el RFC 2606: nunca pertenecerá a
+    una persona real, así que la demo no puede apuntar a una cuenta ajena
+  - Dónde vive: `server/db/seed.ts`
+  - Qué cambia si no se cumple: Nada: solo son datos de demostración
+- **S13.** **El saldo inicial de cada cuenta demo no se deriva de su historial**
+  - Justificación: El historial semilla existe para mostrar estados (pendiente,
+    fallida, entradas, salidas) y paginación. Cuadrar ambos no aporta a la demo;
+    desde el primer envío, saldo e historial se actualizan juntos
+  - Dónde vive: `server/db/seed.ts`
+  - Qué cambia si no se cumple: Calcular el saldo inicial como la suma del
+    historial
+- **S14.** **La sesión termina tras 15 minutos de inactividad y, como máximo, 2
+  horas después del login** (actualizado en ADR-022, G4)
+  - Justificación: Las apps bancarias cierran las sesiones abandonadas en
+    minutos. Los 15 minutos se renuevan con cada página o llamada a la API; el
+    tope de 2 horas obliga a volver a entrar aunque haya actividad constante. No
+    hay una norma pública que fije estos números, así que son valores de demo
+  - Dónde vive: `server/auth/session-token.ts` (`SESSION_IDLE_MS`,
+    `SESSION_MAX_MS`)
+  - Qué cambia si no se cumple: Aviso antes de cerrar con opción de seguir;
+    valores por perfil de riesgo
+- **S15.** **La pantalla de login lista las cuentas de prueba**
+  - Justificación: Quien revisa el reto necesita llegar a cada estado (vacío,
+    saldo bajo, error) sin leer el código. En un producto real no existiría
+  - Dónde vive: `features/auth/components/demo-accounts.tsx`
+  - Qué cambia si no se cumple: Quitar la tarjeta
+- **S16.** **Las fechas se muestran en hora de la Ciudad de México, en formato
+  de 24 horas**
+  - Justificación: El producto es mexicano (S1) y la gran mayoría de los
+    usuarios vive en ese huso. Con una zona fija, el servidor (Vercel corre en
+    UTC) y el navegador calculan el mismo "Hoy" o "Ayer", sin hydration
+    mismatch. México no tiene horario de verano desde 2022. Las 24 horas evitan
+    la ambigüedad de "a. m." y "p. m." en una lista compacta
+  - Dónde vive: `shared/lib/dates.ts` (`APP_TIME_ZONE`)
+  - Qué cambia si no se cumple: Guardar la zona del usuario en su perfil y
+    pasarla al formateador
+- **S17.** **El Home muestra los últimos 10 movimientos; los completados no
+  llevan etiqueta de estado**
+  - Justificación: El Home es un resumen: 10 movimientos caben en dos pantallas
+    de un celular de 375 px. Marcar solo "Pendiente" y "Fallida" hace que las
+    excepciones resalten, que es lo que importa revisar
+  - Dónde vive: `server/queries/wallet.ts` (`RECENT_TRANSACTIONS`),
+    `transaction-item.tsx`
+  - Qué cambia si no se cumple: Cambiar la constante; el historial completo ya
+    se puede paginar con `/api/transactions`
+- **S18.** **Límites de intentos:** login, 20 por minuto por IP y 5 fallidos
+  cada 15 minutos por identificador; transferencias, 30 por minuto por usuario;
+  contactos nuevos, 20 por minuto
+  - Justificación: Holgados para una persona y estrictos para un script. Los 5
+    fallos por identificador frenan a quien prueba una misma cuenta desde muchas
+    IPs; los bloqueos no cuentan, así que esperar siempre basta. No hay una
+    norma pública que fije estos números, así que son valores de demo, fáciles
+    de ajustar
+  - Dónde vive: `server/security/limits.ts`
+  - Qué cambia si no se cumple: Cambiar las constantes; en producción, guardar
+    los contadores en Redis
+- **S19.** **El proyecto se evalúa en local, con datos en memoria y sin base de
+  datos**
+  - Justificación: El enunciado pide datos mock y un README para levantar el
+    proyecto. En local hay un solo proceso, así que la memoria es coherente para
+    todas las pantallas y la API, y no hay que instalar nada más
+  - Dónde vive: `server/db/mock-db.ts` (ADR-024)
+  - Qué cambia si no se cumple: Adaptador de Redis para los puertos (ADR-005)
+- **S20.** **Agregar a alguien nuevo siempre lo guarda en tus contactos**; no
+  hay casilla "Guardar en favoritos"
+  - Justificación: El reto pide "ingresar uno nuevo y guardarlo", y S8 ya fija
+    que solo se envía a contactos guardados: el contacto es lo que liga a la
+    persona con su cuenta, sin exponer esa cuenta al navegador (ADR-007). Una
+    casilla para no guardar abriría un segundo camino de envío sin ganancia para
+    el reto. Las listas muestran el identificador enmascarado (G6)
+  - Dónde vive: `NewContactForm`, `POST /api/contacts`
+  - Qué cambia si no se cumple: Enviar a un identificador sin guardarlo: un
+    `recipient` alternativo en `POST /api/transfers`
 
 ### Alternativas consideradas
 
@@ -1203,10 +1369,9 @@ tabla indica qué cambiaría.
 
 ## ADR-021 — Estructura del proyecto según Next.js: capas, un componente por archivo y tipos separados
 
-**Estado:** aceptada (2026-12-16); concreta y amplía
-[ADR-004](#adr-004--organización-por-funcionalidad-feature-folders) ·
-**Contexto:** pedido explícito de que componentes y tipos estén "bien mapeados y
-separados", con "una arquitectura correcta para Next" y justificada.
+**Estado:** aceptada (2026-12-16); concreta y amplía ADR-004 · **Contexto:**
+pedido explícito de que componentes y tipos estén "bien mapeados y separados",
+con "una arquitectura correcta para Next" y justificada.
 
 ### Contexto
 
@@ -1231,13 +1396,16 @@ Hasta la Fase 5 el proyecto usaba la primera, pero con excepciones:
 
 **1. Estrategia de Next: "archivos fuera de `app/`".**
 
-| Carpeta                   | Contenido                                                                                                                      |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `src/app/`                | Solo routing y composición: `page`, `layout`, `route`, archivos especiales y metadata                                          |
-| `src/features/<feature>/` | Lo que pertenece a un caso de uso: componentes, Server Actions, schemas, contratos y mensajes                                  |
-| `src/shared/`             | Design system (`ui/`), utilidades (`lib/`) y el contrato de errores de la API (`api/`)                                         |
-| `src/server/`             | Todo lo que solo corre en el servidor: DAL, sesión, servicios, repositorios, mock DB y HTTP. Cada módulo importa `server-only` |
-| `src/domain/`             | TypeScript puro: modelo, reglas y mensajes. No conoce React ni Next                                                            |
+- **`src/app/`**: Solo routing y composición: `page`, `layout`, `route`,
+  archivos especiales y metadata
+- **`src/features/<feature>/`**: Lo que pertenece a un caso de uso: componentes,
+  Server Actions, schemas, contratos y mensajes
+- **`src/shared/`**: Design system (`ui/`), utilidades (`lib/`) y el contrato de
+  errores de la API (`api/`)
+- **`src/server/`**: Todo lo que solo corre en el servidor: DAL, sesión,
+  servicios, repositorios, mock DB y HTTP. Cada módulo importa `server-only`
+- **`src/domain/`**: TypeScript puro: modelo, reglas y mensajes. No conoce React
+  ni Next
 
 _Por qué:_ separa el **routing** (que cambia con el producto) del **código**
 (que crece por feature). Coincide con la arquitectura hexagonal ya aceptada
@@ -1289,11 +1457,22 @@ Envía menos JavaScript, y los datos se leen en el servidor, cerca de la fuente.
 
 **6. Tipos separados,** con una regla verificable:
 
-| Tipo                                                                                                                    | Dónde vive                                                                                                                | Por qué                                                                                                                                                       |
-| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Escrito a mano y usado por otros módulos: modelo, errores, puertos, entradas y salidas de servicios, estado de acciones | `<módulo>.types.ts` junto a su implementación (`money.types.ts`, `ports.types.ts`, `transfers.types.ts`, `auth.types.ts`) | El contrato se lee sin la implementación; los imports son `import type`, que no generan código; la cobertura excluye esos archivos porque no tienen ejecución |
-| Derivado de un valor (`typeof X[number]`, `z.infer`, `ReturnType`, `VariantProps`)                                      | Junto al valor                                                                                                            | Moverlo obligaría a importar el valor solo por su tipo, o a duplicarlo. La fuente única es el valor                                                           |
-| Props de un componente                                                                                                  | En el archivo del componente; solo se exportan si otro módulo las usa                                                     | Cambian con el componente; separarlas agrega un salto sin beneficio                                                                                           |
+- **Escrito a mano y usado por otros módulos: modelo, errores, puertos, entradas
+  y salidas de servicios, estado de acciones**
+  - Dónde vive: `<módulo>.types.ts` junto a su implementación (`money.types.ts`,
+    `ports.types.ts`, `transfers.types.ts`, `auth.types.ts`)
+  - Por qué: El contrato se lee sin la implementación; los imports son
+    `import type`, que no generan código; la cobertura excluye esos archivos
+    porque no tienen ejecución
+- **Derivado de un valor (`typeof X[number]`, `z.infer`, `ReturnType`,
+  `VariantProps`)**
+  - Dónde vive: Junto al valor
+  - Por qué: Moverlo obligaría a importar el valor solo por su tipo, o a
+    duplicarlo. La fuente única es el valor
+- **Props de un componente**
+  - Dónde vive: En el archivo del componente; solo se exportan si otro módulo
+    las usa
+  - Por qué: Cambian con el componente; separarlas agrega un salto sin beneficio
 
 **7. Sin barrels (`index.ts` que re-exportan).**
 
@@ -1308,13 +1487,12 @@ test, en `src/test/`.
 
 **Dirección de las dependencias** (se verifica en revisión de código):
 
-| Capa       | Puede importar de                                                                         |
-| ---------- | ----------------------------------------------------------------------------------------- |
-| `app`      | `features`, `shared`, `server`                                                            |
-| `features` | `shared`, `domain` y `server` (este último solo desde Server Components y Server Actions) |
-| `server`   | `domain` y `shared/api`                                                                   |
-| `shared`   | `domain`                                                                                  |
-| `domain`   | Nadie más que `zod`                                                                       |
+- **`app`**: `features`, `shared`, `server`
+- **`features`**: `shared`, `domain` y `server` (este último solo desde Server
+  Components y Server Actions)
+- **`server`**: `domain` y `shared/api`
+- **`shared`**: `domain`
+- **`domain`**: Nadie más que `zod`
 
 ### Alternativas consideradas
 
@@ -1413,38 +1591,112 @@ construye como en producción.** Cada control está justificado y se puede proba
 
 **Controles implementados** (en el código desde las Fases 1 a 6):
 
-| Amenaza                                    | Control                                                                                                                                                                                     | Dónde                         |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Robo o falsificación de la sesión          | Token firmado con HMAC-SHA256; cookie `httpOnly`, `Secure` en producción, `SameSite=Lax`; expira a las 2 horas; sin `SESSION_SECRET` en producción, la app no arranca                       | `server/auth/` (ADR-006, S14) |
-| Acceso sin autorización                    | `proxy.ts` redirige de forma optimista; la autorización real es `verifySession()` en el DAL, en cada lectura de datos; `withSession` en cada Route Handler; `server-only` en todo `server/` | `proxy.ts`, `server/dal.ts`   |
-| Que un usuario vea datos de otro (IDOR)    | El usuario sale siempre de la sesión, nunca de la URL ni del body; los ids de contacto son opacos                                                                                           | `server/services`, ADR-013    |
-| CSRF                                       | Next revisa el `Origin` en las Server Actions; las mutaciones de la API exigen el mismo origen (`sameOrigin`); `SameSite=Lax`                                                               | `server/http/handler.ts`      |
-| Entradas maliciosas o inválidas            | Zod en cada frontera; las reglas de dominio se revalidan en el servidor; montos enteros en centavos, con tope por transferencia                                                             | ADR-008, ADR-009, S9          |
-| Doble cargo y carreras                     | Idempotency key obligatoria; el débito es atómico y vuelve a revisar el saldo                                                                                                               | ADR-012                       |
-| Open redirect                              | `safeReturnTo` solo acepta rutas internas                                                                                                                                                   | `features/auth/return-to.ts`  |
-| Clickjacking, sniffing y fugas por Referer | `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS de 2 años, sin `X-Powered-By`                                                                             | `next.config.ts`              |
-| Datos financieros en cachés compartidas    | La API responde `private, no-store`; el usuario se cachea solo con `use cache: private`                                                                                                     | ADR-013                       |
-| Fuga de detalles internos                  | Errores RFC 9457 genéricos; la UI nunca muestra `error.message` ni stacks                                                                                                                   | ADR-013, ADR-021              |
-| Abuso del simulador                        | `x-mock-scenario` solo acepta la lista cerrada y solo decide el envío de quien lo manda (ADR-035); `/design-system` devuelve 404 en producción                                              | ADR-014                       |
-| Secretos en el repositorio                 | `env.ts` validado con Zod, `.env.example` sin valores; los secretos solo viven en Vercel                                                                                                    | Fase 1                        |
-| Dependencias vulnerables                   | Dependabot                                                                                                                                                                                  | ADR-017                       |
+- **Robo o falsificación de la sesión**
+  - Control: Token firmado con HMAC-SHA256; cookie `httpOnly`, `Secure` en
+    producción, `SameSite=Lax`; expira a las 2 horas; sin `SESSION_SECRET` en
+    producción, la app no arranca
+  - Dónde: `server/auth/` (ADR-006, S14)
+- **Acceso sin autorización**
+  - Control: `proxy.ts` redirige de forma optimista; la autorización real es
+    `verifySession()` en el DAL, en cada lectura de datos; `withSession` en cada
+    Route Handler; `server-only` en todo `server/`
+  - Dónde: `proxy.ts`, `server/dal.ts`
+- **Que un usuario vea datos de otro (IDOR)**
+  - Control: El usuario sale siempre de la sesión, nunca de la URL ni del body;
+    los ids de contacto son opacos
+  - Dónde: `server/services`, ADR-013
+- **CSRF**
+  - Control: Next revisa el `Origin` en las Server Actions; las mutaciones de la
+    API exigen el mismo origen (`sameOrigin`); `SameSite=Lax`
+  - Dónde: `server/http/handler.ts`
+- **Entradas maliciosas o inválidas**
+  - Control: Zod en cada frontera; las reglas de dominio se revalidan en el
+    servidor; montos enteros en centavos, con tope por transferencia
+  - Dónde: ADR-008, ADR-009, S9
+- **Doble cargo y carreras**
+  - Control: Idempotency key obligatoria; el débito es atómico y vuelve a
+    revisar el saldo
+  - Dónde: ADR-012
+- **Open redirect**
+  - Control: `safeReturnTo` solo acepta rutas internas
+  - Dónde: `features/auth/return-to.ts`
+- **Clickjacking, sniffing y fugas por Referer**
+  - Control: `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`,
+    `Permissions-Policy`, HSTS de 2 años, sin `X-Powered-By`
+  - Dónde: `next.config.ts`
+- **Datos financieros en cachés compartidas**
+  - Control: La API responde `private, no-store`; el usuario se cachea solo con
+    `use cache: private`
+  - Dónde: ADR-013
+- **Fuga de detalles internos**
+  - Control: Errores RFC 9457 genéricos; la UI nunca muestra `error.message` ni
+    stacks
+  - Dónde: ADR-013, ADR-021
+- **Abuso del simulador**
+  - Control: `x-mock-scenario` solo acepta la lista cerrada y solo decide el
+    envío de quien lo manda (ADR-035); `/design-system` devuelve 404 en
+    producción
+  - Dónde: ADR-014
+- **Secretos en el repositorio**
+  - Control: `env.ts` validado con Zod, `.env.example` sin valores; los secretos
+    solo viven en Vercel
+  - Dónde: Fase 1
+- **Dependencias vulnerables**
+  - Control: Dependabot
+  - Dónde: ADR-017
 
 **Brechas, con su plan** (Fase 8.5, cuando ya existan todos los endpoints, y
 antes de los E2E para que los cubran):
 
-| #   | Brecha                                                               | Decisión                                                                                                                           | Por qué                                                                                                                                                                                                                                                                                          |
-| --- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| G1  | No hay Content-Security-Policy                                       | CSP estricta con nonce, generada en `proxy.ts`, según la guía `content-security-policy` de Next                                    | Es la defensa principal contra XSS. El nonce obliga a renderizar cada página por petición, pero las páginas con sesión ya son dinámicas porque leen la cookie; el login pierde su shell estático, un costo aceptable en un banco. El SRI con hashes es experimental en Next, y por eso no se usa |
-| G2  | Login y transferencias sin límite de intentos                        | Rate limiting por IP y por identificador (token bucket); responde 429 con `Retry-After`                                            | Frena la fuerza bruta y la enumeración. En el mock vive en memoria; en producción iría en Redis, porque las instancias serverless no comparten memoria (limitación documentada)                                                                                                                  |
-| G3  | El login revela si una cuenta existe ("No encontramos tu cuenta")    | Un mensaje único que no distingue si la cuenta existe                                                                              | Evita la enumeración de usuarios. En un banco real, el siguiente paso sería un OTP que se envía siempre                                                                                                                                                                                          |
-| G4  | La sesión no expira por inactividad                                  | 15 minutos de inactividad (sesión deslizante), más el tope absoluto de 2 horas; aviso antes de cerrar                              | Las apps bancarias cierran las sesiones abandonadas. Actualiza S14                                                                                                                                                                                                                               |
-| G5  | Logout no invalida el token en el servidor                           | Id de sesión (`sid`) dentro del token y un registro de sesiones en el servidor; logout lo revoca                                   | Un token robado deja de servir al cerrar sesión                                                                                                                                                                                                                                                  |
-| G6  | Correos y teléfonos completos en listas y comprobantes               | Enmascarar: `55 •••• 5678`, `an•••@correo.com`                                                                                     | Minimiza la exposición de datos personales en pantalla y en capturas                                                                                                                                                                                                                             |
-| G7  | Páginas con saldo en el historial o en el bfcache después del logout | Verificar `Cache-Control: no-store` en el HTML con sesión, en el build de producción; probar el botón "atrás" tras el logout (E2E) | Que alguien en el mismo equipo no vea el saldo de la persona anterior                                                                                                                                                                                                                            |
-| G8  | Sin auditoría de operaciones                                         | Logs estructurados con `requestId`, sin datos personales, para el login y cada transferencia                                       | Trazabilidad de operaciones de dinero (antes era un punto de la Fase 10)                                                                                                                                                                                                                         |
-| G9  | Auditoría de dependencias solo con Dependabot                        | `bun audit` en CI                                                                                                                  | Falla el PR si entra una vulnerabilidad conocida                                                                                                                                                                                                                                                 |
-| G10 | Atributos `autocomplete`                                             | `username` en el identificador; `off` en el monto                                                                                  | El gestor de contraseñas ayuda donde corresponde y no sugiere montos                                                                                                                                                                                                                             |
-| G11 | Revisión final                                                       | Pasada de `/security-review` sobre todo el diff antes de entregar                                                                  | Una segunda mirada sistemática                                                                                                                                                                                                                                                                   |
+- **G1.** No hay Content-Security-Policy
+  - Decisión: CSP estricta con nonce, generada en `proxy.ts`, según la guía
+    `content-security-policy` de Next
+  - Por qué: Es la defensa principal contra XSS. El nonce obliga a renderizar
+    cada página por petición, pero las páginas con sesión ya son dinámicas
+    porque leen la cookie; el login pierde su shell estático, un costo aceptable
+    en un banco. El SRI con hashes es experimental en Next, y por eso no se usa
+- **G2.** Login y transferencias sin límite de intentos
+  - Decisión: Rate limiting por IP y por identificador (token bucket); responde
+    429 con `Retry-After`
+  - Por qué: Frena la fuerza bruta y la enumeración. En el mock vive en memoria;
+    en producción iría en Redis, porque las instancias serverless no comparten
+    memoria (limitación documentada)
+- **G3.** El login revela si una cuenta existe ("No encontramos tu cuenta")
+  - Decisión: Un mensaje único que no distingue si la cuenta existe
+  - Por qué: Evita la enumeración de usuarios. En un banco real, el siguiente
+    paso sería un OTP que se envía siempre
+- **G4.** La sesión no expira por inactividad
+  - Decisión: 15 minutos de inactividad (sesión deslizante), más el tope
+    absoluto de 2 horas; aviso antes de cerrar
+  - Por qué: Las apps bancarias cierran las sesiones abandonadas. Actualiza S14
+- **G5.** Logout no invalida el token en el servidor
+  - Decisión: Id de sesión (`sid`) dentro del token y un registro de sesiones en
+    el servidor; logout lo revoca
+  - Por qué: Un token robado deja de servir al cerrar sesión
+- **G6.** Correos y teléfonos completos en listas y comprobantes
+  - Decisión: Enmascarar: `55 •••• 5678`, `an•••@correo.com`
+  - Por qué: Minimiza la exposición de datos personales en pantalla y en
+    capturas
+- **G7.** Páginas con saldo en el historial o en el bfcache después del logout
+  - Decisión: Verificar `Cache-Control: no-store` en el HTML con sesión, en el
+    build de producción; probar el botón "atrás" tras el logout (E2E)
+  - Por qué: Que alguien en el mismo equipo no vea el saldo de la persona
+    anterior
+- **G8.** Sin auditoría de operaciones
+  - Decisión: Logs estructurados con `requestId`, sin datos personales, para el
+    login y cada transferencia
+  - Por qué: Trazabilidad de operaciones de dinero (antes era un punto de la
+    Fase 10)
+- **G9.** Auditoría de dependencias solo con Dependabot
+  - Decisión: `bun audit` en CI
+  - Por qué: Falla el PR si entra una vulnerabilidad conocida
+- **G10.** Atributos `autocomplete`
+  - Decisión: `username` en el identificador; `off` en el monto
+  - Por qué: El gestor de contraseñas ayuda donde corresponde y no sugiere
+    montos
+- **G11.** Revisión final
+  - Decisión: Pasada de `/security-review` sobre todo el diff antes de entregar
+  - Por qué: Una segunda mirada sistemática
 
 ### Fuera de alcance (se documenta en "Qué haría diferente")
 
@@ -1550,11 +1802,27 @@ Se usa el **App Router**.
 > - **G11 (2026-12-16, Fase 8.5), revisión manual de todo el código:** tres
 >   hallazgos, cada uno con su prueba.
 >
->   | Hallazgo                                                                                                                                              | Riesgo                                                                                                                          | Corrección                                                                                                                                                                                                 |
->   | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
->   | Una cookie con una firma en base64 de longitud 4n+1 hacía que `atob` lanzara una excepción: **500** en el proxy y en la API, en lugar de "sin sesión" | Cualquiera podía provocar errores 500 a voluntad y llenar el log de excepciones                                                 | `fromBase64Url` rechaza esa longitud. Ahora: 307 al login y 401 en la API, verificado en el build de producción                                                                                            |
->   | Next solo rellena `x-forwarded-for` cuando falta (`??=`). Con `next start`, que es como se correrá el reto, el cliente lo controla                    | Con un valor nuevo en cada intento, el límite de login por IP (G2) no se activaba nunca                                         | `server/security/client-ip.ts`: se confía en el header solo en Vercel (`VERCEL=1`), que lo sobrescribe. En otro lugar todos comparten un bucket. El límite por identificador sigue protegiendo cada cuenta |
->   | El borrador de la transferencia (un contacto y un monto) seguía en `sessionStorage` después de cerrar sesión                                          | Datos de la sesión anterior en la pestaña. Otra cuenta no los veía (el borrador está ligado a `ownerId`), pero no debían quedar | La página de login borra el borrador al montarse. Verificado en Chrome: estaba antes de la salida y ya no está después                                                                                     |
+>   - **Una cookie con una firma en base64 de longitud 4n+1 hacía que `atob`
+>     lanzara una excepción: 500 en el proxy y en la API, en lugar de "sin
+>     sesión"**
+>     - Riesgo: Cualquiera podía provocar errores 500 a voluntad y llenar el log
+>       de excepciones
+>     - Corrección: `fromBase64Url` rechaza esa longitud. Ahora: 307 al login y
+>       401 en la API, verificado en el build de producción
+>   - **Next solo rellena `x-forwarded-for` cuando falta (`??=`). Con
+>     `next start`, que es como se correrá el reto, el cliente lo controla**
+>     - Riesgo: Con un valor nuevo en cada intento, el límite de login por IP
+>       (G2) no se activaba nunca
+>     - Corrección: `server/security/client-ip.ts`: se confía en el header solo
+>       en Vercel (`VERCEL=1`), que lo sobrescribe. En otro lugar todos
+>       comparten un bucket. El límite por identificador sigue protegiendo cada
+>       cuenta
+>   - **El borrador de la transferencia (un contacto y un monto) seguía en
+>     `sessionStorage` después de cerrar sesión**
+>     - Riesgo: Datos de la sesión anterior en la pestaña. Otra cuenta no los
+>       veía (el borrador está ligado a `ownerId`), pero no debían quedar
+>     - Corrección: La página de login borra el borrador al montarse. Verificado
+>       en Chrome: estaba antes de la salida y ya no está después
 >
 >   **Sin hallazgos en:**
 >   - la firma y vigencia de la sesión: comparación en tiempo constante, tokens
@@ -1613,12 +1881,23 @@ Se usa el **App Router**.
 >     avisará.
 > - **G10 (2026-12-16, Fase 8.5), con pruebas que fijan la política:**
 >
->   | Campo                                  | Atributos                                                                              | Por qué                                                                                                                                                        |
->   | -------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
->   | Identificador del login                | `autocomplete="username"`, sin autocorrección, sin mayúscula automática, sin corrector | El gestor de contraseñas ayuda donde corresponde                                                                                                               |
->   | Monto                                  | `off`                                                                                  | Nunca sugiere montos escritos antes. `transaction-amount` existe en la especificación, pero casi ningún navegador lo usa, y sugerir montos no le sirve a nadie |
->   | Contacto nuevo: identificador y nombre | `off`, sin corrector                                                                   | Son datos de **otra** persona: el navegador no debe llenarlos con los propios                                                                                  |
->   | Búsqueda de contactos                  | `off`, sin corrector                                                                   | El corrector "mejorado" de Chrome manda el texto a un servicio externo, y aquí el texto son nombres de personas                                                |
+>   - **Identificador del login**
+>     - Atributos: `autocomplete="username"`, sin autocorrección, sin mayúscula
+>       automática, sin corrector
+>     - Por qué: El gestor de contraseñas ayuda donde corresponde
+>   - **Monto**
+>     - Atributos: `off`
+>     - Por qué: Nunca sugiere montos escritos antes. `transaction-amount`
+>       existe en la especificación, pero casi ningún navegador lo usa, y
+>       sugerir montos no le sirve a nadie
+>   - **Contacto nuevo: identificador y nombre**
+>     - Atributos: `off`, sin corrector
+>     - Por qué: Son datos de **otra** persona: el navegador no debe llenarlos
+>       con los propios
+>   - **Búsqueda de contactos**
+>     - Atributos: `off`, sin corrector
+>     - Por qué: El corrector "mejorado" de Chrome manda el texto a un servicio
+>       externo, y aquí el texto son nombres de personas
 >
 > - **Aviso de G4 (2026-12-16, Fase 8.5):** dos minutos antes de que la sesión
 >   venza por inactividad aparece "Tu sesión está por terminar". Muestra una
@@ -1740,12 +2019,26 @@ distinta.
 
 ### Decisión
 
-| Estado                     | Ejemplo                                                              | Dónde vive                                                                                                  | Por qué                                                                                                                        |
-| -------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| **Del servidor**           | Saldo, movimientos, contactos, usuario                               | Server Components que leen el DAL; tras una mutación, `router.refresh()`                                    | Una sola fuente de verdad. No se copia a un store del cliente que pueda quedar desactualizado, algo grave con dinero (ADR-015) |
-| **Local de un componente** | Texto de la búsqueda, formulario de contacto nuevo abierto o cerrado | `useState`                                                                                                  | Nadie más lo necesita                                                                                                          |
-| **Del flujo, entre pasos** | Monto, destinatario e idempotency key de la transferencia            | **Zustand**, un store por provider en cada paso de `/transfer`, compartido y persistido en `sessionStorage` | Ver abajo                                                                                                                      |
-| **Del envío**              | `idle`, `submitting`, `slow`, `success`, `failed`                    | `useReducer` dentro del hook `useTransferSubmission` (Fase 8)                                               | Es una máquina de estados local a la confirmación (ADR-011)                                                                    |
+- **Del servidor**
+  - Ejemplo: Saldo, movimientos, contactos, usuario
+  - Dónde vive: Server Components que leen el DAL; tras una mutación,
+    `router.refresh()`
+  - Por qué: Una sola fuente de verdad. No se copia a un store del cliente que
+    pueda quedar desactualizado, algo grave con dinero (ADR-015)
+- **Local de un componente**
+  - Ejemplo: Texto de la búsqueda, formulario de contacto nuevo abierto o
+    cerrado
+  - Dónde vive: `useState`
+  - Por qué: Nadie más lo necesita
+- **Del flujo, entre pasos**
+  - Ejemplo: Monto, destinatario e idempotency key de la transferencia
+  - Dónde vive: **Zustand**, un store por provider en cada paso de `/transfer`,
+    compartido y persistido en `sessionStorage`
+  - Por qué: Ver abajo
+- **Del envío**
+  - Ejemplo: `idle`, `submitting`, `slow`, `success`, `failed`
+  - Dónde vive: `useReducer` dentro del hook `useTransferSubmission` (Fase 8)
+  - Por qué: Es una máquina de estados local a la confirmación (ADR-011)
 
 **Por qué Zustand para el borrador:**
 
@@ -1959,13 +2252,25 @@ Fase 8 en el navegador aparecieron tres fallas:
 
 ### Decisión
 
-| Qué                                            | Cómo                                                                                                                                                                             | Dónde                                                          |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| **Datos del servidor con dinero**              | Se vuelven a pedir cada vez que la página reaparece: `router.refresh()` en un efecto que salta la primera visita. Los efectos se vuelven a ejecutar al pasar de oculto a visible | `RefreshOnReturn` en `/home`, `/transfer` y `/transfer/review` |
-| **Errores mostrados**                          | Se olvidan al ocultar la página, con la limpieza de un `useLayoutEffect` (el patrón de la guía)                                                                                  | `TransferForm`                                                 |
-| **El borrador**                                | Al ocultarse, el provider vuelve a "no hidratado": al volver, el paso espera el borrador actual en lugar de actuar sobre su copia                                                | `TransferDraftProvider`                                        |
-| **Cada visita al resumen es un intento nuevo** | Al ocultarse, se olvida `sent` y la confirmación se monta de nuevo con la `key` `clave:visita`                                                                                   | `TransferReview`                                               |
-| **Lo que sí se conserva**                      | Lo escrito en el borrador, por diseño (ADR-025)                                                                                                                                  | —                                                              |
+- **Datos del servidor con dinero**
+  - Cómo: Se vuelven a pedir cada vez que la página reaparece:
+    `router.refresh()` en un efecto que salta la primera visita. Los efectos se
+    vuelven a ejecutar al pasar de oculto a visible
+  - Dónde: `RefreshOnReturn` en `/home`, `/transfer` y `/transfer/review`
+- **Errores mostrados**
+  - Cómo: Se olvidan al ocultar la página, con la limpieza de un
+    `useLayoutEffect` (el patrón de la guía)
+  - Dónde: `TransferForm`
+- **El borrador**
+  - Cómo: Al ocultarse, el provider vuelve a "no hidratado": al volver, el paso
+    espera el borrador actual en lugar de actuar sobre su copia
+  - Dónde: `TransferDraftProvider`
+- **Cada visita al resumen es un intento nuevo**
+  - Cómo: Al ocultarse, se olvida `sent` y la confirmación se monta de nuevo con
+    la `key` `clave:visita`
+  - Dónde: `TransferReview`
+- **Lo que sí se conserva**
+  - Cómo: Lo escrito en el borrador, por diseño (ADR-025)
 
 ### Por qué
 
@@ -2002,11 +2307,16 @@ bloquea.
 
 ### Qué se probó, con un build de producción
 
-| Opción                                                                         | Resultado                                                                                                                                                                                                                              |
-| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **SRI (experimental) con `script-src 'self'`**, que conserva el shell estático | **No funciona.** SRI solo cubre los archivos `.js` externos. El payload de RSC va en 7 scripts en línea (`self.__next_f.push`); el CSP los bloqueó y el login **no se hidrató**                                                        |
-| `script-src 'unsafe-inline'`                                                   | Funciona, pero permite cualquier script en línea: anula justo la defensa contra XSS que justifica un CSP                                                                                                                               |
-| **Nonce por petición** (elegida)                                               | Funciona: el login, el Home, el formulario, el resumen, el comprobante, el diseño y la página 404 llevan el nonce en **todos** sus scripts. En Chrome no hubo ninguna violación del CSP en el flujo completo, del login al comprobante |
+- **SRI (experimental) con `script-src 'self'`**, que conserva el shell
+  estático: **no funciona.** SRI solo cubre los archivos `.js` externos. El
+  payload de RSC va en 7 scripts en línea (`self.__next_f.push`); el CSP los
+  bloqueó y el login **no se hidrató**
+- **`script-src 'unsafe-inline'`**: Funciona, pero permite cualquier script en
+  línea: anula justo la defensa contra XSS que justifica un CSP
+- **Nonce por petición** (elegida): funciona: el login, el Home, el formulario,
+  el resumen, el comprobante, el diseño y la página 404 llevan el nonce en
+  **todos** sus scripts. En Chrome no hubo ninguna violación del CSP en el flujo
+  completo, del login al comprobante
 
 ### Decisión
 
@@ -2020,16 +2330,15 @@ bloquea.
   propósito.
 - **La política:**
 
-  | Directiva                                | Valor                                                                                        |
-  | ---------------------------------------- | -------------------------------------------------------------------------------------------- |
-  | `script-src`                             | `'self' 'nonce-…' 'strict-dynamic'` (`'unsafe-eval'` solo en desarrollo, que React necesita) |
-  | `style-src`                              | `'self' 'unsafe-inline'`                                                                     |
-  | `object-src`                             | `'none'`                                                                                     |
-  | `base-uri`                               | `'none'`                                                                                     |
-  | `form-action`                            | `'self'`                                                                                     |
-  | `frame-ancestors`                        | `'none'`                                                                                     |
-  | `default-src`, `connect-src`, `font-src` | `'self'`                                                                                     |
-  | `img-src`                                | `'self' blob: data:`                                                                         |
+  - **`script-src`**: `'self' 'nonce-…' 'strict-dynamic'` (`'unsafe-eval'` solo
+    en desarrollo, que React necesita)
+  - **`style-src`**: `'self' 'unsafe-inline'`
+  - **`object-src`**: `'none'`
+  - **`base-uri`**: `'none'`
+  - **`form-action`**: `'self'`
+  - **`frame-ancestors`**: `'none'`
+  - **`default-src`, `connect-src`, `font-src`**: `'self'`
+  - **`img-src`**: `'self' blob: data:`
 
 ### Por qué
 
@@ -2208,10 +2517,15 @@ con `tabIndex={-1}`. Reglas:
 
 ### Qué se anima y por qué
 
-| Dónde                                                            | Para qué                                                                                                    | Cómo                                                                                                  |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| **El contenido de cada paso** (formulario, resumen, comprobante) | Evitar un cambio brusco: el contenido nuevo entra; el título y los pasos no se mueven, así se ve qué cambió | `opacity` 0 → 1 y `translateY(6px)` → 0, 250 ms, `--ease-out`                                         |
-| **La marca de éxito del comprobante**                            | Confirmar que el envío terminó. Ocurre una vez por envío, así que admite algo de gusto                      | El círculo entra desde `scale(0.95)` (nunca desde 0); la palomita se dibuja en 300 ms, 150 ms después |
+- **El contenido de cada paso** (formulario, resumen, comprobante)
+  - Para qué: Evitar un cambio brusco: el contenido nuevo entra; el título y los
+    pasos no se mueven, así se ve qué cambió
+  - Cómo: `opacity` 0 → 1 y `translateY(6px)` → 0, 250 ms, `--ease-out`
+- **La marca de éxito del comprobante**
+  - Para qué: Confirmar que el envío terminó. Ocurre una vez por envío, así que
+    admite algo de gusto
+  - Cómo: El círculo entra desde `scale(0.95)` (nunca desde 0); la palomita se
+    dibuja en 300 ms, 150 ms después
 
 ### Qué no se anima, a propósito
 
@@ -2578,11 +2892,12 @@ era ilegible:
 - **Prosa cortada a 80 columnas.** Prettier lo hace solo en los `.md`
   (`proseWrap: "always"`, `printWidth: 80`), así que no depende de quién
   escriba.
-- **Listas en lugar de tablas anchas.** Una tabla se queda solo si cabe en 80
-  columnas.
+- **Listas en lugar de tablas anchas.** Cada fila pasa a ser un elemento: la
+  primera columna en negritas y las demás como sublista. Una tabla se queda solo
+  si cabe en 80 columnas.
 - **Procedimientos como pasos numerados** y comandos en bloques de código.
-- **Los ADR se citan por número** ("ADR-024"), sin enlace. El índice de
-  `DECISIONS.md` lleva a cada uno.
+- **Los ADR se citan por número** ("ADR-024"), sin enlace. El índice al inicio
+  de `DECISIONS.md` los lista, cada uno con su título.
 - **Secciones cortas, con un índice numerado al inicio** del README.
 
 ### Alternativas
