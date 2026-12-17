@@ -1,18 +1,15 @@
 # Instalación paso a paso
 
-Guía para dejar listo el entorno y levantar Mini Wallet en local.
-Tarda unos 5 minutos.
+Guía para dejar listo el entorno y levantar Mini Wallet en local. Tarda unos 5
+minutos.
 
 Por qué el proyecto usa bun: ver ADR-038 en `DECISIONS.md`.
 
 ## Qué necesitas
 
-- **Node.js 24.15 o más nuevo.**
-  Next.js, Jest y Playwright corren sobre Node.
-- **bun 1.3.14.**
-  Instala los paquetes y corre los scripts.
-  Es la versión fijada en `package.json` (campo `packageManager`)
-  y la que usa la CI.
+- **Node.js 24.15 o más nuevo.** Next.js, Jest y Playwright corren sobre Node.
+- **bun 1.3.14.** Instala los paquetes y corre los scripts. Es la versión fijada
+  en `package.json` (campo `packageManager`) y la que usa la CI.
 - **git**, para clonar el repositorio.
 
 No hace falta base de datos, Docker ni cuentas en servicios externos.
@@ -25,8 +22,8 @@ Requisitos de bun según su documentación oficial:
 
 ## 1. Instalar Node.js
 
-Descárgalo de https://nodejs.org (versión 24, "LTS").
-Comprueba en una terminal nueva:
+Descárgalo de https://nodejs.org (versión 24, "LTS"). Comprueba en una terminal
+nueva:
 
     node --version
 
@@ -34,8 +31,8 @@ Debe mostrar `v24.15.0` o un número mayor.
 
 ## 2. Instalar bun
 
-Elige tu sistema. Todos los comandos instalan la versión exacta del
-proyecto, 1.3.14.
+Elige tu sistema. Todos los comandos instalan la versión exacta del proyecto,
+1.3.14.
 
 ### Windows (PowerShell)
 
@@ -72,18 +69,17 @@ Debe mostrar `1.3.14`.
     bun install
     bun dev
 
-Abre http://localhost:3000 y entra con una cuenta de prueba.
-Las cuentas y la contraseña aparecen en la pantalla de login
-y en el README.
+Abre http://localhost:3000 y entra con una cuenta de prueba. Las cuentas y la
+contraseña aparecen en la pantalla de login y en el README.
 
-`bun install` instala exactamente las versiones de `bun.lock`.
-La CI usa `bun install --frozen-lockfile`, que falla si el lockfile
-no coincide con `package.json`.
+`bun install` instala exactamente las versiones de `bun.lock`. La CI usa
+`bun install --frozen-lockfile`, que falla si el lockfile no coincide con
+`package.json`.
 
 ## 4. (Opcional) Build de producción
 
-En producción la app no arranca con la clave pública de desarrollo,
-así que hay que darle una clave propia.
+En producción la app no arranca con la clave pública de desarrollo, así que hay
+que darle una clave propia.
 
 macOS y Linux:
 
@@ -104,11 +100,11 @@ Windows (PowerShell):
 
 ## Problemas comunes
 
-**"bun: command not found" o "bun no se reconoce".**
-Cierra y abre la terminal. Si sigue igual, falta agregar bun al PATH.
+**"bun: command not found" o "bun no se reconoce".** Cierra y abre la terminal.
+Si sigue igual, falta agregar bun al PATH.
 
-- macOS y Linux: agrega estas dos líneas a `~/.bashrc` o `~/.zshrc`
-  y luego corre `source ~/.bashrc` (o `~/.zshrc`):
+- macOS y Linux: agrega estas dos líneas a `~/.bashrc` o `~/.zshrc` y luego
+  corre `source ~/.bashrc` (o `~/.zshrc`):
 
       export BUN_INSTALL="$HOME/.bun"
       export PATH="$BUN_INSTALL/bin:$PATH"
@@ -121,18 +117,16 @@ Cierra y abre la terminal. Si sigue igual, falta agregar bun al PATH.
 
       [System.Environment]::SetEnvironmentVariable("Path", [System.Environment]::GetEnvironmentVariable("Path", "User") + ";$env:USERPROFILE\.bun\bin", [System.EnvironmentVariableTarget]::User)
 
-**Tengo otra versión de bun.**
-Instala la 1.3.14 con el comando de tu sistema en el paso 2.
-Otra versión 1.3.x suele funcionar, pero la CI usa la 1.3.14.
+**Tengo otra versión de bun.** Instala la 1.3.14 con el comando de tu sistema en
+el paso 2. Otra versión 1.3.x suele funcionar, pero la CI usa la 1.3.14.
 
 **El puerto 3000 está ocupado.**
 
     bun dev --port 3001
 
-**Windows con Smart App Control bloquea un programa.**
-En la máquina de desarrollo, bun, Next y Jest funcionan con
-Smart App Control activado. Las pruebas E2E en WebKit no corren
-en local; corren en la CI (ADR-030).
+**Windows con Smart App Control bloquea un programa.** En la máquina de
+desarrollo, bun, Next y Jest funcionan con Smart App Control activado. Las
+pruebas E2E en WebKit no corren en local; corren en la CI (ADR-030).
 
 ## Desinstalar bun
 

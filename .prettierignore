@@ -7,3 +7,5 @@ test-results
 node_modules
 bun.lock
 next-env.d.ts
+# Written and rewritten by `next dev`: formatting it would dirty the tree on every run.
+AGENTS.md
