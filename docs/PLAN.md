@@ -884,7 +884,7 @@ sin renderizar.
 - [x] **#90** Markdown legible como texto: `proseWrap` en prettier y README
       reescrito
 - [x] **#91** `DECISIONS.md` legible
-- [ ] **#92** `ARCHITECTURE.md` y `PLAN.md` legibles
+- [x] **#92** `ARCHITECTURE.md` y `PLAN.md` legibles
 - [ ] **#93** `PROGRESS.md` legible
 
 ## 4. Calendario (3 días)

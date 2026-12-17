@@ -129,9 +129,9 @@ en el navegador.
   escritorio y móvil.
 - **En curso:** Fase 13, documentación legible como texto plano.
   - Hecho: guía de instalación y ADR de bun (#89), README y formato de todos los
-    `.md` (#90).
-  - Ahora: `DECISIONS.md` sin tablas anchas (#91).
-  - Después: `ARCHITECTURE.md`, `PLAN.md` y `PROGRESS.md` (#92 y #93).
+    `.md` (#90), `DECISIONS.md` (#91).
+  - Ahora: `ARCHITECTURE.md` y `PLAN.md` sin tablas anchas (#92).
+  - Después: `PROGRESS.md` (#93).
 
 ## 6. Idioma y supuestos
 
