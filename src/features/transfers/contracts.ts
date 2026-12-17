@@ -5,8 +5,17 @@ import { contactDto } from "@/features/contacts/contracts";
 export const IDEMPOTENCY_HEADER = "Idempotency-Key";
 /** Set to "true" on a response that repeats the stored outcome of an earlier request. */
 export const REPLAYED_HEADER = "Idempotent-Replayed";
-/** Forces a scenario when the server allows it (ADR-014). */
+/** Picks the confirmation outcome; without it the outcome is drawn (ADR-014, ADR-035). */
 export const SCENARIO_HEADER = "x-mock-scenario";
+/** The confirmation outcomes the challenge asks for: the only values the header accepts. */
+export const SCENARIOS = [
+  "success",
+  "network_error",
+  "insufficient_funds",
+  "timeout",
+  "unknown",
+] as const;
+export type Scenario = (typeof SCENARIOS)[number];
 
 export const createTransferBodySchema = z.object({
   contactId: z.string().min(1, "Elige a quién enviar."),

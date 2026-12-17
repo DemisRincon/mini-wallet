@@ -25,7 +25,7 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Fase**                    | Completo: las fases 1 a 11 del [plan](docs/PLAN.md)                                                                                                                 |
 | **Qué se puede probar hoy** | El flujo completo, del login al comprobante, con los cinco escenarios, modo claro y oscuro, en escritorio y móvil                                                   |
-| **Decisiones**              | 34 ADRs en [`DECISIONS.md`](DECISIONS.md), más casos límite y "qué haría diferente"                                                                                 |
+| **Decisiones**              | 35 ADRs en [`DECISIONS.md`](DECISIONS.md), más casos límite y "qué haría diferente"                                                                                 |
 | **En curso**                | Fase 12, correcciones de la revisión: login con contraseña (#81), selector de escenarios (#82), avisos de errores conocidos (#83) y la auditoría de seguridad (#84) |
 
 ### ¿Por qué en español?
@@ -87,7 +87,7 @@ Se entra con el correo o con el celular y la contraseña **`Demo1234!`**, la mis
 
 Sin configuración, cada envío sortea su resultado en el servidor: **60 % éxito y 10 % cada error** ([ADR-014](DECISIONS.md#adr-014--strategy-para-los-escenarios-simulados)). Basta con enviar varias veces para verlos todos; un error no mueve el saldo.
 
-Para elegir uno, se activa `MOCK_SCENARIOS_OVERRIDE=true` en `.env.local`. Así, el header `x-mock-scenario` decide el resultado de `POST /api/transfers`, con uno de estos valores:
+Para elegir uno, la pantalla de revisión tiene el selector **Resultado de la prueba**, con cualquier cuenta y también en la URL desplegada ([ADR-035](DECISIONS.md#adr-035--selector-de-escenario-en-la-revisión-visible-también-en-producción)). El escenario elegido decide el primer envío; si fue un error, el reintento sale bien. Por API, el header `x-mock-scenario` hace lo mismo con uno de estos valores:
 
 - `success`
 - `network_error`
@@ -95,7 +95,7 @@ Para elegir uno, se activa `MOCK_SCENARIOS_OVERRIDE=true` en `.env.local`. Así,
 - `timeout`
 - `unknown`
 
-La interfaz no ofrece un selector a propósito: en un producto real ese control no existe. Las pruebas E2E lo usan, y `bun run test:e2e -- confirmation` recorre los cinco escenarios en el navegador.
+En un producto real ese selector no existiría; aquí es una herramienta para revisar el reto. `bun run test:e2e -- confirmation` recorre los cinco escenarios en el navegador.
 
 ## Arquitectura
 
@@ -211,11 +211,10 @@ Todas son opcionales en local y tienen valores por defecto seguros. Se validan a
 cp .env.example .env.local
 ```
 
-| Variable                  | Default | Descripción                                                                                                                                              |
-| ------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MOCK_LATENCY_MS`         | `600`   | Latencia artificial de los servicios mock, en ms (0–10000)                                                                                               |
-| `MOCK_SCENARIOS_OVERRIDE` | `false` | Permite forzar un escenario de confirmación con el header `x-mock-scenario`. Solo en desarrollo, CI y Preview                                            |
-| `SESSION_SECRET`          | —       | Clave (mín. 32 caracteres) que firma la cookie de sesión. **Obligatoria en Production y Preview**; en desarrollo y tests se usa una clave fija y pública |
+| Variable          | Default | Descripción                                                                                                                                              |
+| ----------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MOCK_LATENCY_MS` | `600`   | Latencia artificial de los servicios mock, en ms (0–10000)                                                                                               |
+| `SESSION_SECRET`  | —       | Clave (mín. 32 caracteres) que firma la cookie de sesión. **Obligatoria en Production y Preview**; en desarrollo y tests se usa una clave fija y pública |
 
 ## Scripts
 

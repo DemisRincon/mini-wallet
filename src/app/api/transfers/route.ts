@@ -58,10 +58,11 @@ export const POST = handle(
         const amount = toCents(body.data.amount);
         if (!contactId.ok || !amount.ok) return problem("RECIPIENT_NOT_FOUND", { requestId });
 
-        // ADR-014: random by default; forced with a header only where the env allows it.
+        // ADR-014, ADR-035: drawn by default; the reviewer may pick one from the closed
+        // list. It only decides how the caller's own transfer ends.
         const forced = request.headers.get(SCENARIO_HEADER);
         let pickScenario: ScenarioPicker = weightedPicker(Math.random);
-        if (forced !== null && env.MOCK_SCENARIOS_OVERRIDE) {
+        if (forced !== null) {
           if (!isScenario(forced)) {
             return problem("VALIDATION_ERROR", {
               requestId,
@@ -69,7 +70,8 @@ export const POST = handle(
                 {
                   path: SCENARIO_HEADER,
                   code: "UNKNOWN_SCENARIO",
-                  message: `Escenario desconocido: ${forced}`,
+                  // Fixed text: the header is never echoed back.
+                  message: "Escenario desconocido.",
                 },
               ],
             });

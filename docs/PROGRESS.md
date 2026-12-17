@@ -15,6 +15,23 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(transfers): selector de escenario en la revisión · Fase 12 · rama `feat/scenario-selector` · #82
+
+**Qué:**
+
+- La revisión tiene el selector **Resultado de la prueba**: Aleatorio (por defecto), Éxito, Error de red, Fondos insuficientes, Tiempo agotado y Error desconocido.
+- El escenario elegido decide el primer envío. Si fue un error, el reintento pide éxito, así se ve también la recuperación.
+- El servidor acepta siempre el header `x-mock-scenario`, solo con la lista cerrada, que ahora vive en el contrato compartido. Un valor desconocido da 400 con un mensaje fijo que no repite el valor.
+- Se elimina `MOCK_SCENARIOS_OVERRIDE` de env, CI, Playwright y `.env.example`.
+
+**Por qué:** en la revisión se pidió que todos los errores se puedan probar fácil, con cualquier cuenta y también en la URL desplegada (ADR-035).
+
+**Estado actual:** gate verde; 40 E2E de Chrome pasan, incluido uno nuevo que elige "Error de red" en la interfaz, reintenta y verifica que el saldo baja una sola vez.
+
+**Cómo verificar:** en `/transfer/review`, elige "Fondos insuficientes" y envía: aparece "No tienes saldo suficiente" y el saldo no cambia.
+
+---
+
 ## 2026-12-16 — feat(auth): el login pide contraseña · Fase 12 · rama `feat/password-login` · #81
 
 **Qué:**
