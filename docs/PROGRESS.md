@@ -22,6 +22,21 @@ Fase N · rama `<rama>` · #<issue>
 
 ---
 
+## 2026-12-17 — docs: el README ya no dice que un error nunca mueve el saldo
+
+Fase 13 · rama `docs/readme-random-scenarios`
+
+**Qué:** el párrafo sobre el resultado aleatorio queda en una sola frase: sin
+elegir escenario, cada envío sale al azar, como pide el reto.
+
+**Por qué:** decía "Un error nunca mueve el saldo", y no es cierto. Con tiempo
+agotado, el envío sí se hace: el servidor descuenta el dinero y responde tarde.
+Por eso la app pide verificar el estado antes de reintentar.
+
+**Estado actual:** sin cambios en la app.
+
+---
+
 ## 2026-12-17 — refactor: el proyecto es solo de desarrollo
 
 Fase 13 · rama `docs/no-production-build`
