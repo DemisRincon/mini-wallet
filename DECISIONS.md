@@ -39,6 +39,7 @@ Registro de decisiones en formato ADR (_Architecture Decision Record_): contexto
 | [033](#adr-033--revisión-del-bundle-y-de-las-dependencias)                                                          | Revisión del bundle y de las dependencias                                           | Aceptada                          |
 | [034](#adr-034--login-con-contraseña-y-correos-acordes-al-nombre-en-las-cuentas-demo)                               | Login con contraseña y correos acordes al nombre en las cuentas demo                | Aceptada                          |
 | [035](#adr-035--selector-de-escenario-en-la-revisión-visible-también-en-producción)                                 | Selector de escenario en la revisión, visible también en producción                 | Aceptada                          |
+| [036](#adr-036--errores-conocidos-visibles-en-la-app)                                                               | Errores conocidos visibles en la app                                                | Aceptada                          |
 | [—](#casos-límite-considerados)                                                                                     | Casos límite considerados, y dónde está la prueba de cada uno                       | —                                 |
 | [—](#qué-haría-diferente-con-más-tiempo)                                                                            | Qué haría diferente con más tiempo                                                  | —                                 |
 
@@ -1515,6 +1516,36 @@ El header solo decide cómo termina el envío de quien lo manda, con su sesión 
 
 - En un producto real este control no existiría. Aquí es una herramienta de revisión y se presenta como tal.
 - Las pruebas E2E siguen forzando escenarios con `page.route`, y además hay una que usa el selector desde la interfaz.
+
+---
+
+## ADR-036 — Errores conocidos visibles en la app
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** Fase 12 (#83), revisión del proyecto. Complementa ADR-024.
+
+### Contexto
+
+En la revisión, quien probó la URL de Vercel vio que después de enviar dinero el saldo del inicio no bajaba y el comprobante salía como "no encontrado". La causa ya estaba documentada (ADR-024, issue #71): en Vercel, las páginas y la API corren en instancias distintas, cada una con su memoria. Pero solo estaba en el README, y quien prueba la app no lo lee antes.
+
+Se decidió no agregar Redis ni Postgres: el reto se evalúa en local y sin base de datos.
+
+### Decisión
+
+- **Lo que no se corrige se avisa en la app, donde pasa**, con el título "Error conocido". La documentación sola no basta.
+- **Un aviso en el login y en todas las páginas de la wallet**, solo cuando la app corre en Vercel (`VERCEL=1`, que pone la plataforma). En local no aparece, porque ahí el error no existe.
+- **Una nota en "No encontramos este comprobante"** en Vercel: si se acaba de enviar, el envío sí se hizo.
+- **`role="status"`, no `alert`:** el aviso está desde que carga la página; anunciarlo como urgente en cada pantalla cansaría a quien usa lector de pantalla. `Alert` acepta un `role` que reemplaza al que implica el tono.
+- **Una sección "Errores conocidos" en el README** con todos, dónde pasan, dónde se avisan y por qué no se corrigen. El aviso enlaza a ella.
+
+### Alternativas
+
+- **Una base de datos compartida:** corrige el error en vez de avisarlo, pero agrega un servicio externo a un reto que se evalúa en local (ADR-024).
+- **Fijar todo en una sola instancia:** Vercel no lo garantiza.
+
+### Consecuencias
+
+- La URL desplegada dice claramente qué esperar, y remite a la evaluación en local.
+- Errores sin efecto visible para la persona, como la revocación por instancia, quedan cubiertos por el aviso general y detallados en el README.
 
 ---
 

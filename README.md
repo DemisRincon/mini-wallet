@@ -2,7 +2,7 @@
 
 Web app que simula el flujo básico de una wallet financiera: **Login → Home → Nueva transferencia → Confirmación / Comprobante**. Construida con Next.js 16 (App Router) y TypeScript, con datos mock servidos desde Route Handlers.
 
-**Demo en producción:** https://mini-wallet-zeta.vercel.app. Se despliega en cada merge a `main`; ver [Limitaciones](#limitaciones-conocidas) antes de evaluar con ella.
+**Demo en producción:** https://mini-wallet-zeta.vercel.app. Se despliega en cada merge a `main`; ver [Errores conocidos](#errores-conocidos) antes de evaluar con ella.
 
 ## Qué hace
 
@@ -25,7 +25,7 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Fase**                    | Completo: las fases 1 a 11 del [plan](docs/PLAN.md)                                                                                                                 |
 | **Qué se puede probar hoy** | El flujo completo, del login al comprobante, con los cinco escenarios, modo claro y oscuro, en escritorio y móvil                                                   |
-| **Decisiones**              | 35 ADRs en [`DECISIONS.md`](DECISIONS.md), más casos límite y "qué haría diferente"                                                                                 |
+| **Decisiones**              | 36 ADRs en [`DECISIONS.md`](DECISIONS.md), más casos límite y "qué haría diferente"                                                                                 |
 | **En curso**                | Fase 12, correcciones de la revisión: login con contraseña (#81), selector de escenarios (#82), avisos de errores conocidos (#83) y la auditoría de seguridad (#84) |
 
 ### ¿Por qué en español?
@@ -232,12 +232,24 @@ cp .env.example .env.local
 | `bun run audit:deps`              | Auditoría de dependencias: producción sin vulnerabilidades, todo el árbol sin altas ni críticas (G9)                                                                |
 | `bun run check`                   | Gate completo antes de un PR: lint → typecheck → formato → tests con cobertura → build                                                                              |
 
+## Errores conocidos
+
+Estos problemas no se corrigen en esta entrega. Donde la persona los puede ver, la app los avisa en pantalla con "Error conocido" ([ADR-036](DECISIONS.md#adr-036--errores-conocidos-visibles-en-la-app)).
+
+| Error                                                                                                                                                                                 | Dónde pasa                                                                                    | Aviso en la app                                                                      | Por qué no se corrige                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **El saldo o el comprobante no coinciden entre pantallas** después de enviar. El comprobante puede salir como "no encontrado".                                                        | Solo en Vercel: las páginas y la API corren en instancias distintas, cada una con su memoria. | Aviso en el login y en todas las páginas; nota en "No encontramos este comprobante". | Pide una base de datos compartida. El reto se evalúa en local, sin base de datos ([ADR-024](DECISIONS.md#adr-024--datos-mock-en-memoria-el-proyecto-se-evalúa-en-local-sin-base-de-datos)). |
+| **Cerrar sesión no revoca la sesión en las otras instancias.** El navegador borra la cookie, pero una copia del token sigue sirviendo hasta que vence (15 min sin uso, 2 h en total). | Solo en Vercel.                                                                               | El mismo aviso general.                                                              | La lista de sesiones revocadas vive en la memoria de cada instancia; compartirla pide la misma base de datos.                                                                               |
+| **Los límites de intentos se cuentan por instancia.**                                                                                                                                 | Solo en Vercel.                                                                               | El mismo aviso general.                                                              | Igual: viven en memoria.                                                                                                                                                                    |
+| **Fuera de Vercel, el límite de intentos por IP es uno solo para todos.** Muchos intentos fallidos de una persona frenan el login de las demás durante un minuto.                     | Con `bun start` o `bun dev`.                                                                  | No aplica: en local evalúa una sola persona.                                         | Sin un proxy de confianza, `x-forwarded-for` lo escribe el cliente; confiar en él dejaría saltarse el límite (G11).                                                                         |
+
+Para evaluar sin estos errores, corre el proyecto en local.
+
 ## Limitaciones conocidas
 
-- **La URL de producción es un adelanto, no la forma de evaluar el proyecto.** En Vercel, las páginas y la API pueden correr en instancias distintas, cada una con su propia memoria. Login, Home y navegación funcionan, pero después de enviar dinero el saldo puede verse distinto entre pantallas. En local esto no pasa ([ADR-024](DECISIONS.md#adr-024--datos-mock-en-memoria-el-proyecto-se-evalúa-en-local-sin-base-de-datos)).
+- **La URL de producción es un adelanto, no la forma de evaluar el proyecto:** ver [Errores conocidos](#errores-conocidos).
 - **Los datos se reinician** al reiniciar el servidor.
 - **Las cuentas demo comparten una contraseña pública** y no hay OTP, registro ni recuperación de contraseña: son cuentas de prueba (ADR-034).
-- **El rate limit vive en memoria:** es por instancia, no global.
 - **Solo español de México y MXN** (ADR-020); no hay i18n.
 - **WebKit no corre en local en Windows** con Smart App Control; corre en CI (ADR-030).
 - **`/design-system` en producción** muestra la 404 con estado 200: Next ya no puede cambiar el estado una vez empezado el streaming. La página no se indexa.

@@ -495,7 +495,7 @@ Revisión del proyecto terminado y auditoría de seguridad completa. Milestone 1
   - [x] Cuentas demo con `nombre.apellido@wallet.test` y la contraseña común
   - [x] El login pide contraseña; mensaje neutro; el límite por identificador cuenta las incorrectas
 - [x] **#82 Selector de escenario** en la revisión, para probar los errores con cualquier cuenta
-- [ ] **#83 Avisos de errores conocidos** en la app (Vercel sin memoria compartida)
+- [x] **#83 Avisos de errores conocidos** en la app (Vercel sin memoria compartida)
 - [ ] **#84 Correcciones de la auditoría de seguridad**
 
 ---
