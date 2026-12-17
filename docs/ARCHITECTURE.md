@@ -17,8 +17,12 @@ app/ (routing y composición)
 shared/ ─▶ domain/
 ```
 
-`domain/` no importa nada del proyecto. Una flecha que apunte hacia arriba es un
-error de diseño.
+Cada flecha va de una carpeta a otra que puede importar. Las dependencias solo
+bajan: `app/` usa `features/`, `features/` usa `shared/` y `server/`, y todas
+terminan en `domain/`. `src/domain/` es TypeScript puro y no importa ninguna
+otra carpeta del proyecto, así que sus reglas se prueban sin React ni Next. Si
+una carpeta de abajo importara una de arriba (por ejemplo, `domain/` a
+`server/`), sería un error de diseño.
 
 ## `src/app/`: rutas
 
