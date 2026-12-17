@@ -22,6 +22,26 @@ Fase N · rama `<rama>` · #<issue>
 
 ---
 
+## 2026-12-17 — docs: las ideas de arquitectura del README, mejor explicadas
+
+Fase 13 · rama `docs/readme-architecture-wording`
+
+**Qué:** se reescriben los tres puntos de "Las ideas principales":
+
+- "`domain/` no importa nada del proyecto" pasa a "las reglas de negocio están
+  aisladas", y explica que `src/domain/` no importa React, Next ni otra carpeta;
+- "el servidor decide" pasa a "el servidor tiene la última palabra": el
+  formulario avisa, la API valida antes de mover dinero;
+- "cada pantalla elige" pasa a "cada pantalla se renderiza según lo que
+  necesita".
+
+**Por qué:** estaban mal escritos: títulos vagos y una frase que se podía
+malinterpretar. El contenido no cambia.
+
+**Estado actual:** sin cambios en la app.
+
+---
+
 ## 2026-12-17 — docs: el README ya no dice que un error nunca mueve el saldo
 
 Fase 13 · rama `docs/readme-random-scenarios`

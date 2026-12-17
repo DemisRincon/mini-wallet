@@ -173,13 +173,16 @@ flowchart TD
 
 Las ideas principales:
 
-- **`domain/` no importa nada del proyecto.** Las reglas de negocio se prueban
-  sin React ni Next.
-- **El servidor decide.** Las reglas se validan otra vez en la API, y el saldo
-  nunca se guarda en el cliente.
-- **Cada pantalla elige cómo se renderiza** (ADR-015). Los datos se leen en
-  Server Components. La confirmación es un Client Component que llama a la API,
-  porque necesita reintentos, tiempo límite e idempotencia (ADR-027).
+- **Las reglas de negocio están aisladas.** `src/domain/` es TypeScript puro: no
+  importa React, Next ni otra carpeta del proyecto. Por eso sus pruebas corren
+  sin levantar la app.
+- **El servidor tiene la última palabra.** El formulario revisa las reglas para
+  avisar rápido, pero la API las vuelve a validar antes de mover dinero. El
+  saldo nunca se guarda en el navegador.
+- **Cada pantalla se renderiza según lo que necesita** (ADR-015). Las que solo
+  muestran datos los leen en Server Components. La confirmación es un Client
+  Component que llama a la API, porque maneja reintentos, tiempo límite e
+  idempotencia (ADR-027).
 
 **Dónde vive cada estado** (ADR-025):
 
