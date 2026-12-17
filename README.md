@@ -73,8 +73,8 @@ La confirmación de un envío termina de una de cinco formas:
 - tiempo agotado, con verificación de si el envío sí se hizo;
 - error desconocido, con código de soporte.
 
-**Sin hacer nada,** el servidor sortea el resultado: 60 % éxito y 10 % cada
-error (ADR-014). Un error nunca mueve el saldo.
+Sin elegir escenario, cada envío sale al azar, como pide el reto: 60 % éxito y
+10 % cada error (ADR-014).
 
 **Para elegir uno,** la pantalla de revisión tiene el selector "Resultado de la
 prueba". Funciona con cualquier cuenta (ADR-035):
