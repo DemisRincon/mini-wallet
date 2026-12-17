@@ -22,6 +22,20 @@ Fase N · rama `<rama>` · #<issue>
 
 ---
 
+## 2026-12-17 — docs: el README ya no enlaza la demo al inicio
+
+Fase 13 · rama `docs/readme-no-demo-link`
+
+**Qué:** se quita la línea "Demo" de la cabecera del README.
+
+**Por qué:** la demo en Vercel no es parte de lo que se entrega: el reto se
+evalúa en local. La URL sigue en "Ambientes y despliegue", donde se describe el
+despliegue.
+
+**Estado actual:** sin cambios en la app.
+
+---
+
 ## 2026-12-17 — docs: la bitácora legible como texto
 
 Fase 13 · rama `docs/readable-progress` · #93
