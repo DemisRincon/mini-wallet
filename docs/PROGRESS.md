@@ -15,6 +15,24 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — docs: por qué bun y cómo instalarlo · Fase 13 · rama `docs/bun-install` · #89
+
+**Qué:**
+
+- ADR-038 justifica bun: instala paquetes, corre scripts y audita dependencias. Next, Jest y Playwright siguen corriendo sobre Node 24.
+- Compara con npm, pnpm y yarn, y deja escritas las consecuencias.
+- Nuevo `docs/INSTALL.md`, paso a paso para Windows, macOS y Linux: Node, bun 1.3.14 exacto, levantar el proyecto, build de producción, pruebas, problemas comunes y cómo desinstalar.
+- Los comandos de instalación salen de la documentación oficial de bun.
+- El README enlaza la guía desde "Requisitos".
+
+**Por qué:** en la revisión se pidió justificar bun y explicar cómo instalarlo.
+
+**Estado actual:** abre la Fase 13. La guía ya está escrita con líneas cortas, legible como texto.
+
+**Cómo verificar:** sigue `docs/INSTALL.md` en una máquina sin bun.
+
+---
+
 ## 2026-12-16 — fix(security): returnTo normalizado, movimientos sin identificador, limitador y repositorio · Fase 12 · rama `fix/audit-hardening` · #84
 
 **Qué:**

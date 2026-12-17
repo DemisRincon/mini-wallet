@@ -504,6 +504,19 @@ Revisión del proyecto terminado y auditoría de seguridad completa. Milestone 1
 
 ---
 
+### Fase 13 — Documentación legible
+
+La documentación se lee en el editor, como texto plano.
+Tiene que leerse bien sin renderizar.
+
+- [x] **#89** Justificar bun (ADR-038) y guía de instalación
+      paso a paso (`docs/INSTALL.md`)
+- [ ] **#90** Markdown legible como texto: `proseWrap` en prettier
+      y README reescrito
+- [ ] **#91** `DECISIONS.md` legible
+- [ ] **#92** `ARCHITECTURE.md` y `PLAN.md` legibles
+- [ ] **#93** `PROGRESS.md` legible
+
 ## 4. Calendario (3 días)
 
 | Día | Fases          | Hito                                                                   |
