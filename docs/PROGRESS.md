@@ -22,6 +22,27 @@ Fase N · rama `<rama>` · #<issue>
 
 ---
 
+## 2026-12-17 — docs: sin build de producción en el README ni en la guía
+
+Fase 13 · rama `docs/no-production-build`
+
+**Qué:**
+
+- README, inicio rápido: sale el bloque del build de producción con
+  `SESSION_SECRET` y `bun start`.
+- README: salen también `bun start` de los scripts y la limitación de
+  `/design-system`, que solo se veía en ese build.
+- `docs/INSTALL.md`: sale el paso "(Opcional) Build de producción", y las
+  pruebas pasan a ser el paso 4.
+
+**Por qué:** el proyecto no tiene ambiente de producción; se evalúa con
+`bun dev`.
+
+**Estado actual:** sin cambios en la app. Las pruebas E2E siguen usando
+`next start` por dentro.
+
+---
+
 ## 2026-12-17 — docs: la documentación ya no presenta un despliegue de producción
 
 Fase 13 · rama `docs/no-production`
