@@ -22,6 +22,34 @@ Fase N · rama `<rama>` · #<issue>
 
 ---
 
+## 2026-12-17 — docs: cada herramienta comparada con sus alternativas
+
+Fase 13 · rama `docs/comparativas`
+
+**Qué:** nuevo `docs/COMPARATIVAS.md`. Cubre 30 temas, desde la arquitectura y
+el estado hasta Git y el idioma. Cada uno dice qué se usó, contra qué se comparó
+y por qué no, por qué ganó y qué cuesta.
+
+**Qué es nuevo:** las comparaciones que no estaban en ningún ADR:
+
+- Auth.js y JWT con `jose` frente a la sesión propia;
+- Cypress frente a Playwright;
+- React Hook Form y Formik;
+- Yup;
+- CSS Modules y styled-components;
+- react-hot-toast y Heroicons;
+- Motion.
+
+**Otros cambios:** ADR-007 ya no dice "desplegable". El README enlaza el
+documento nuevo.
+
+**Por qué:** el proyecto se explica ante un panel, y cada elección tiene que
+poder justificarse contra sus alternativas.
+
+**Estado actual:** sin cambios en la app.
+
+---
+
 ## 2026-12-17 — docs: ARCHITECTURE explica qué significan las flechas de las capas
 
 Fase 13 · rama `docs/architecture-arrows`

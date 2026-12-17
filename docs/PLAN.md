@@ -879,6 +879,8 @@ sin renderizar.
 - [x] **Solo desarrollo:** el proyecto se evalúa con `bun dev`. Sin build de
       producción en la guía y sin código ni documentación de despliegue (ADR-036
       reemplazada)
+- [x] **Comparativas:** `docs/COMPARATIVAS.md`, cada herramienta y decisión
+      contra sus alternativas, con lo que cuesta
 
 ## 4. Calendario (3 días)
 

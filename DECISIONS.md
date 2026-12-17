@@ -421,7 +421,7 @@ pasar por HTTP. Hay que decidir qué camino usa cada caso sin duplicar lógica.
 - **Que los Server Components consuman las API routes**: duplica la
   serialización y la latencia sin beneficio.
 - **API externa separada** (Express, NestJS): fuera de alcance; el BFF dentro de
-  Next es suficiente y desplegable junto con la app.
+  Next es suficiente y corre en el mismo proceso que la app.
 
 ### Consecuencias
 
