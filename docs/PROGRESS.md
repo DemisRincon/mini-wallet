@@ -15,6 +15,27 @@ por qué. **Cómo verificar:** comandos o pasos manuales.
 
 ---
 
+## 2026-12-17 — docs: ARCHITECTURE y PLAN legibles como texto · Fase 13 · rama `docs/readable-architecture-plan` · #92
+
+**Qué:**
+
+- `docs/ARCHITECTURE.md`: los mapas de rutas, componentes y módulos eran tablas
+  de hasta 300 columnas. Ahora cada archivo es una línea:
+  `Componente · archivo · S/C: para qué`. Antes de cada lista, una línea dice
+  qué es cada campo. La única tabla que cabe en 80 columnas se queda.
+- `docs/PLAN.md`: las tablas pasaron a listas con sublistas.
+- Los enlaces con ancla larga a los ADR ahora dicen solo "ADR-NNN".
+- El texto no cambió. ADR-039 registra el formato de una línea para los mapas.
+
+**Por qué:** ADR-039.
+
+**Estado actual:** ARCHITECTURE no tiene líneas de más de 80 caracteres. En PLAN
+solo quedan las del árbol de carpetas, que es código. Falta PROGRESS (#93).
+
+**Cómo verificar:** abre los dos archivos en el editor.
+
+---
+
 ## 2026-12-17 — docs: DECISIONS legible como texto · Fase 13 · rama `docs/readable-decisions` · #91
 
 **Qué:**

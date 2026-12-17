@@ -10,24 +10,44 @@
 > español (es-MX), código en inglés. Ver [ADR-001](../DECISIONS.md).
 >
 > **Supuestos:** todo supuesto que no venga del enunciado (país, moneda,
-> límites, formatos) se justifica en
-> [ADR-020](../DECISIONS.md#adr-020--supuestos-de-alcance-una-wallet-para-el-mercado-mexicano)
-> en el mismo commit que lo introduce.
+> límites, formatos) se justifica en ADR-020 en el mismo commit que lo
+> introduce.
 
 ---
 
 ## 0. Diagnóstico del proyecto actual
 
-| Aspecto                    | Estado                             | Implicación                                                                                                                                         |
-| -------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Next.js                    | **16.5.2** (App Router)            | `middleware` ahora se llama **`proxy.ts`**; `cookies()` es async; `catchError` (next/error) disponible; `LayoutProps`/`PageProps` globales tipados. |
-| `cacheComponents: true`    | Activado                           | Leer `cookies()` fuera de `<Suspense>` es **error de build**. Toda UI autenticada debe vivir detrás de un boundary. Shell estático + streaming.     |
-| `partialPrefetching: true` | Activado                           | Un App Shell por ruta; rutas con sesión se cachean por sesión en cliente.                                                                           |
-| React                      | 19.3                               | `useActionState`, `useFormStatus`, `use()`, Context como provider (`<Ctx value>`).                                                                  |
-| Tailwind                   | v4 (CSS-first, `@theme`)           | Design tokens se definen en CSS, no en `tailwind.config`.                                                                                           |
-| Gestor de paquetes         | **bun** (`bun.lock`)               | Usar `bun add`, `bun run`. Node 24.17. Tests unitarios con Jest + `next/jest` (ADR-019).                                                            |
-| TS                         | `strict`                           | Endurecer más (ver Fase 1).                                                                                                                         |
-| Código                     | Plantilla vacía de create-next-app | Todo por construir. Rama actual `master`.                                                                                                           |
+- **Next.js**
+  - Estado: **16.5.2** (App Router)
+  - Implicación: `middleware` ahora se llama **`proxy.ts`**; `cookies()` es
+    async; `catchError` (next/error) disponible; `LayoutProps`/`PageProps`
+    globales tipados.
+- **`cacheComponents: true`**
+  - Estado: Activado
+  - Implicación: Leer `cookies()` fuera de `<Suspense>` es **error de build**.
+    Toda UI autenticada debe vivir detrás de un boundary. Shell estático +
+    streaming.
+- **`partialPrefetching: true`**
+  - Estado: Activado
+  - Implicación: Un App Shell por ruta; rutas con sesión se cachean por sesión
+    en cliente.
+- **React**
+  - Estado: 19.3
+  - Implicación: `useActionState`, `useFormStatus`, `use()`, Context como
+    provider (`<Ctx value>`).
+- **Tailwind**
+  - Estado: v4 (CSS-first, `@theme`)
+  - Implicación: Design tokens se definen en CSS, no en `tailwind.config`.
+- **Gestor de paquetes**
+  - Estado: **bun** (`bun.lock`)
+  - Implicación: Usar `bun add`, `bun run`. Node 24.17. Tests unitarios con
+    Jest + `next/jest` (ADR-019).
+- **TS**
+  - Estado: `strict`
+  - Implicación: Endurecer más (ver Fase 1).
+- **Código**
+  - Estado: Plantilla vacía de create-next-app
+  - Implicación: Todo por construir. Rama actual `master`.
 
 **Contexto de negocio a explotar:** Spin (by OXXO) es una fintech mexicana →
 **MXN, locale `es-MX`, teléfonos MX de 10 dígitos (+52)**, zona horaria
@@ -41,19 +61,59 @@ táctiles de 44px, `inputMode="decimal"`, safe-areas.
 
 ## 1. Lo que el texto resalta y cómo lo cubrimos (matriz de evaluación)
 
-| Lo que valoran                                                          | Cómo lo demostramos                                                                                                                                                                                                                                                            | Fase       |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
-| **TypeScript con intención** (modelos de dominio, sin `any`, contratos) | Capa `domain/` pura; tipos _branded_ (`Cents`, `UserId`, `TransferId`); uniones discriminadas para estados y errores; `Result<T,E>`; Zod en fronteras con `z.infer`; contratos API compartidos; `noUncheckedIndexedAccess`, ESLint `no-explicit-any: error`.                   | 1, 2       |
-| **Composición React**                                                   | Primitivas del design system + componentes de feature; hooks (`useTransferSubmission`, `useAmountInput`); renderizado condicional por `switch` exhaustivo sobre uniones.                                                                                                       | 3, 6, 7, 8 |
-| **Renderizados SSR/CSR/Server Actions**                                 | Login = **Server Action** + `useActionState` (progressive enhancement). Home = **SSR streaming** (RSC + Suspense). Confirmación = **CSR** con `fetch` a Route Handler (control real de timeout/red). Comprobante = **SSR** por id (refresh-safe). Justificado en DECISIONS.md. | 5–8        |
-| **API Routes**                                                          | `/api/me`, `/api/transactions`, `/api/contacts`, `/api/transfers`, `/api/transfers/[key]` con errores **RFC 9457 (problem+json)**.                                                                                                                                             | 4          |
-| **Reglas de negocio en el lugar correcto**                              | `domain/transfer/rules.ts` pura → usada en **cliente (UX)** y **servidor (autoridad)**. El servidor re-valida saldo al confirmar (condición de carrera).                                                                                                                       | 2, 4       |
-| **Manejo de errores, no solo happy path**                               | 5 escenarios aleatorios + forzables; reintento con **idempotency key**; timeout que **verifica estado** antes de reintentar.                                                                                                                                                   | 4, 8       |
-| **Escalabilidad (millones de usuarios)**                                | Servidor stateless, idempotencia, paginación por cursor, nada de caché para saldo, separación por features, request-id para trazabilidad.                                                                                                                                      | 4, 10      |
-| **Testing unitario**                                                    | Jest (`next/jest`) + Testing Library + MSW: reglas, dinero, schemas, hooks, componentes críticos.                                                                                                                                                                              | 2–8        |
-| **E2E**                                                                 | Playwright (justificado): desktop + mobile (WebKit), escenarios forzados deterministas, axe a11y.                                                                                                                                                                              | 9          |
-| **Pragmatismo**                                                         | Nada de Redux; Zustand solo para el borrador de transferencia; sin caché donde no aporta.                                                                                                                                                                                      | todas      |
-| **Docs**                                                                | README, DECISIONS.md (ADRs), AI_USAGE.md, tiempo invertido.                                                                                                                                                                                                                    | 11         |
+- ****TypeScript con intención** (modelos de dominio, sin `any`, contratos)**
+  - Cómo lo demostramos: Capa `domain/` pura; tipos _branded_ (`Cents`,
+    `UserId`, `TransferId`); uniones discriminadas para estados y errores;
+    `Result<T,E>`; Zod en fronteras con `z.infer`; contratos API compartidos;
+    `noUncheckedIndexedAccess`, ESLint `no-explicit-any: error`.
+  - Fase: 1, 2
+- **Composición React**
+  - Cómo lo demostramos: Primitivas del design system + componentes de feature;
+    hooks (`useTransferSubmission`, `useAmountInput`); renderizado condicional
+    por `switch` exhaustivo sobre uniones.
+  - Fase: 3, 6, 7, 8
+- **Renderizados SSR/CSR/Server Actions**
+  - Cómo lo demostramos: Login = **Server Action** + `useActionState`
+    (progressive enhancement). Home = **SSR streaming** (RSC + Suspense).
+    Confirmación = **CSR** con `fetch` a Route Handler (control real de
+    timeout/red). Comprobante = **SSR** por id (refresh-safe). Justificado en
+    DECISIONS.md.
+  - Fase: 5–8
+- **API Routes**
+  - Cómo lo demostramos: `/api/me`, `/api/transactions`, `/api/contacts`,
+    `/api/transfers`, `/api/transfers/[key]` con errores **RFC 9457
+    (problem+json)**.
+  - Fase: 4
+- **Reglas de negocio en el lugar correcto**
+  - Cómo lo demostramos: `domain/transfer/rules.ts` pura → usada en **cliente
+    (UX)** y **servidor (autoridad)**. El servidor re-valida saldo al confirmar
+    (condición de carrera).
+  - Fase: 2, 4
+- **Manejo de errores, no solo happy path**
+  - Cómo lo demostramos: 5 escenarios aleatorios + forzables; reintento con
+    **idempotency key**; timeout que **verifica estado** antes de reintentar.
+  - Fase: 4, 8
+- **Escalabilidad (millones de usuarios)**
+  - Cómo lo demostramos: Servidor stateless, idempotencia, paginación por
+    cursor, nada de caché para saldo, separación por features, request-id para
+    trazabilidad.
+  - Fase: 4, 10
+- **Testing unitario**
+  - Cómo lo demostramos: Jest (`next/jest`) + Testing Library + MSW: reglas,
+    dinero, schemas, hooks, componentes críticos.
+  - Fase: 2–8
+- **E2E**
+  - Cómo lo demostramos: Playwright (justificado): desktop + mobile (WebKit),
+    escenarios forzados deterministas, axe a11y.
+  - Fase: 9
+- **Pragmatismo**
+  - Cómo lo demostramos: Nada de Redux; Zustand solo para el borrador de
+    transferencia; sin caché donde no aporta.
+  - Fase: todas
+- **Docs**
+  - Cómo lo demostramos: README, DECISIONS.md (ADRs), AI_USAGE.md, tiempo
+    invertido.
+  - Fase: 11
 
 ---
 
@@ -62,38 +122,104 @@ táctiles de 44px, `inputMode="decimal"`, safe-areas.
 Auditoría del 2026-12-16, al cerrar la Fase 6. Se revisa en cada PR: ningún
 requisito puede quedar sin fase asignada.
 
-| Requisito del enunciado                                                            | Dónde                                                                                | Estado              |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------- |
-| **Login:** formulario con teléfono o email                                         | Fase 5 · `features/auth`, `domain/identity`                                          | ✅                  |
-| Login: validación de formato y campos requeridos                                   | Fase 5 · `loginSchema` (cliente y Server Action)                                     | ✅                  |
-| Login: estados de carga y error simulado                                           | Fase 5 · `useFormStatus`, cuenta `down@`                                             | ✅                  |
-| Login: persistencia de sesión mockeada                                             | Fase 5 · cookie firmada `httpOnly`                                                   | ✅                  |
-| Login: navegación al Home tras el éxito                                            | Fase 5 · `redirect` en la Server Action                                              | ✅                  |
-| **Home:** saldo y nombre del usuario                                               | Fase 6 · `BalanceCard`, `Greeting`                                                   | ✅                  |
-| Home: lista de movimientos recientes                                               | Fase 6 · `TransactionList`                                                           | ✅                  |
-| Home: estados de carga, vacío y error                                              | Fase 6 · skeletons, `TransactionsEmpty`, `SectionErrorBoundary`                      | ✅                  |
-| Home: botón para iniciar una transacción                                           | Fase 6 · "Enviar dinero"                                                             | ✅                  |
-| Home: diseño responsivo                                                            | Fase 6 (layout móvil primero) · se verifica en la Fase 9 (E2E en iPhone)             | ⚠️ pendiente de E2E |
-| **Transacción:** ingresar monto                                                    | Fase 7 · `TransferForm`                                                              | ✅                  |
-| Transacción: contacto favorito o nuevo, guardado (mock)                            | Fase 7 · `RecipientPicker` + `NewContactForm` (S20)                                  | ✅                  |
-| Transacción: resumen antes de confirmar                                            | Fase 7 · `/transfer/review`                                                          | ✅                  |
-| Transacción: confirmar con respuesta mockeada                                      | Fase 8 · "Enviar" en `/transfer/review` con `useTransferSubmission` (ADR-027)        | ✅                  |
-| Transacción: comprobante o pantalla de éxito                                       | Fase 8 · `/transfer/receipt/[transferId]`, renderizado en el servidor                | ✅                  |
-| **Reglas:** monto > 0, saldo suficiente, destinatario obligatorio                  | Fase 2 (dominio) + Fase 4 (servidor, autoridad) + Fase 7 (UI, `checkTransferForm`)   | ✅                  |
-| **Confirmación aleatoria:** éxito, red con reintento, fondos, timeout, desconocido | Fase 4 (servidor, ADR-014) · Fase 8 (UI: `TransferResult`, ADR-027)                  | ✅                  |
-| Next.js + TypeScript                                                               | Fase 1                                                                               | ✅                  |
-| Rendering SSR, CSR o mixto, justificado                                            | ADR-015                                                                              | ✅                  |
-| Pages o App Router, justificado                                                    | ADR-023                                                                              | ✅                  |
-| Estado a elección, justificado                                                     | ADR-015 (servidor) · ADR-025 (borrador con Zustand, un store por provider)           | ✅                  |
-| Servicios con API Routes y datos mock                                              | Fase 4 · ADR-007                                                                     | ✅                  |
-| Tests unitarios de validaciones, hooks y componentes críticos                      | Validaciones y componentes ✅ · hooks: `useTransferSubmission` ✅ (ADR-027, sin MSW) | ✅                  |
-| E2E con Playwright, justificado                                                    | Fase 9 · se justifica en un ADR de la Fase 9                                         | ⏳                  |
-| README con instrucciones, librerías y limitaciones                                 | Se actualiza en cada fase · la versión final, en la Fase 11                          | ⏳                  |
-| DECISIONS: estructura, UI vs. lógica, edge cases, qué haría diferente              | ADR-001 a ADR-023 · las secciones de edge cases y "con más tiempo", en la Fase 11    | ⏳                  |
-| AI_USAGE.md                                                                        | Fase 11 (la bitácora se lleva en PROGRESS)                                           | ⏳                  |
-| Tiempo real invertido, en el README                                                | Fase 11                                                                              | ⏳                  |
-| Datos mock que funcionan al levantar el proyecto en local                          | ADR-024: un solo proceso, sin base de datos                                          | ✅                  |
-| **Contexto de app financiera con millones de usuarios:** seguridad y escalabilidad | ADR-022 (modelo de seguridad) · Fase 8.5                                             | ⏳                  |
+- ****Login:** formulario con teléfono o email**
+  - Dónde: Fase 5 · `features/auth`, `domain/identity`
+  - Estado: ✅
+- **Login: validación de formato y campos requeridos**
+  - Dónde: Fase 5 · `loginSchema` (cliente y Server Action)
+  - Estado: ✅
+- **Login: estados de carga y error simulado**
+  - Dónde: Fase 5 · `useFormStatus`, cuenta `down@`
+  - Estado: ✅
+- **Login: persistencia de sesión mockeada**
+  - Dónde: Fase 5 · cookie firmada `httpOnly`
+  - Estado: ✅
+- **Login: navegación al Home tras el éxito**
+  - Dónde: Fase 5 · `redirect` en la Server Action
+  - Estado: ✅
+- ****Home:** saldo y nombre del usuario**
+  - Dónde: Fase 6 · `BalanceCard`, `Greeting`
+  - Estado: ✅
+- **Home: lista de movimientos recientes**
+  - Dónde: Fase 6 · `TransactionList`
+  - Estado: ✅
+- **Home: estados de carga, vacío y error**
+  - Dónde: Fase 6 · skeletons, `TransactionsEmpty`, `SectionErrorBoundary`
+  - Estado: ✅
+- **Home: botón para iniciar una transacción**
+  - Dónde: Fase 6 · "Enviar dinero"
+  - Estado: ✅
+- **Home: diseño responsivo**
+  - Dónde: Fase 6 (layout móvil primero) · se verifica en la Fase 9 (E2E en
+    iPhone)
+  - Estado: ⚠️ pendiente de E2E
+- ****Transacción:** ingresar monto**
+  - Dónde: Fase 7 · `TransferForm`
+  - Estado: ✅
+- **Transacción: contacto favorito o nuevo, guardado (mock)**
+  - Dónde: Fase 7 · `RecipientPicker` + `NewContactForm` (S20)
+  - Estado: ✅
+- **Transacción: resumen antes de confirmar**
+  - Dónde: Fase 7 · `/transfer/review`
+  - Estado: ✅
+- **Transacción: confirmar con respuesta mockeada**
+  - Dónde: Fase 8 · "Enviar" en `/transfer/review` con `useTransferSubmission`
+    (ADR-027)
+  - Estado: ✅
+- **Transacción: comprobante o pantalla de éxito**
+  - Dónde: Fase 8 · `/transfer/receipt/[transferId]`, renderizado en el servidor
+  - Estado: ✅
+- ****Reglas:** monto > 0, saldo suficiente, destinatario obligatorio**
+  - Dónde: Fase 2 (dominio) + Fase 4 (servidor, autoridad) + Fase 7 (UI,
+    `checkTransferForm`)
+  - Estado: ✅
+- ****Confirmación aleatoria:** éxito, red con reintento, fondos, timeout,
+  desconocido**
+  - Dónde: Fase 4 (servidor, ADR-014) · Fase 8 (UI: `TransferResult`, ADR-027)
+  - Estado: ✅
+- **Next.js + TypeScript**
+  - Dónde: Fase 1
+  - Estado: ✅
+- **Rendering SSR, CSR o mixto, justificado**
+  - Dónde: ADR-015
+  - Estado: ✅
+- **Pages o App Router, justificado**
+  - Dónde: ADR-023
+  - Estado: ✅
+- **Estado a elección, justificado**
+  - Dónde: ADR-015 (servidor) · ADR-025 (borrador con Zustand, un store por
+    provider)
+  - Estado: ✅
+- **Servicios con API Routes y datos mock**
+  - Dónde: Fase 4 · ADR-007
+  - Estado: ✅
+- **Tests unitarios de validaciones, hooks y componentes críticos**
+  - Dónde: Validaciones y componentes ✅ · hooks: `useTransferSubmission` ✅
+    (ADR-027, sin MSW)
+  - Estado: ✅
+- **E2E con Playwright, justificado**
+  - Dónde: Fase 9 · se justifica en un ADR de la Fase 9
+  - Estado: ⏳
+- **README con instrucciones, librerías y limitaciones**
+  - Dónde: Se actualiza en cada fase · la versión final, en la Fase 11
+  - Estado: ⏳
+- **DECISIONS: estructura, UI vs. lógica, edge cases, qué haría diferente**
+  - Dónde: ADR-001 a ADR-023 · las secciones de edge cases y "con más tiempo",
+    en la Fase 11
+  - Estado: ⏳
+- **AI_USAGE.md**
+  - Dónde: Fase 11 (la bitácora se lleva en PROGRESS)
+  - Estado: ⏳
+- **Tiempo real invertido, en el README**
+  - Dónde: Fase 11
+  - Estado: ⏳
+- **Datos mock que funcionan al levantar el proyecto en local**
+  - Dónde: ADR-024: un solo proceso, sin base de datos
+  - Estado: ✅
+- ****Contexto de app financiera con millones de usuarios:** seguridad y
+  escalabilidad**
+  - Dónde: ADR-022 (modelo de seguridad) · Fase 8.5
+  - Estado: ⏳
 
 ---
 
@@ -103,8 +229,7 @@ requisito puede quedar sin fase asignada.
 
 > El árbol de abajo es el plan original. El mapa vigente, archivo por archivo,
 > está en [`docs/ARCHITECTURE.md`](ARCHITECTURE.md), y las reglas (un componente
-> por archivo, tipos en `*.types.ts`, sin barrels) en
-> [ADR-021](../DECISIONS.md#adr-021--estructura-del-proyecto-según-nextjs-capas-un-componente-por-archivo-y-tipos-separados).
+> por archivo, tipos en `*.types.ts`, sin barrels) en ADR-021.
 
 ```
 src/
@@ -158,13 +283,26 @@ en Server Components/Actions) · `app` ← todo · **cliente nunca importa
 
 ### 2.2 Rendering por pantalla
 
-| Pantalla            | Estrategia                                                                                 | Por qué                                                                                                               |
-| ------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| Login               | Shell **estático** + Server Action                                                         | No depende de datos; funciona sin JS; cookie httpOnly se setea en el servidor.                                        |
-| Home                | **SSR streaming**: header/skeleton en shell, datos en `<Suspense>`                         | Lee sesión (obligatorio en Suspense con cacheComponents); el usuario ve estructura al instante; saldo siempre fresco. |
-| Nueva transferencia | Client Component (formulario interactivo) con datos iniciales (saldo, favoritos) desde RSC | Interactividad alta; validación instantánea.                                                                          |
-| Confirmación        | **CSR** → `POST /api/transfers` con `AbortController`                                      | Timeout y error de red son fenómenos del cliente; solo se simulan de forma honesta con un `fetch` real.               |
-| Comprobante         | **SSR** por `transferId`                                                                   | Recargable, compartible, no depende del estado del cliente.                                                           |
+- **Login**
+  - Estrategia: Shell **estático** + Server Action
+  - Por qué: No depende de datos; funciona sin JS; cookie httpOnly se setea en
+    el servidor.
+- **Home**
+  - Estrategia: **SSR streaming**: header/skeleton en shell, datos en
+    `<Suspense>`
+  - Por qué: Lee sesión (obligatorio en Suspense con cacheComponents); el
+    usuario ve estructura al instante; saldo siempre fresco.
+- **Nueva transferencia**
+  - Estrategia: Client Component (formulario interactivo) con datos iniciales
+    (saldo, favoritos) desde RSC
+  - Por qué: Interactividad alta; validación instantánea.
+- **Confirmación**
+  - Estrategia: **CSR** → `POST /api/transfers` con `AbortController`
+  - Por qué: Timeout y error de red son fenómenos del cliente; solo se simulan
+    de forma honesta con un `fetch` real.
+- **Comprobante**
+  - Estrategia: **SSR** por `transferId`
+  - Por qué: Recargable, compartible, no depende del estado del cliente.
 
 ### 2.3 Estado
 
@@ -193,13 +331,23 @@ Siempre **enteros en centavos** (`Cents` branded). Parseo desde string
 **forzable** con header `x-mock-scenario` solo si `MOCK_SCENARIOS_OVERRIDE=true`
 (dev/test). Así los tests E2E son deterministas.
 
-| Escenario            | Servidor                                                     | Cliente                                                                                                                                                             |
-| -------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Éxito                | 201 + transferencia + nuevo saldo                            | Comprobante; limpia borrador; `router.refresh()`                                                                                                                    |
-| Error de red         | 503 `NETWORK_ERROR` (y `TypeError` real de fetch si offline) | "Reintentar" **con la misma idempotency key**                                                                                                                       |
-| Fondos insuficientes | 422 `INSUFFICIENT_FUNDS` (también si el saldo real cambió)   | Mensaje descriptivo con saldo actual + "Editar monto"                                                                                                               |
-| Timeout              | Responde tras ~15 s                                          | A los 3 s: "Está tardando más de lo normal"; a los 10 s aborta → **"Verificar estado"** (`GET /api/transfers/:key`) antes de permitir reintento — evita doble cargo |
-| Desconocido          | 500 genérico                                                 | Fallback genérico + código de soporte (`requestId`)                                                                                                                 |
+- **Éxito**
+  - Servidor: 201 + transferencia + nuevo saldo
+  - Cliente: Comprobante; limpia borrador; `router.refresh()`
+- **Error de red**
+  - Servidor: 503 `NETWORK_ERROR` (y `TypeError` real de fetch si offline)
+  - Cliente: "Reintentar" **con la misma idempotency key**
+- **Fondos insuficientes**
+  - Servidor: 422 `INSUFFICIENT_FUNDS` (también si el saldo real cambió)
+  - Cliente: Mensaje descriptivo con saldo actual + "Editar monto"
+- **Timeout**
+  - Servidor: Responde tras ~15 s
+  - Cliente: A los 3 s: "Está tardando más de lo normal"; a los 10 s aborta →
+    **"Verificar estado"** (`GET /api/transfers/:key`) antes de permitir
+    reintento — evita doble cargo
+- **Desconocido**
+  - Servidor: 500 genérico
+  - Cliente: Fallback genérico + código de soporte (`requestId`)
 
 ### 2.6 Sesión (mock)
 
@@ -741,11 +889,15 @@ sin renderizar.
 
 ## 4. Calendario (3 días)
 
-| Día | Fases          | Hito                                                                   |
-| --- | -------------- | ---------------------------------------------------------------------- |
-| 1   | 1, 2, 3, 4     | Tooling, dominio testeado, design system, API funcionando              |
-| 2   | 5, 6, 7, 8     | Flujo completo Login → Home → Transferencia → Comprobante              |
-| 3   | 8.5, 9, 10, 11 | Seguridad bancaria (ADR-022), E2E verde, pulido, docs, deploy, entrega |
+- **1**
+  - Fases: 1, 2, 3, 4
+  - Hito: Tooling, dominio testeado, design system, API funcionando
+- **2**
+  - Fases: 5, 6, 7, 8
+  - Hito: Flujo completo Login → Home → Transferencia → Comprobante
+- **3**
+  - Fases: 8.5, 9, 10, 11
+  - Hito: Seguridad bancaria (ADR-022), E2E verde, pulido, docs, deploy, entrega
 
 Margen: si el tiempo aprieta, recortar en este orden: `/design-system` page →
 paginación "ver más" → compartir comprobante → modo oscuro. **Nunca recortar**:
