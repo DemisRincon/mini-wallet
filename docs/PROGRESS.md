@@ -4,18 +4,49 @@ Cada commit agrega una entrada aquí (la más reciente arriba). Explica qué
 cambió, por qué, y en qué estado queda el proyecto después de ese commit. El
 plan completo está en [`PLAN.md`](./PLAN.md).
 
-Plantilla:
+Plantilla, con líneas de 80 columnas como máximo (ADR-039):
 
 ```md
-## <fecha> — <tipo(scope)>: <resumen> · Fase N
+## <fecha> — <tipo(scope)>: <resumen>
 
-**Qué cambió:** … **Por qué:** … **Estado actual:** qué funciona / qué aún no y
-por qué. **Cómo verificar:** comandos o pasos manuales.
+Fase N · rama `<rama>` · #<issue>
+
+**Qué:** lo que cambió, en una lista si son varias cosas.
+
+**Por qué:** …
+
+**Estado actual:** qué funciona, qué aún no y por qué.
+
+**Cómo verificar:** comandos o pasos.
 ```
 
 ---
 
-## 2026-12-17 — docs: ARCHITECTURE y PLAN legibles como texto · Fase 13 · rama `docs/readable-architecture-plan` · #92
+## 2026-12-17 — docs: la bitácora legible como texto
+
+Fase 13 · rama `docs/readable-progress` · #93
+
+**Qué:**
+
+- Cada título de entrada llevaba fase, rama e issue en la misma línea, y pasaba
+  de 150 caracteres. Ahora esos datos van en la línea de abajo.
+- Las tablas anchas, también las que estaban dentro de listas, pasaron a listas.
+- Los enlaces con ancla larga a los ADR ahora dicen solo "ADR-NNN".
+- La plantilla de entrada sigue el formato nuevo.
+- El texto de las entradas no cambió.
+
+**Por qué:** ADR-039.
+
+**Estado actual:** la Fase 13 queda completa. Solo pasan de 80 columnas algunos
+títulos, que no se pueden cortar, y dos enlaces.
+
+**Cómo verificar:** abre `docs/PROGRESS.md` en el editor.
+
+---
+
+## 2026-12-17 — docs: ARCHITECTURE y PLAN legibles como texto
+
+Fase 13 · rama `docs/readable-architecture-plan` · #92
 
 **Qué:**
 
@@ -36,7 +67,9 @@ solo quedan las del árbol de carpetas, que es código. Falta PROGRESS (#93).
 
 ---
 
-## 2026-12-17 — docs: DECISIONS legible como texto · Fase 13 · rama `docs/readable-decisions` · #91
+## 2026-12-17 — docs: DECISIONS legible como texto
+
+Fase 13 · rama `docs/readable-decisions` · #91
 
 **Qué:**
 
@@ -60,7 +93,9 @@ ARCHITECTURE, PLAN (#92) y PROGRESS (#93).
 
 ---
 
-## 2026-12-17 — docs: README y AI_USAGE reescritos para leerse como texto · Fase 13 · rama `docs/readable-readme` · #90
+## 2026-12-17 — docs: README y AI_USAGE reescritos para leerse como texto
+
+Fase 13 · rama `docs/readable-readme` · #90
 
 **Qué:**
 
@@ -86,7 +121,9 @@ PROGRESS (#91 a #93).
 
 ---
 
-## 2026-12-17 — docs: Markdown con líneas de 80 columnas · Fase 13 · rama `docs/readable-readme` · #90
+## 2026-12-17 — docs: Markdown con líneas de 80 columnas
+
+Fase 13 · rama `docs/readable-readme` · #90
 
 **Qué:** prettier corta ahora la prosa de los `.md` a 80 columnas
 (`proseWrap: "always"`). Todos los documentos se reformatearon de forma
@@ -103,7 +140,9 @@ ahí; cada documento las convierte en su propio PR (#90 a #93).
 
 ---
 
-## 2026-12-16 — docs: por qué bun y cómo instalarlo · Fase 13 · rama `docs/bun-install` · #89
+## 2026-12-16 — docs: por qué bun y cómo instalarlo
+
+Fase 13 · rama `docs/bun-install` · #89
 
 **Qué:**
 
@@ -125,7 +164,9 @@ legible como texto.
 
 ---
 
-## 2026-12-16 — fix(security): returnTo normalizado, movimientos sin identificador, limitador y repositorio · Fase 12 · rama `fix/audit-hardening` · #84
+## 2026-12-16 — fix(security): returnTo normalizado, movimientos sin identificador, limitador y repositorio
+
+Fase 12 · rama `fix/audit-hardening` · #84
 
 **Qué:**
 
@@ -149,7 +190,9 @@ legible como texto.
 
 ---
 
-## 2026-12-16 — fix(proxy): matcher con prefijos exactos y sin cierre de sesión desde otro sitio · Fase 12 · rama `fix/audit-hardening` · #84
+## 2026-12-16 — fix(proxy): matcher con prefijos exactos y sin cierre de sesión desde otro sitio
+
+Fase 12 · rama `fix/audit-hardening` · #84
 
 **Qué:**
 
@@ -170,7 +213,9 @@ legible como texto.
 
 ---
 
-## 2026-12-16 — fix(auth): revocar sesiones desconocidas y la anterior al iniciar sesión · Fase 12 · rama `fix/audit-hardening` · #84
+## 2026-12-16 — fix(auth): revocar sesiones desconocidas y la anterior al iniciar sesión
+
+Fase 12 · rama `fix/audit-hardening` · #84
 
 **Qué:**
 
@@ -189,7 +234,9 @@ y `actions.test.ts` (un segundo login revoca el primero); gate verde.
 
 ---
 
-## 2026-12-16 — feat(known-issues): avisos de errores conocidos en la app · Fase 12 · rama `feat/known-issues` · #83
+## 2026-12-16 — feat(known-issues): avisos de errores conocidos en la app
+
+Fase 12 · rama `feat/known-issues` · #83
 
 **Qué:**
 
@@ -218,7 +265,9 @@ encontrado; sin `VERCEL` no aparece.
 
 ---
 
-## 2026-12-16 — feat(transfers): selector de escenario en la revisión · Fase 12 · rama `feat/scenario-selector` · #82
+## 2026-12-16 — feat(transfers): selector de escenario en la revisión
+
+Fase 12 · rama `feat/scenario-selector` · #82
 
 **Qué:**
 
@@ -244,7 +293,9 @@ aparece "No tienes saldo suficiente" y el saldo no cambia.
 
 ---
 
-## 2026-12-16 — feat(auth): el login pide contraseña · Fase 12 · rama `feat/password-login` · #81
+## 2026-12-16 — feat(auth): el login pide contraseña
+
+Fase 12 · rama `feat/password-login` · #81
 
 **Qué:**
 
@@ -278,7 +329,9 @@ pudimos iniciar sesión con esos datos".
 
 ---
 
-## 2026-12-16 — refactor(seed): correos acordes al nombre en las cuentas demo · Fase 12 · rama `feat/password-login` · #81
+## 2026-12-16 — refactor(seed): correos acordes al nombre en las cuentas demo
+
+Fase 12 · rama `feat/password-login` · #81
 
 **Qué:** cada cuenta demo usa `nombre.apellido@wallet.test`: `ana.lopez@` (antes
 `demo@`), `mariana.ortiz@` (`empty@`), `carlos.mendez@` (`broke@`),
@@ -297,7 +350,9 @@ muestra los correos nuevos.
 
 ---
 
-## 2026-12-16 — feat(auth): hash de contraseñas con scrypt · Fase 12 · rama `feat/password-login` · #81
+## 2026-12-16 — feat(auth): hash de contraseñas con scrypt
+
+Fase 12 · rama `feat/password-login` · #81
 
 **Qué:** `server/auth/password.ts` guarda contraseñas con scrypt de
 `node:crypto`: sal aleatoria, formato `scrypt$N$r$p$sal$hash` y comparación con
@@ -316,7 +371,9 @@ Node: bcrypt y argon2 traen binarios nativos que Smart App Control bloquea.
 
 ---
 
-## 2026-12-16 — docs: AI_USAGE.md · Fase 11 · rama `docs/final` · #50
+## 2026-12-16 — docs: AI_USAGE.md
+
+Fase 11 · rama `docs/final` · #50
 
 **Qué:** cómo se usó la IA, a partir de datos registrados y no de memoria:
 
@@ -336,7 +393,9 @@ que no está registrado.
 
 ---
 
-## 2026-12-16 — docs: DECISIONS final: casos límite y qué haría diferente · Fase 11 · rama `docs/final` · #49
+## 2026-12-16 — docs: DECISIONS final: casos límite y qué haría diferente
+
+Fase 11 · rama `docs/final` · #49
 
 **Qué:**
 
@@ -355,7 +414,9 @@ que no está registrado.
 
 ---
 
-## 2026-12-16 — docs: README final · Fase 11 · rama `docs/final` · #48
+## 2026-12-16 — docs: README final
+
+Fase 11 · rama `docs/final` · #48
 
 **Qué:** el README pasa de "en construcción" a entregable.
 
@@ -377,7 +438,9 @@ contactos; se corrigió antes del commit.
 
 ---
 
-## 2026-12-16 — fix(ui): un solo título en la página 404 · Fase 10 · rama `fix/not-found-title` · #45
+## 2026-12-16 — fix(ui): un solo título en la página 404
+
+Fase 10 · rama `fix/not-found-title` · #45
 
 **Hallazgo al verificar producción (después del PR #78):**
 
@@ -404,7 +467,9 @@ página lleva `noindex` y muestra la 404.
 
 ---
 
-## 2026-12-16 — test(e2e): axe espera a que terminen las animaciones · Fase 10 · rama `feat/hardening` · #46
+## 2026-12-16 — test(e2e): axe espera a que terminen las animaciones
+
+Fase 10 · rama `feat/hardening` · #46
 
 **Hallazgo en la CI del PR #78:** axe midió el contraste del estado "Completada"
 del comprobante a mitad del fundido (ADR-032), todavía semitransparente, y falló
@@ -419,7 +484,9 @@ arreglo (`AbortError`).
 
 ---
 
-## 2026-12-16 — docs: revisión final de código de la Fase 10 · rama `feat/hardening` · #47
+## 2026-12-16 — docs: revisión final de código de la Fase 10
+
+rama `feat/hardening` · #47
 
 **Qué:** `/code-review` en nivel high sobre todo el diff de la fase
 (`main...feat/hardening`): el foco en el título, las páginas de error, las
@@ -429,7 +496,9 @@ microinteracciones y la revisión del bundle. **Sin hallazgos importantes.**
 
 ---
 
-## 2026-12-16 — chore(deps): revisión del bundle; se quita `ts-node` · Fase 10 · rama `feat/hardening` · #47 · ADR-033
+## 2026-12-16 — chore(deps): revisión del bundle; se quita `ts-node`
+
+Fase 10 · rama `feat/hardening` · #47 · ADR-033
 
 **Medido (gzip, primera carga):** de 199 KB (`/`, 404) a 217 KB (`/transfer`).
 La base común es casi todo: React DOM 72 KB, el router de Next 51 KB, Zod 30 KB
@@ -451,7 +520,9 @@ en "qué haría diferente".
 
 ---
 
-## 2026-12-16 — feat(ui): microinteracciones sobrias con `prefers-reduced-motion` · Fase 10 · rama `feat/hardening` · #46 · ADR-032
+## 2026-12-16 — feat(ui): microinteracciones sobrias con `prefers-reduced-motion`
+
+Fase 10 · rama `feat/hardening` · #46 · ADR-032
 
 **Qué:**
 
@@ -477,7 +548,9 @@ leen), ni botones y listas que se usan decenas de veces.
 
 ---
 
-## 2026-12-16 — feat(ui): páginas de error y "no encontrado" en español · Fase 10 · rama `feat/hardening` · #45
+## 2026-12-16 — feat(ui): páginas de error y "no encontrado" en español
+
+Fase 10 · rama `feat/hardening` · #45
 
 **Qué:**
 
@@ -512,7 +585,9 @@ Enviar dinero, Revisa tu envío y Comprobante.
 
 ---
 
-## 2026-12-16 — fix(a11y): el foco va al título de cada página · Fase 10 · rama `feat/hardening` · #44 · ADR-031
+## 2026-12-16 — fix(a11y): el foco va al título de cada página
+
+Fase 10 · rama `feat/hardening` · #44 · ADR-031
 
 **Problema, medido con Playwright:** tras cada paso del envío (inicio →
 formulario → resumen → comprobante), el foco quedaba en `<body>`. Quien usa
@@ -547,7 +622,9 @@ en `<Activity>`: el navegador lo quita de ahí después.
 
 ---
 
-## 2026-12-16 — Fase 9 completa: E2E en escritorio, Android e iPhone · rama `feat/e2e-playwright` · PR #77
+## 2026-12-16 — Fase 9 completa: E2E en escritorio, Android e iPhone
+
+rama `feat/e2e-playwright` · PR #77
 
 **Último ajuste:** en CI, WebKit corrió axe una vez en el instante entre el
 cambio de URL y el momento en que Next pone el `<title>` tras una navegación de
@@ -572,7 +649,9 @@ Ahora `expectAccessible` espera el título antes de analizar.
 
 ---
 
-## 2026-12-16 — fix(auth): el login no se sostenía en Safari con `bun start` en localhost · Fase 9 · rama `feat/e2e-playwright` · #43
+## 2026-12-16 — fix(auth): el login no se sostenía en Safari con `bun start` en localhost
+
+Fase 9 · rama `feat/e2e-playwright` · #43
 
 **Cómo apareció:** en CI, el proyecto `mobile-safari` (WebKit) falló en todas
 las pruebas que necesitan sesión. El login llegaba al inicio, pero la siguiente
@@ -603,7 +682,9 @@ entrar.
 
 ---
 
-## 2026-12-16 — ci: E2E en el pipeline, con WebKit · Fase 9 · rama `feat/e2e-playwright` · #43
+## 2026-12-16 — ci: E2E en el pipeline, con WebKit
+
+Fase 9 · rama `feat/e2e-playwright` · #43
 
 **Qué:** un job `e2e` en `ci.yml`, en paralelo con `quality`.
 
@@ -620,7 +701,9 @@ entrar.
 
 ---
 
-## 2026-12-16 — test(e2e): accesibilidad con axe en cada pantalla · fix(a11y): nombre del botón de salir · Fase 9 · rama `feat/e2e-playwright` · #42
+## 2026-12-16 — test(e2e): accesibilidad con axe en cada pantalla
+
+fix(a11y): nombre del botón de salir · Fase 9 · rama `feat/e2e-playwright` · #42
 
 **Qué:**
 
@@ -645,7 +728,9 @@ completa (`bun run check`) pasa.
 
 ---
 
-## 2026-12-16 — test(e2e): una sesión por cuenta y por proyecto · Fase 9 · rama `feat/e2e-playwright` · ADR-030
+## 2026-12-16 — test(e2e): una sesión por cuenta y por proyecto
+
+Fase 9 · rama `feat/e2e-playwright` · ADR-030
 
 **Por qué:** al sumar las pruebas de accesibilidad, cada proyecto llegó a unos
 24 logins por minuto. El límite de login (G2, 20 por minuto) empezó a responder
@@ -664,7 +749,9 @@ el límite.
 
 ---
 
-## 2026-12-16 — test(e2e): transferencia y escenarios de confirmación · Fase 9 · rama `feat/e2e-playwright` · #42
+## 2026-12-16 — test(e2e): transferencia y escenarios de confirmación
+
+Fase 9 · rama `feat/e2e-playwright` · #42
 
 **Qué cubren (`e2e/transfer.spec.ts`, `e2e/confirmation.spec.ts`), en escritorio
 y móvil:**
@@ -679,12 +766,18 @@ y móvil:**
 - **Los escenarios de confirmación (ADR-014, ADR-027):** cada prueba revisa el
   saldo antes y después.
 
-  | Escenario            | Qué pasa                                             | Cargo                   |
-  | -------------------- | ---------------------------------------------------- | ----------------------- |
-  | Error de red         | "Reintentar" lleva al comprobante                    | Uno solo (idempotencia) |
-  | Fondos insuficientes | "Editar monto" regresa al formulario                 | Ninguno                 |
-  | Timeout              | "Verificar estado" encuentra el envío que sí se hizo | Uno solo                |
-  | Desconocido          | Muestra un código para soporte                       | Ninguno                 |
+  - **Error de red**
+    - Qué pasa: "Reintentar" lleva al comprobante
+    - Cargo: Uno solo (idempotencia)
+  - **Fondos insuficientes**
+    - Qué pasa: "Editar monto" regresa al formulario
+    - Cargo: Ninguno
+  - **Timeout**
+    - Qué pasa: "Verificar estado" encuentra el envío que sí se hizo
+    - Cargo: Uno solo
+  - **Desconocido**
+    - Qué pasa: Muestra un código para soporte
+    - Cargo: Ninguno
 
 **Nota:** las páginas que se dejan siguen en el DOM, ocultas en `<Activity>`
 (ADR-028). Por ejemplo, el campo "Correo o celular" del login sigue ahí con el
@@ -696,7 +789,9 @@ mismo nombre. Por eso algunos localizadores se limitan a lo visible.
 
 ---
 
-## 2026-12-16 — test(e2e): login e inicio · Fase 9 · rama `feat/e2e-playwright` · #41
+## 2026-12-16 — test(e2e): login e inicio
+
+Fase 9 · rama `feat/e2e-playwright` · #41
 
 **Qué cubren (`e2e/auth.spec.ts`, `e2e/home.spec.ts`), en escritorio y móvil:**
 
@@ -729,7 +824,9 @@ de 6 corridas seguidas.
 
 ---
 
-## 2026-12-16 — test(e2e): Playwright con proyectos de escritorio y móvil · Fase 9 · rama `feat/e2e-playwright` · ADR-030
+## 2026-12-16 — test(e2e): Playwright con proyectos de escritorio y móvil
+
+Fase 9 · rama `feat/e2e-playwright` · ADR-030
 
 **Qué:**
 
@@ -762,7 +859,9 @@ sin violaciones.
 
 ---
 
-## 2026-12-16 — docs(security): resultado de `/security-review` (G11) · Fase 8.5 · rama `feat/security-csp` · #69
+## 2026-12-16 — docs(security): resultado de `/security-review` (G11)
+
+Fase 8.5 · rama `feat/security-csp` · #69
 
 **Qué:** `/security-review` revisó toda la rama: CSP, auditoría, `bun audit` y
 las tres correcciones de G11. **No encontró ninguna vulnerabilidad con más de 80
@@ -778,7 +877,9 @@ las tres correcciones de G11. **No encontró ninguna vulnerabilidad con más de 
 
 ---
 
-## 2026-12-16 — fix(security): tres hallazgos de la revisión de seguridad (G11) · Fase 8.5 · rama `feat/security-csp` · #69
+## 2026-12-16 — fix(security): tres hallazgos de la revisión de seguridad (G11)
+
+Fase 8.5 · rama `feat/security-csp` · #69
 
 **Qué encontró la revisión manual de todo el código, y cómo se corrigió:**
 
@@ -810,7 +911,9 @@ las tres correcciones de G11. **No encontró ninguna vulnerabilidad con más de 
 
 ---
 
-## 2026-12-16 — feat(security): auditoría estructurada sin datos personales (G8) · Fase 8.5 · rama `feat/security-csp` · #69
+## 2026-12-16 — feat(security): auditoría estructurada sin datos personales (G8)
+
+Fase 8.5 · rama `feat/security-csp` · #69
 
 **Qué:**
 
@@ -841,7 +944,9 @@ no tiene ningún correo ni nombre.
 
 ---
 
-## 2026-12-16 — ci(security): auditoría de dependencias en la CI (G9) · Fase 8.5 · rama `feat/security-csp` · #69
+## 2026-12-16 — ci(security): auditoría de dependencias en la CI (G9)
+
+Fase 8.5 · rama `feat/security-csp` · #69
 
 **Qué:**
 
@@ -867,7 +972,9 @@ no tiene ningún correo ni nombre.
 
 ---
 
-## 2026-12-16 — feat(security): CSP estricta con nonce en todas las páginas (G1) · Fase 8.5 · rama `feat/security-csp` · #65 · ADR-029
+## 2026-12-16 — feat(security): CSP estricta con nonce en todas las páginas (G1)
+
+Fase 8.5 · rama `feat/security-csp` · #65 · ADR-029
 
 **Qué:**
 
@@ -914,7 +1021,9 @@ HTML.
 
 ---
 
-## 2026-12-16 — feat(security): política de autocompletado y corrector ortográfico (G10) · Fase 8.5 · rama `feat/session-hardening` · #68
+## 2026-12-16 — feat(security): política de autocompletado y corrector ortográfico (G10)
+
+Fase 8.5 · rama `feat/session-hardening` · #68
 
 **Qué:**
 
@@ -939,7 +1048,9 @@ cerrar. Después de este PR siguen G1 (CSP con nonce, #65) y G8, G9 y G11 (#69).
 
 ---
 
-## 2026-12-16 — feat(security): aviso antes de que venza la sesión (G4) · Fase 8.5 · rama `feat/session-hardening` · #67
+## 2026-12-16 — feat(security): aviso antes de que venza la sesión (G4)
+
+Fase 8.5 · rama `feat/session-hardening` · #67
 
 **Qué:**
 
@@ -976,7 +1087,9 @@ página:
 
 ---
 
-## 2026-12-16 — feat(security): el login descarta el documento con datos de la sesión anterior (G7) · Fase 8.5 · rama `feat/session-hardening` · #67
+## 2026-12-16 — feat(security): el login descarta el documento con datos de la sesión anterior (G7)
+
+Fase 8.5 · rama `feat/session-hardening` · #67
 
 **Qué:**
 
@@ -1015,7 +1128,9 @@ sesión (G4).
 
 ---
 
-## 2026-12-16 — fix(transfer): datos frescos y estado limpio al volver a una página · Fase 8 · rama `feat/transfer-submit` · ADR-028
+## 2026-12-16 — fix(transfer): datos frescos y estado limpio al volver a una página
+
+Fase 8 · rama `feat/transfer-submit` · ADR-028
 
 **Qué encontró la verificación en Chrome (localhost):** con Cache Components,
 Next 16 conserva las páginas que se dejan dentro de `<Activity>`. Por eso:
@@ -1044,15 +1159,15 @@ Next 16 conserva las páginas que se dejan dentro de `<Activity>`. Por eso:
 **Verificado en Chrome (localhost, escenario forzado con el header
 `x-mock-scenario`):**
 
-| Escenario            | Resultado                                                                        |
-| -------------------- | -------------------------------------------------------------------------------- |
-| Red                  | Alerta, el foco va a la alerta y "Reintentar" funciona                           |
-| Timeout              | "Verificar estado" encuentra el envío y abre el comprobante                      |
-| Comprobante          | "Atrás" lleva a un paso 1 limpio; el Home muestra el saldo nuevo y el movimiento |
-| Segundo envío        | Funciona                                                                         |
-| Fondos insuficientes | Saldo actual y "Editar monto", que conserva los datos                            |
-| Desconocido          | Código de soporte                                                                |
-| Consola              | Sin errores                                                                      |
+- **Red**: Alerta, el foco va a la alerta y "Reintentar" funciona
+- **Timeout**: "Verificar estado" encuentra el envío y abre el comprobante
+- **Comprobante**: "Atrás" lleva a un paso 1 limpio; el Home muestra el saldo
+  nuevo y el movimiento
+- **Segundo envío**: Funciona
+- **Fondos insuficientes**: Saldo actual y "Editar monto", que conserva los
+  datos
+- **Desconocido**: Código de soporte
+- **Consola**: Sin errores
 
 **Cómo verificar:**
 `bun run test -- refresh-on-return transfer-form transfer-review`. Las pruebas
@@ -1061,7 +1176,9 @@ fallan sin la corrección.
 
 ---
 
-## 2026-12-16 — feat(transfer): "Enviar" y la pantalla de cada escenario · Fase 8 · rama `feat/transfer-submit` · #38
+## 2026-12-16 — feat(transfer): "Enviar" y la pantalla de cada escenario
+
+Fase 8 · rama `feat/transfer-submit` · #38
 
 **Qué:**
 
@@ -1072,14 +1189,25 @@ fallan sin la corrección.
 - **`TransferResult`**, con un `switch` exhaustivo, cubre los cinco escenarios
   del reto y dos casos más:
 
-  | Escenario            | Qué dice                                                      | Acción                                                                            |
-  | -------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-  | Error de red         | "nunca te cobraremos dos veces"                               | Reintentar, con la misma clave                                                    |
-  | Timeout              | "Es posible que el envío sí se haya hecho"                    | Verificar estado: si se hizo, éxito; si no, "El envío no se realizó" y Reintentar |
-  | Fondos insuficientes | Saldo actual                                                  | Editar monto                                                                      |
-  | Desconocido          | Código de soporte (los primeros 8 caracteres del `requestId`) | Volver al inicio                                                                  |
-  | Reglas del servidor  | Sus mensajes                                                  | Editar datos                                                                      |
-  | Sesión vencida       | "No se hizo ningún envío"                                     | Entrar de nuevo                                                                   |
+  - **Error de red**
+    - Qué dice: "nunca te cobraremos dos veces"
+    - Acción: Reintentar, con la misma clave
+  - **Timeout**
+    - Qué dice: "Es posible que el envío sí se haya hecho"
+    - Acción: Verificar estado: si se hizo, éxito; si no, "El envío no se
+      realizó" y Reintentar
+  - **Fondos insuficientes**
+    - Qué dice: Saldo actual
+    - Acción: Editar monto
+  - **Desconocido**
+    - Qué dice: Código de soporte (los primeros 8 caracteres del `requestId`)
+    - Acción: Volver al inicio
+  - **Reglas del servidor**
+    - Qué dice: Sus mensajes
+    - Acción: Editar datos
+  - **Sesión vencida**
+    - Qué dice: "No se hizo ningún envío"
+    - Acción: Entrar de nuevo
 
 - **Éxito:** se olvida el borrador y el comprobante reemplaza al resumen en el
   historial. "Atrás" lleva a un paso 1 vacío, nunca a un segundo "Enviar".
@@ -1101,7 +1229,9 @@ cada fallo.
 
 ---
 
-## 2026-12-16 — feat(transfer): comprobante renderizado en el servidor · Fase 8 · rama `feat/transfer-submit` · #39
+## 2026-12-16 — feat(transfer): comprobante renderizado en el servidor
+
+Fase 8 · rama `feat/transfer-submit` · #39
 
 **Qué:**
 
@@ -1142,7 +1272,9 @@ ruta.
 
 ---
 
-## 2026-12-16 — feat(transfer): hook de envío con reintento e idempotencia · Fase 8 · rama `feat/transfer-submit` · #37
+## 2026-12-16 — feat(transfer): hook de envío con reintento e idempotencia
+
+Fase 8 · rama `feat/transfer-submit` · #37
 
 **Qué:**
 
@@ -1179,7 +1311,9 @@ siguiente commit.
 
 ---
 
-## 2026-12-16 — feat(transfer): "Continuar" y resumen antes de confirmar · rama `feat/transfer-form` · #35
+## 2026-12-16 — feat(transfer): "Continuar" y resumen antes de confirmar
+
+rama `feat/transfer-form` · #35
 
 **Qué:**
 
@@ -1220,7 +1354,9 @@ y el comprobante.
 
 ---
 
-## 2026-12-16 — feat(transfer): selección de destinatario y contacto nuevo · rama `feat/transfer-form` · #34
+## 2026-12-16 — feat(transfer): selección de destinatario y contacto nuevo
+
+rama `feat/transfer-form` · #34
 
 **Qué:**
 
@@ -1269,7 +1405,9 @@ guardados.
 
 ---
 
-## 2026-12-16 — feat(transfer): paso de monto con validación en vivo · rama `feat/transfer-form` · #33
+## 2026-12-16 — feat(transfer): paso de monto con validación en vivo
+
+rama `feat/transfer-form` · #33
 
 **Qué:**
 
@@ -1304,7 +1442,9 @@ monto sigue ahí al recargar. Sin errores en la consola.
 
 ---
 
-## 2026-12-16 — feat(transfer): borrador de la transferencia con Zustand (ADR-025) · rama `feat/transfer-form` · #32
+## 2026-12-16 — feat(transfer): borrador de la transferencia con Zustand (ADR-025)
+
+rama `feat/transfer-form` · #32
 
 **Qué:**
 
@@ -1340,7 +1480,9 @@ monto sigue ahí al recargar. Sin errores en la consola.
 
 ---
 
-## 2026-12-16 — docs: datos mock en memoria, el proyecto se evalúa en local (ADR-024) · rama `docs/mock-persistence` · #71
+## 2026-12-16 — docs: datos mock en memoria, el proyecto se evalúa en local (ADR-024)
+
+rama `docs/mock-persistence` · #71
 
 **Decisión:** el proyecto se evalúa en local, sin base de datos. El enunciado
 pide datos mock y un README para levantar el proyecto, así que no se usa Redis
@@ -1372,7 +1514,9 @@ temporal.
 
 ---
 
-## 2026-12-16 — fix(security): el registro de sesiones pasa a ser una lista de revocados · rama `feat/session-security` · #67
+## 2026-12-16 — fix(security): el registro de sesiones pasa a ser una lista de revocados
+
+rama `feat/session-security` · #67
 
 **Qué pasó:** al probar el PR en el preview de Vercel, el Home funcionaba, pero
 `/api/me` y `/api/transactions` respondían 401. En Vercel, los Route Handlers
@@ -1399,7 +1543,9 @@ verifica en el preview antes del merge.
 
 ---
 
-## 2026-12-16 — feat(security): expiración por inactividad y revocación de sesiones · rama `feat/session-security` · #67
+## 2026-12-16 — feat(security): expiración por inactividad y revocación de sesiones
+
+rama `feat/session-security` · #67
 
 **Qué cambió (ADR-022, G4 y G5):**
 
@@ -1440,7 +1586,9 @@ luego `/home`.
 
 ---
 
-## 2026-12-16 — feat(security): límite de intentos y login que no revela cuentas · rama `feat/session-security` · #66
+## 2026-12-16 — feat(security): límite de intentos y login que no revela cuentas
+
+rama `feat/session-security` · #66
 
 **Qué cambió (ADR-022, G2 y G3):**
 
@@ -1477,7 +1625,9 @@ veces seguidas con `nadie@wallet.test`.
 
 ---
 
-## 2026-12-16 — docs: trazabilidad con el enunciado y modelo de seguridad bancaria · rama `feat/home`
+## 2026-12-16 — docs: trazabilidad con el enunciado y modelo de seguridad bancaria
+
+rama `feat/home`
 
 **Pedido:** asegurar que se siguen los lineamientos del enunciado al pie de la
 letra y que, por ser una app de banco, se cumplan todos los lineamientos de
@@ -1512,15 +1662,18 @@ control nuevo necesita su prueba.
 
 ---
 
-## 2026-12-16 — feat(wallet): estados de carga, vacío y error en el Home · Fase 6 · rama `feat/home` · #31
+## 2026-12-16 — feat(wallet): estados de carga, vacío y error en el Home
+
+Fase 6 · rama `feat/home` · #31
 
 **Qué cambió:**
 
-| Estado    | Cómo se resuelve                                                                                                       |
-| --------- | ---------------------------------------------------------------------------------------------------------------------- |
-| **Carga** | Skeletons del mismo tamaño que el contenido (hechos en #30); el saludo, el saldo y los movimientos llegan por separado |
-| **Vacío** | `TransactionsEmpty`: "Aún no tienes movimientos", con la acción "Hacer mi primera transferencia"                       |
-| **Error** | `SectionErrorBoundary` (`catchError` de `next/error`) alrededor del saldo y alrededor de los movimientos               |
+- **Carga**: Skeletons del mismo tamaño que el contenido (hechos en #30); el
+  saludo, el saldo y los movimientos llegan por separado
+- **Vacío**: `TransactionsEmpty`: "Aún no tienes movimientos", con la acción
+  "Hacer mi primera transferencia"
+- **Error**: `SectionErrorBoundary` (`catchError` de `next/error`) alrededor del
+  saldo y alrededor de los movimientos
 
 Sobre el error:
 
@@ -1556,7 +1709,9 @@ error@wallet.test.
 
 ---
 
-## 2026-12-16 — feat(wallet): saldo y movimientos con streaming · Fase 6 · rama `feat/home` · #30
+## 2026-12-16 — feat(wallet): saldo y movimientos con streaming
+
+Fase 6 · rama `feat/home` · #30
 
 **Qué cambió:**
 
@@ -1609,7 +1764,9 @@ cubren en #31.
 
 ---
 
-## 2026-12-16 — refactor: estructura según Next.js, componentes y tipos separados · Fase 6 · rama `feat/home`
+## 2026-12-16 — refactor: estructura según Next.js, componentes y tipos separados
+
+Fase 6 · rama `feat/home`
 
 **Qué cambió** (pedido explícito: "componentes bien mapeados y separados", "una
 arquitectura correcta para Next", "tipos separados y escalables", "justifícalo
@@ -1618,26 +1775,28 @@ todo"):
 - **ADR-021** registra las decisiones y justifica cada regla con la guía de
   estructura de proyecto de la versión instalada de Next.js:
 
-  | Regla                                        | En corto                                                |
-  | -------------------------------------------- | ------------------------------------------------------- |
-  | Estrategia "archivos fuera de `app/`"        | `app/` solo hace routing y composición                  |
-  | Un componente por archivo                    | El archivo lleva el nombre del componente en kebab-case |
-  | Funciones puras en `*.utils.ts`              | Separadas del marcado                                   |
-  | Server Components por defecto                | `"use client"` solo en las hojas interactivas           |
-  | Tipos escritos a mano en `<módulo>.types.ts` | Los derivados de un valor se quedan con su valor        |
-  | Sin barrels                                  | Cada import apunta al archivo real                      |
-  | Dirección de dependencias                    | `app → features → shared/server → domain`               |
+  - **Estrategia "archivos fuera de `app/`"**: `app/` solo hace routing y
+    composición
+  - **Un componente por archivo**: El archivo lleva el nombre del componente en
+    kebab-case
+  - **Funciones puras en `*.utils.ts`**: Separadas del marcado
+  - **Server Components por defecto**: `"use client"` solo en las hojas
+    interactivas
+  - **Tipos escritos a mano en `<módulo>.types.ts`**: Los derivados de un valor
+    se quedan con su valor
+  - **Sin barrels**: Cada import apunta al archivo real
+  - **Dirección de dependencias**: `app → features → shared/server → domain`
 
 - **Componentes movidos a archivos propios:**
 
-  | Componente                                                                   | Nuevo archivo                        |
-  | ---------------------------------------------------------------------------- | ------------------------------------ |
-  | `StatusPill`                                                                 | `shared/ui/status-pill.tsx`          |
-  | `SkipLink`                                                                   | `shared/ui/skip-link.tsx`            |
-  | Funciones del avatar                                                         | `shared/ui/avatar.utils.ts`          |
-  | `LoginSubmitButton`, `LoginFormSkeleton`, `LoginFormSection`, `DemoAccounts` | `features/auth/components/`          |
-  | `SignedInUser`, `Greeting`                                                   | `features/wallet/components/`        |
-  | `ShowcaseSection` y las 4 demos (eliminando `app/design-system/_components`) | `features/design-system/components/` |
+  - **`StatusPill`**: `shared/ui/status-pill.tsx`
+  - **`SkipLink`**: `shared/ui/skip-link.tsx`
+  - **Funciones del avatar**: `shared/ui/avatar.utils.ts`
+  - **`LoginSubmitButton`, `LoginFormSkeleton`, `LoginFormSection`,
+    `DemoAccounts`**: `features/auth/components/`
+  - **`SignedInUser`, `Greeting`**: `features/wallet/components/`
+  - **`ShowcaseSection` y las 4 demos (eliminando
+    `app/design-system/_components`)**: `features/design-system/components/`
 
 - **13 archivos `*.types.ts` nuevos** para dominio, auth, puertos, servicios,
   HTTP y mock.
@@ -1666,7 +1825,9 @@ obvio y se revisa contra un criterio escrito.
 
 ---
 
-## 2026-12-16 — feat(wallet): AppShell · Fase 6 · rama `feat/home` · #29
+## 2026-12-16 — feat(wallet): AppShell
+
+Fase 6 · rama `feat/home` · #29
 
 **Qué cambió:**
 
@@ -1678,11 +1839,15 @@ obvio y se revisa contra un criterio escrito.
     con un skeleton circular.
 - **Un componente por archivo:**
 
-  | Componente     | Archivo                                      | Qué hace                                        |
-  | -------------- | -------------------------------------------- | ----------------------------------------------- |
-  | `AppHeader`    | `features/wallet/components/app-header.tsx`  | Solo presentación, con slots `user` y `actions` |
-  | `HeaderUser`   | `features/wallet/components/header-user.tsx` | Avatar y nombre de pila                         |
-  | `LogoutButton` | `features/auth/components/logout-button.tsx` | Formulario con la Server Action `logout`        |
+  - **`AppHeader`**
+    - Archivo: `features/wallet/components/app-header.tsx`
+    - Qué hace: Solo presentación, con slots `user` y `actions`
+  - **`HeaderUser`**
+    - Archivo: `features/wallet/components/header-user.tsx`
+    - Qué hace: Avatar y nombre de pila
+  - **`LogoutButton`**
+    - Archivo: `features/auth/components/logout-button.tsx`
+    - Qué hace: Formulario con la Server Action `logout`
 
 - **`/home`:** solo conserva el saludo. El botón de cerrar sesión pasó al
   header.
@@ -1699,7 +1864,9 @@ mapeados y separados; el resto del proyecto se alinea en el siguiente commit.
 
 ---
 
-## 2026-12-16 — feat(auth): proteger rutas con `proxy.ts` · Fase 5 · rama `feat/auth` · #28
+## 2026-12-16 — feat(auth): proteger rutas con `proxy.ts`
+
+Fase 5 · rama `feat/auth` · #28
 
 **Qué cambió:**
 
@@ -1726,19 +1893,21 @@ datos.
 **Estado actual:** 497 tests en verde, con `proxy.ts` al 100 %.
 **Verificación:**
 
-| Prueba                                            | Resultado                                 |
-| ------------------------------------------------- | ----------------------------------------- |
-| `curl` sin sesión a `/`, `/home`, `/transfer?x=1` | 307 a `/login` con el `returnTo` correcto |
-| `curl` sin sesión a `/login`                      | 200                                       |
-| Chrome con sesión: `/login` y `/`                 | Llevan a `/home`                          |
-| Chrome tras cerrar sesión: `/home`                | Lleva directo a `/login?returnTo=%2Fhome` |
-| Consola                                           | Sin errores                               |
+- **`curl` sin sesión a `/`, `/home`, `/transfer?x=1`**: 307 a `/login` con el
+  `returnTo` correcto
+- **`curl` sin sesión a `/login`**: 200
+- **Chrome con sesión: `/login` y `/`**: Llevan a `/home`
+- **Chrome tras cerrar sesión: `/home`**: Lleva directo a
+  `/login?returnTo=%2Fhome`
+- **Consola**: Sin errores
 
 **Cómo verificar:** `bun dev` y abrir `/home` sin sesión.
 
 ---
 
-## 2026-12-16 — feat(auth): Server Action de login y formulario · Fase 5 · rama `feat/auth` · #27
+## 2026-12-16 — feat(auth): Server Action de login y formulario
+
+Fase 5 · rama `feat/auth` · #27
 
 **Qué cambió:**
 
@@ -1773,18 +1942,16 @@ simulado, sesión persistente y navegación al Home.
 
 **Estado actual:** 480 tests en verde. **Revisión en Chrome:**
 
-| Prueba                          | Resultado                                      |
-| ------------------------------- | ---------------------------------------------- |
-| Enviar vacío                    | Error en español y foco en el campo            |
-| Cuenta no registrada            | `Alert`, conserva lo escrito y regresa el foco |
-| `down@`                         | Error de servicio                              |
-| Celular `55 1234 5678`          | Entra a `/home` ("Hola, Ana")                  |
-| Cookie                          | Invisible para JavaScript (`httpOnly`)         |
-| Recargar                        | La sesión se mantiene                          |
-| "Cerrar sesión"                 | Lleva a `/login`                               |
-| `returnTo=https://evil.example` | Se descarta                                    |
-| `returnTo=/home?from=link`      | Se respeta                                     |
-| Consola                         | Sin errores                                    |
+- **Enviar vacío**: Error en español y foco en el campo
+- **Cuenta no registrada**: `Alert`, conserva lo escrito y regresa el foco
+- **`down@`**: Error de servicio
+- **Celular `55 1234 5678`**: Entra a `/home` ("Hola, Ana")
+- **Cookie**: Invisible para JavaScript (`httpOnly`)
+- **Recargar**: La sesión se mantiene
+- **"Cerrar sesión"**: Lleva a `/login`
+- **`returnTo=https://evil.example`**: Se descarta
+- **`returnTo=/home?from=link`**: Se respeta
+- **Consola**: Sin errores
 
 - **Hallazgo:** sin sesión, `/home` sí termina en `/login`, pero el redirect
   llega en el streaming, después del shell estático. No se exponen datos, porque
@@ -1797,7 +1964,9 @@ simulado, sesión persistente y navegación al Home.
 
 ---
 
-## 2026-12-16 — feat(auth): sesión y Data Access Layer · Fase 5 · rama `feat/auth` · #26
+## 2026-12-16 — feat(auth): sesión y Data Access Layer
+
+Fase 5 · rama `feat/auth` · #26
 
 **Qué cambió:**
 
@@ -1807,10 +1976,12 @@ simulado, sesión persistente y navegación al Home.
   `currentSessionUserId` la lee en Server Components y Server Actions.
 - **`server/dal.ts`** (ADR-006):
 
-  | Función            | Qué hace                                                                                                                                                                                                                                                  |
-  | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `verifySession()`  | La autorización real: sin sesión válida, `redirect("/login")`                                                                                                                                                                                             |
-  | `getCurrentUser()` | Con `'use cache: private'` y `cacheLife({ stale: 60 })`, como indica la guía de autenticación de esta versión de Next. Devuelve solo el nombre y el identificador. Si la cuenta ya no existe (por ejemplo, porque se reinició la demo), redirige al login |
+  - **`verifySession()`**: La autorización real: sin sesión válida,
+    `redirect("/login")`
+  - **`getCurrentUser()`**: Con `'use cache: private'` y
+    `cacheLife({ stale: 60 })`, como indica la guía de autenticación de esta
+    versión de Next. Devuelve solo el nombre y el identificador. Si la cuenta ya
+    no existe (por ejemplo, porque se reinició la demo), redirige al login
 
 - **`auth.findUser`:** devuelve la cuenta detrás de una sesión.
 - **`/login`:** página mínima, porque `typedRoutes` exige que la ruta exista. El
@@ -1831,7 +2002,9 @@ con `import()` después de declarar los mocks de `next/headers` y `next/cache`.
 
 ---
 
-## 2026-12-16 — test(api): handlers y escenarios · Fase 4 · rama `feat/server` · #25
+## 2026-12-16 — test(api): handlers y escenarios
+
+Fase 4 · rama `feat/server` · #25
 
 **Qué cambió:** `src/app/api/scenarios.test.ts` prueba la API por HTTP, con un
 `Request` real:
@@ -1874,7 +2047,9 @@ PR.
 
 ---
 
-## 2026-12-16 — feat(api): endpoint de transferencias idempotente con escenarios · Fase 4 · rama `feat/server` · #24
+## 2026-12-16 — feat(api): endpoint de transferencias idempotente con escenarios
+
+Fase 4 · rama `feat/server` · #24
 
 **Qué cambió:**
 
@@ -1886,14 +2061,12 @@ PR.
 - Los errores siguen ADR-013, y la tabla completa está en las precisiones de
   ADR-014 (#24):
 
-  | Caso                                | Respuesta                                        |
-  | ----------------------------------- | ------------------------------------------------ |
-  | Reglas de dominio                   | 422 `BUSINESS_RULE`, con los mensajes en español |
-  | Misma clave para otra transferencia | 409                                              |
-  | `network_error`                     | 503                                              |
-  | `insufficient_funds`                | 422                                              |
-  | `timeout`                           | 504                                              |
-  | `unknown`                           | 500                                              |
+  - **Reglas de dominio**: 422 `BUSINESS_RULE`, con los mensajes en español
+  - **Misma clave para otra transferencia**: 409
+  - **`network_error`**: 503
+  - **`insufficient_funds`**: 422
+  - **`timeout`**: 504
+  - **`unknown`**: 500
 
 - `GET /api/transfers/[idempotencyKey]`: 200 si la transferencia se completó y
   404 si no, también cuando la clave es de otra persona.
@@ -1915,28 +2088,27 @@ reintentar.
 override desactivado y el flujo completo se cubren en #25. **Prueba de humo
 contra `next dev`:**
 
-| Prueba                       | Resultado                                        |
-| ---------------------------- | ------------------------------------------------ |
-| Envío normal                 | 201                                              |
-| Reintento con la misma clave | 200, sin segundo cargo                           |
-| `network_error`              | 503, sin cargo y 404 al consultarlo              |
-| `timeout`                    | 504 tras 1.5 s, cargo hecho y 200 al consultarlo |
-| 20 envíos aleatorios         | 11 de 20 exitosos                                |
+- **Envío normal**: 201
+- **Reintento con la misma clave**: 200, sin segundo cargo
+- **`network_error`**: 503, sin cargo y 404 al consultarlo
+- **`timeout`**: 504 tras 1.5 s, cargo hecho y 200 al consultarlo
+- **20 envíos aleatorios**: 11 de 20 exitosos
 
 **Cómo verificar:** `bun run test -- transfers`.
 
 ---
 
-## 2026-12-16 — feat(api): Route Handlers de me, movimientos y contactos · Fase 4 · rama `feat/server` · #23
+## 2026-12-16 — feat(api): Route Handlers de me, movimientos y contactos
+
+Fase 4 · rama `feat/server` · #23
 
 **Qué cambió:**
 
-| Endpoint                             | Qué hace                                                 |
-| ------------------------------------ | -------------------------------------------------------- |
-| `GET /api/me`                        | Usuario y saldo                                          |
-| `GET /api/transactions?cursor&limit` | Páginas de 20 por defecto, máximo 50                     |
-| `GET /api/contacts`                  | Lista de contactos                                       |
-| `POST /api/contacts`                 | Agrega un contacto: 201, o 400 / 409 / 422 según el caso |
+- **`GET /api/me`**: Usuario y saldo
+- **`GET /api/transactions?cursor&limit`**: Páginas de 20 por defecto, máximo 50
+- **`GET /api/contacts`**: Lista de contactos
+- **`POST /api/contacts`**: Agrega un contacto: 201, o 400 / 409 / 422 según el
+  caso
 
 - **Infraestructura de la API** (`server/http/`):
   - `handle()` asigna `x-request-id` (reutiliza uno entrante si está bien
@@ -1982,7 +2154,9 @@ los handlers con un `Request` real). **Prueba de humo contra `next dev`:**
 
 ---
 
-## 2026-12-16 — feat(server): repositorios y servicios · Fase 4 · rama `feat/server` · #22
+## 2026-12-16 — feat(server): repositorios y servicios
+
+Fase 4 · rama `feat/server` · #22
 
 **Qué cambió:**
 
@@ -1993,12 +2167,12 @@ los handlers con un `Request` real). **Prueba de humo contra `next dev`:**
 - **Servicios** con dependencias inyectadas (repositorios, latencia, reloj y
   escenario):
 
-  | Servicio    | Qué hace                                                                                                                   |
-  | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
-  | `auth`      | Busca la cuenta por correo o por celular                                                                                   |
-  | `wallet`    | Resumen y movimientos con cursor opaco (base64url); `error@` responde "servicio no disponible"                             |
-  | `contacts`  | Lista y agrega contactos. Rechaza cuentas inexistentes, a uno mismo y duplicados, aunque se guarden con otro identificador |
-  | `transfers` | Ver la tabla de abajo                                                                                                      |
+  - **`auth`**: Busca la cuenta por correo o por celular
+  - **`wallet`**: Resumen y movimientos con cursor opaco (base64url); `error@`
+    responde "servicio no disponible"
+  - **`contacts`**: Lista y agrega contactos. Rechaza cuentas inexistentes, a
+    uno mismo y duplicados, aunque se guarden con otro identificador
+  - **`transfers`**: Ver la tabla de abajo
 
 - **`transfers`**, paso a paso:
   1. revisa la clave de idempotencia;
@@ -2033,7 +2207,9 @@ sorteo aleatorio.
 
 ---
 
-## 2026-12-16 — feat(server): base de datos en memoria con datos semilla · Fase 4 · rama `feat/server` · #21
+## 2026-12-16 — feat(server): base de datos en memoria con datos semilla
+
+Fase 4 · rama `feat/server` · #21
 
 **Qué cambió:**
 
@@ -2041,13 +2217,14 @@ sorteo aleatorio.
   la fecha actual, así que el historial siempre se ve reciente ("Hoy", "Ayer").
   Para una misma fecha, el resultado es siempre el mismo. Las cuentas son:
 
-  | Cuenta                                              | Para qué sirve                                                                                           |
-  | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-  | `demo@wallet.test` (también entra con `5512345678`) | Saldo normal y 24 movimientos (entradas, salidas, pendientes y fallidos), suficientes para la paginación |
-  | `empty@wallet.test`                                 | Sin movimientos: estado vacío                                                                            |
-  | `broke@wallet.test`                                 | Saldo de $85.50: fondos insuficientes                                                                    |
-  | `error@wallet.test`                                 | El inicio falla: estado de error                                                                         |
-  | Luis, Sofía, Diego, Valeria                         | Destinatarios. Son cuentas reales de la wallet porque las transferencias son internas (ADR-020, S8)      |
+  - **`demo@wallet.test` (también entra con `5512345678`)**: Saldo normal y 24
+    movimientos (entradas, salidas, pendientes y fallidos), suficientes para la
+    paginación
+  - **`empty@wallet.test`**: Sin movimientos: estado vacío
+  - **`broke@wallet.test`**: Saldo de $85.50: fondos insuficientes
+  - **`error@wallet.test`**: El inicio falla: estado de error
+  - **Luis, Sofía, Diego, Valeria**: Destinatarios. Son cuentas reales de la
+    wallet porque las transferencias son internas (ADR-020, S8)
 
 - `server/db/mock-db.ts`: singleton en `globalThis` (sobrevive a la recarga en
   caliente de `next dev`) y `resetDb()` para los tests.
@@ -2080,7 +2257,9 @@ inválidos.
 
 ---
 
-## 2026-12-15 — feat(ui): página `/design-system` · Fase 3 · rama `feat/design-system` · #20
+## 2026-12-15 — feat(ui): página `/design-system`
+
+Fase 3 · rama `feat/design-system` · #20
 
 **Qué cambió:**
 
@@ -2114,14 +2293,26 @@ en claro y oscuro, y donde se ven los estados difíciles de provocar en la app.
 
 **Estado actual:** 317 tests en verde. **Revisión en el navegador:**
 
-| Qué se revisó | Cómo                                                                                                                  | Resultado                                         |
-| ------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Escritorio    | ventana de 1920 px                                                                                                    | columna centrada                                  |
-| Móvil, 375 px | `body` limitado a 375 px; la página aún no usa breakpoints, así que equivale a un viewport de ese ancho               | 0 elementos desbordados                           |
-| Modo oscuro   | variables del bloque oscuro aplicadas sobre `:root`, porque `prefers-color-scheme` no se puede emular desde la página | se ve bien                                        |
-| Teclado       | foco visible en campos y botones; `Tab` salta los avisos                                                              | correcto                                          |
-| Interacción   | monto agrupado (`1,234,567.89`), tercer decimal rechazado, error del tope, ayuda "Son $250.50.", toast de éxito       | correcto                                          |
-| Producción    | —                                                                                                                     | 404 con `noindex` y sin mencionar "Design system" |
+- **Escritorio**
+  - Cómo: ventana de 1920 px
+  - Resultado: columna centrada
+- **Móvil, 375 px**
+  - Cómo: `body` limitado a 375 px; la página aún no usa breakpoints, así que
+    equivale a un viewport de ese ancho
+  - Resultado: 0 elementos desbordados
+- **Modo oscuro**
+  - Cómo: variables del bloque oscuro aplicadas sobre `:root`, porque
+    `prefers-color-scheme` no se puede emular desde la página
+  - Resultado: se ve bien
+- **Teclado**
+  - Cómo: foco visible en campos y botones; `Tab` salta los avisos
+  - Resultado: correcto
+- **Interacción**
+  - Cómo: monto agrupado (`1,234,567.89`), tercer decimal rechazado, error del
+    tope, ayuda "Son $250.50.", toast de éxito
+  - Resultado: correcto
+- **Producción**
+  - Resultado: 404 con `noindex` y sin mencionar "Design system"
 
 - El intento de mostrar la página en iframes de 375 px falló por
   `X-Frame-Options: DENY`, lo que confirma que ese header de la Fase 1 funciona.
@@ -2132,7 +2323,9 @@ en claro y oscuro, y donde se ven los estados difíciles de provocar en la app.
 
 ---
 
-## 2026-12-15 — feat(ui): toasts con sonner · Fase 3 · rama `feat/design-system` · #19 (3/3)
+## 2026-12-15 — feat(ui): toasts con sonner
+
+Fase 3 · rama `feat/design-system` · #19 (3/3)
 
 **Qué cambió:**
 
@@ -2171,7 +2364,9 @@ interrumpir el flujo. Un error que requiere actuar no debe desaparecer solo.
 
 ---
 
-## 2026-12-15 — feat(ui): componentes de datos · Fase 3 · rama `feat/design-system` · #19 (2/3)
+## 2026-12-15 — feat(ui): componentes de datos
+
+Fase 3 · rama `feat/design-system` · #19 (2/3)
 
 **Qué cambió:**
 
@@ -2210,7 +2405,9 @@ persona sin motivo.
 
 ---
 
-## 2026-12-15 — feat(ui): componentes de feedback · Fase 3 · rama `feat/design-system` · #19 (1/3)
+## 2026-12-15 — feat(ui): componentes de feedback
+
+Fase 3 · rama `feat/design-system` · #19 (1/3)
 
 **Qué cambió:**
 
@@ -2244,7 +2441,9 @@ pasó de 76 a 84 comprobaciones.
 
 ---
 
-## 2026-12-15 — feat(ui): primitivas `Button`, `TextField` y `AmountInput` · Fase 3 · rama `feat/design-system` · #18
+## 2026-12-15 — feat(ui): primitivas `Button`, `TextField` y `AmountInput`
+
+Fase 3 · rama `feat/design-system` · #18
 
 **Qué cambió:**
 
@@ -2301,7 +2500,9 @@ posición del cursor. Axe no reporta violaciones en ningún componente.
 
 ---
 
-## 2026-12-15 — feat(ui): tokens de diseño y tema · Fase 3 · rama `feat/design-system` · #17
+## 2026-12-15 — feat(ui): tokens de diseño y tema
+
+Fase 3 · rama `feat/design-system` · #17
 
 **Qué cambió:**
 
@@ -2356,7 +2557,9 @@ sistema operativo.
 
 ---
 
-## 2026-12-15 — docs: supuestos de alcance justificados (ADR-020) · Fase 2 · rama `docs/scope-assumptions` · #59
+## 2026-12-15 — docs: supuestos de alcance justificados (ADR-020)
+
+Fase 2 · rama `docs/scope-assumptions` · #59
 
 **Qué cambió:**
 
@@ -2389,13 +2592,13 @@ justificación y con lo que costaría cambiarlo, es una decisión de producto.
 **Estado actual:** sin cambios funcionales; 133 tests en verde. Los supuestos
 que tienen tests (el `52` sin `+` y el formato `1.000,50`) ya estaban cubiertos.
 
-**Cómo verificar:**
-[ADR-020](../DECISIONS.md#adr-020--supuestos-de-alcance-una-wallet-para-el-mercado-mexicano)
-y la sección _Supuestos de alcance_ del README.
+**Cómo verificar:** ADR-020 y la sección _Supuestos de alcance_ del README.
 
 ---
 
-## 2026-12-15 — feat(domain): reglas de negocio de la transferencia · Fase 2 · rama `feat/domain` · #16
+## 2026-12-15 — feat(domain): reglas de negocio de la transferencia
+
+Fase 2 · rama `feat/domain` · #16
 
 **Qué cambió:**
 
@@ -2426,12 +2629,11 @@ y la sección _Supuestos de alcance_ del README.
 - `transfer/errors.ts`: los 4 fallos del servidor que pide el reto, con
   `recoveryFor`, que indica qué puede hacer la persona después:
 
-  | Fallo                | Qué hace la persona después                                             |
-  | -------------------- | ----------------------------------------------------------------------- |
-  | Red                  | Reintentar, con la misma idempotency key                                |
-  | Fondos insuficientes | Editar el monto                                                         |
-  | Timeout              | **Verificar el estado** antes de reintentar, para evitar un doble cargo |
-  | Desconocido          | Soporte, con su código                                                  |
+  - **Red**: Reintentar, con la misma idempotency key
+  - **Fondos insuficientes**: Editar el monto
+  - **Timeout**: **Verificar el estado** antes de reintentar, para evitar un
+    doble cargo
+  - **Desconocido**: Soporte, con su código
 
 - `messages.ts`: textos en español para errores de monto, violaciones de reglas
   y fallos del servidor. El tope se escribe con `formatMXN`, así que el texto no
@@ -2455,7 +2657,9 @@ completos los cuatro issues de la Fase 2 (#13–#16).
 
 ---
 
-## 2026-12-15 — feat(domain): validación del identificador de login · Fase 2 · rama `feat/domain` · #15
+## 2026-12-15 — feat(domain): validación del identificador de login
+
+Fase 2 · rama `feat/domain` · #15
 
 **Qué cambió:**
 
@@ -2497,18 +2701,21 @@ El archivo se restauró.
 
 ---
 
-## 2026-12-15 — feat(domain): dinero en centavos · Fase 2 · rama `feat/domain` · #14
+## 2026-12-15 — feat(domain): dinero en centavos
+
+Fase 2 · rama `feat/domain` · #14
 
 **Qué cambió:** nuevo archivo `src/domain/money/money.ts`.
 
-| Función           | Qué hace                                                                                                                                                                          |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Cents`           | Entero seguro y no negativo, con tipo de marca                                                                                                                                    |
-| `toCents`         | Valida un número que llega de datos                                                                                                                                               |
-| `parseAmount`     | Convierte lo que la persona escribe en el campo de monto a un `Result` con uno de 4 errores: `AMOUNT_REQUIRED`, `AMOUNT_INVALID_FORMAT`, `AMOUNT_TOO_PRECISE`, `AMOUNT_TOO_LARGE` |
-| `add`, `subtract` | Devuelven un `Result`: no permiten salir del rango seguro ni bajar de cero                                                                                                        |
-| `compare`         | Compara dos montos                                                                                                                                                                |
-| `formatMXN`       | Formatea como `"$1,000.50"`                                                                                                                                                       |
+- **`Cents`**: Entero seguro y no negativo, con tipo de marca
+- **`toCents`**: Valida un número que llega de datos
+- **`parseAmount`**: Convierte lo que la persona escribe en el campo de monto a
+  un `Result` con uno de 4 errores: `AMOUNT_REQUIRED`, `AMOUNT_INVALID_FORMAT`,
+  `AMOUNT_TOO_PRECISE`, `AMOUNT_TOO_LARGE`
+- **`add`, `subtract`**: Devuelven un `Result`: no permiten salir del rango
+  seguro ni bajar de cero
+- **`compare`**: Compara dos montos
+- **`formatMXN`**: Formatea como `"$1,000.50"`
 
 Los tests se escribieron antes de la implementación: 52 casos nuevos, entre
 ellos todos los casos límite del plan:
@@ -2537,7 +2744,9 @@ falló. El archivo se restauró.
 
 ---
 
-## 2026-12-15 — ci: Dependabot ignora versiones mayores incompatibles · Fase 2 · rama `chore/dependabot-ignores` · #55
+## 2026-12-15 — ci: Dependabot ignora versiones mayores incompatibles
+
+Fase 2 · rama `chore/dependabot-ignores` · #55
 
 **Qué cambió:**
 
@@ -2549,11 +2758,18 @@ falló. El archivo se restauró.
 **Por qué:** la primera tanda de Dependabot, ya con la Fase 1 integrada, abrió
 tres PRs:
 
-| PR  | Qué proponía                   | Resultado                                                                                                                                        |
-| --- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| #52 | Tailwind 4.3.3 → 4.3.5 (patch) | CI ✅ → integrado                                                                                                                                |
-| #53 | `@types/node` 24 → 26          | CI ✅ pero cerrado: el runtime es Node 24 en local, en CI y en Vercel, y los tipos de Node 26 permitirían usar APIs que en producción no existen |
-| #54 | TypeScript 5.9 → 7.0           | CI ❌ en _Lint_: `typescript-eslint does not support TS 7.0` → cerrado                                                                           |
+- **#52**
+  - Qué proponía: Tailwind 4.3.3 → 4.3.5 (patch)
+  - Resultado: CI ✅ → integrado
+- **#53**
+  - Qué proponía: `@types/node` 24 → 26
+  - Resultado: CI ✅ pero cerrado: el runtime es Node 24 en local, en CI y en
+    Vercel, y los tipos de Node 26 permitirían usar APIs que en producción no
+    existen
+- **#54**
+  - Qué proponía: TypeScript 5.9 → 7.0
+  - Resultado: CI ❌ en _Lint_: `typescript-eslint does not support TS 7.0` →
+    cerrado
 
 Se verificó en `node_modules` que `eslint-config-next` 16.5.2,
 `typescript-eslint` 8.76.0 y su parser declaran el peer
@@ -2571,7 +2787,9 @@ PRs #53 y #54 tienen un comentario que explica el cierre.
 
 ---
 
-## 2026-12-15 — feat(domain): `Result` y tipos de marca · Fase 2 · rama `feat/domain` · #13
+## 2026-12-15 — feat(domain): `Result` y tipos de marca
+
+Fase 2 · rama `feat/domain` · #13
 
 **Qué cambió:**
 
@@ -2616,7 +2834,9 @@ comprobaciones de que el sistema funciona:
 
 ---
 
-## 2026-12-15 — docs: ambientes de despliegue · Fase 1 · rama `chore/tooling` · #12
+## 2026-12-15 — docs: ambientes de despliegue
+
+Fase 1 · rama `chore/tooling` · #12
 
 **Qué cambió:** el README tiene una sección _Ambientes y despliegue_: Production
 (pública, en cada merge a `main`), Preview (por PR, URL comentada por el bot de
@@ -2641,22 +2861,41 @@ comentario de Vercel en el PR #51.
 
 ---
 
-## 2026-12-15 — ci: protección de `main` y solo merge commits · Fase 1 · rama `chore/tooling` · #11 (2/2)
+## 2026-12-15 — ci: protección de `main` y solo merge commits
+
+Fase 1 · rama `chore/tooling` · #11 (2/2)
 
 **Qué cambió:** configuración del repositorio en GitHub. No son archivos, así
 que se documenta aquí:
 
-| Configuración                          | Valor                                               | Motivo                                                                                                                     |
-| -------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| PR obligatorio para `main`             | sí (0 aprobaciones requeridas)                      | Nada entra sin PR (ADR-002). Se exigen 0 aprobaciones porque hay una sola persona y GitHub no permite aprobar tu propio PR |
-| Check requerido                        | `Lint, types, tests and build` (CI)                 | Solo se integra código verificado (ADR-017)                                                                                |
-| Rama al día antes del merge (`strict`) | sí                                                  | La CI valida exactamente lo que va a quedar en `main`                                                                      |
-| Aplicar también a administradores      | sí                                                  | Ni el dueño del repo puede saltarse la regla                                                                               |
-| Conversaciones resueltas               | sí                                                  | Ningún comentario de revisión queda sin respuesta                                                                          |
-| Force-push y borrar `main`             | prohibidos                                          | El historial de `main` es inmutable                                                                                        |
-| Métodos de merge                       | solo **merge commit**; squash y rebase desactivados | Conserva los commits pequeños y agrupa cada fase (ADR-002)                                                                 |
-| Borrar la rama al integrar             | sí                                                  | Sin ramas viejas acumuladas                                                                                                |
-| Título y mensaje del merge commit      | título y descripción del PR                         | El merge en `main` se explica solo                                                                                         |
+- **PR obligatorio para `main`**
+  - Valor: sí (0 aprobaciones requeridas)
+  - Motivo: Nada entra sin PR (ADR-002). Se exigen 0 aprobaciones porque hay una
+    sola persona y GitHub no permite aprobar tu propio PR
+- **Check requerido**
+  - Valor: `Lint, types, tests and build` (CI)
+  - Motivo: Solo se integra código verificado (ADR-017)
+- **Rama al día antes del merge (`strict`)**
+  - Valor: sí
+  - Motivo: La CI valida exactamente lo que va a quedar en `main`
+- **Aplicar también a administradores**
+  - Valor: sí
+  - Motivo: Ni el dueño del repo puede saltarse la regla
+- **Conversaciones resueltas**
+  - Valor: sí
+  - Motivo: Ningún comentario de revisión queda sin respuesta
+- **Force-push y borrar `main`**
+  - Valor: prohibidos
+  - Motivo: El historial de `main` es inmutable
+- **Métodos de merge**
+  - Valor: solo **merge commit**; squash y rebase desactivados
+  - Motivo: Conserva los commits pequeños y agrupa cada fase (ADR-002)
+- **Borrar la rama al integrar**
+  - Valor: sí
+  - Motivo: Sin ramas viejas acumuladas
+- **Título y mensaje del merge commit**
+  - Valor: título y descripción del PR
+  - Motivo: El merge en `main` se explica solo
 
 **Por qué:** hasta ahora las reglas de ADR-002 ("nada directo a `main`", "solo
 merge commit") y de ADR-017 ("solo se integra con CI en verde") dependían de la
@@ -2674,7 +2913,9 @@ ese push habría cambiado `main`. Con esto #11 queda completo.
 
 ---
 
-## 2026-12-15 — ci: plantilla de PR y Dependabot · Fase 1 · rama `chore/tooling` · #11 (1/2)
+## 2026-12-15 — ci: plantilla de PR y Dependabot
+
+Fase 1 · rama `chore/tooling` · #11 (1/2)
 
 **Qué cambió:**
 
@@ -2710,7 +2951,9 @@ Dependabot_ en GitHub.
 
 ---
 
-## 2026-12-15 — docs: CI verificada en GitHub · Fase 1 · rama `chore/tooling` · #10
+## 2026-12-15 — docs: CI verificada en GitHub
+
+Fase 1 · rama `chore/tooling` · #10
 
 **Qué cambió:** se registra el resultado de la primera ejecución real de la CI y
 se marca como hecha en el plan.
@@ -2740,7 +2983,9 @@ GitHub y se puede confirmar con evidencia.
 
 ---
 
-## 2026-12-15 — ci: pipeline de integración continua con GitHub Actions · Fase 1 · rama `chore/tooling` · #10
+## 2026-12-15 — ci: pipeline de integración continua con GitHub Actions
+
+Fase 1 · rama `chore/tooling` · #10
 
 **Qué cambió:** se agrega `.github/workflows/ci.yml`, que corre en cada pull
 request y en cada push a `main`:
@@ -2781,7 +3026,9 @@ Fase 1.
 
 ---
 
-## 2026-12-15 — feat: validación de variables de entorno con Zod · Fase 1 · rama `chore/tooling` · #9 (3/3)
+## 2026-12-15 — feat: validación de variables de entorno con Zod
+
+Fase 1 · rama `chore/tooling` · #9 (3/3)
 
 **Qué cambió:**
 
@@ -2818,7 +3065,9 @@ para no exigir hoy una variable que nada usa. `bun run check` pasa con 10 tests.
 
 ---
 
-## 2026-12-15 — chore: reforzar `next.config` (rutas tipadas y headers de seguridad) · Fase 1 · rama `chore/tooling` · #9 (2/3)
+## 2026-12-15 — chore: reforzar `next.config` (rutas tipadas y headers de seguridad)
+
+Fase 1 · rama `chore/tooling` · #9 (2/3)
 
 **Qué cambió:**
 
@@ -2827,13 +3076,22 @@ para no exigir hoy una variable que nada usa. `bun run check` pasa con 10 tests.
 - `poweredByHeader: false`: se elimina `X-Powered-By: Next.js`.
 - **Headers de seguridad** en todas las respuestas:
 
-| Header                      | Valor                                                  | Motivo                                                                                 |
-| --------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| `X-Frame-Options`           | `DENY`                                                 | La app no se puede mostrar dentro de un iframe (clickjacking sobre acciones de dinero) |
-| `X-Content-Type-Options`    | `nosniff`                                              | El navegador no adivina tipos de contenido                                             |
-| `Referrer-Policy`           | `strict-origin-when-cross-origin`                      | No se filtran URLs completas a otros sitios                                            |
-| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=(), payment=()` | La wallet no usa esas capacidades del dispositivo                                      |
-| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload`         | Solo HTTPS                                                                             |
+- **`X-Frame-Options`**
+  - Valor: `DENY`
+  - Motivo: La app no se puede mostrar dentro de un iframe (clickjacking sobre
+    acciones de dinero)
+- **`X-Content-Type-Options`**
+  - Valor: `nosniff`
+  - Motivo: El navegador no adivina tipos de contenido
+- **`Referrer-Policy`**
+  - Valor: `strict-origin-when-cross-origin`
+  - Motivo: No se filtran URLs completas a otros sitios
+- **`Permissions-Policy`**
+  - Valor: `camera=(), microphone=(), geolocation=(), payment=()`
+  - Motivo: La wallet no usa esas capacidades del dispositivo
+- **`Strict-Transport-Security`**
+  - Valor: `max-age=63072000; includeSubDomains; preload`
+  - Motivo: Solo HTTPS
 
 **Por qué:** es una app financiera, aunque los datos sean mock: estos headers
 son la base mínima de cualquier producto en producción y no cuestan nada. Las
@@ -2853,7 +3111,9 @@ TypeScript y `<Link href="/">` compila. `bun run check` pasa.
 
 ---
 
-## 2026-12-15 — chore: reemplazar la plantilla por una página en español · Fase 1 · rama `chore/tooling` · #9 (1/3)
+## 2026-12-15 — chore: reemplazar la plantilla por una página en español
+
+Fase 1 · rama `chore/tooling` · #9 (1/3)
 
 **Qué cambió:**
 
@@ -2885,7 +3145,9 @@ http://localhost:3000.
 
 ---
 
-## 2026-12-15 — fix: `typecheck` genera los tipos de Next antes de `tsc` · Fase 1 · rama `chore/tooling` · #7
+## 2026-12-15 — fix: `typecheck` genera los tipos de Next antes de `tsc`
+
+Fase 1 · rama `chore/tooling` · #7
 
 **Qué cambió:** el script `typecheck` pasa de `tsc --noEmit` a
 `next typegen && tsc --noEmit`.
@@ -2921,7 +3183,9 @@ recomienda la documentación de Next para CI.
 
 ---
 
-## 2026-12-15 — test: Jest con `next/jest` y Testing Library (ADR-019) · Fase 1 · rama `chore/tooling` · #8
+## 2026-12-15 — test: Jest con `next/jest` y Testing Library (ADR-019)
+
+Fase 1 · rama `chore/tooling` · #8
 
 **Qué cambió:**
 
@@ -2955,7 +3219,9 @@ Todavía no hay tests de negocio; empiezan con el dominio en la Fase 2.
 
 ---
 
-## 2026-12-15 — chore: ESLint estricto, Prettier y scripts · Fase 1 · rama `chore/tooling` · #7
+## 2026-12-15 — chore: ESLint estricto, Prettier y scripts
+
+Fase 1 · rama `chore/tooling` · #7
 
 **Qué cambió:**
 
@@ -2997,7 +3263,9 @@ tablas alineadas); el contenido no cambió.
 
 ---
 
-## 2026-12-15 — chore: mover `app/` a `src/` y endurecer TypeScript · Fase 1 · rama `chore/tooling` · #6
+## 2026-12-15 — chore: mover `app/` a `src/` y endurecer TypeScript
+
+Fase 1 · rama `chore/tooling` · #6
 
 **Qué cambió:**
 
@@ -3032,7 +3300,9 @@ obsoletos tras el movimiento y se regeneran con un build limpio.
 
 ---
 
-## 2026-12-15 — docs: tablero en GitHub Projects · Fase 1 · rama `chore/tooling`
+## 2026-12-15 — docs: tablero en GitHub Projects
+
+Fase 1 · rama `chore/tooling`
 
 **Qué cambió:** se creó el tablero público
 [Mini Wallet — Plan de trabajo](https://github.com/users/DemisRincon/projects/3),
@@ -3057,7 +3327,9 @@ espera el PR de esta fase), 1 en _In progress_ (#5, este tablero), 7 en _Ready_
 
 ---
 
-## 2026-12-15 — docs: gestión del trabajo con GitHub Projects (ADR-018) · Fase 1 · rama `chore/tooling`
+## 2026-12-15 — docs: gestión del trabajo con GitHub Projects (ADR-018)
+
+Fase 1 · rama `chore/tooling`
 
 **Qué cambió:** se agrega ADR-018. En GitHub se crearon 16 labels (`type:`,
 `area:`, `priority:`), 12 milestones (uno por fase, con fecha) y 49 issues: un
@@ -3080,7 +3352,9 @@ https://github.com/DemisRincon/mini-wallet/milestones
 
 ---
 
-## 2026-12-15 — docs: deploy de producción en Vercel · Fase 1 · rama `chore/tooling`
+## 2026-12-15 — docs: deploy de producción en Vercel
+
+Fase 1 · rama `chore/tooling`
 
 **Qué cambió:** el repositorio quedó conectado a Vercel mediante la integración
 con GitHub. El README enlaza la demo en producción
@@ -3103,7 +3377,9 @@ en `success`.
 
 ---
 
-## 2026-12-15 — docs: CI/CD con GitHub Actions y Vercel (ADR-017) · Fase 0 · rama `docs/architecture-decisions`
+## 2026-12-15 — docs: CI/CD con GitHub Actions y Vercel (ADR-017)
+
+Fase 0 · rama `docs/architecture-decisions`
 
 **Qué cambió:** se agrega ADR-017. CI con GitHub Actions en cada PR (lint,
 typecheck, tests, build y, más adelante, E2E) y CD con Vercel: un preview por PR
@@ -3124,7 +3400,9 @@ siguiente.
 
 ---
 
-## 2026-12-15 — docs: UI y rendering (ADR-015, ADR-016) · Fase 0 · rama `docs/architecture-decisions`
+## 2026-12-15 — docs: UI y rendering (ADR-015, ADR-016)
+
+Fase 0 · rama `docs/architecture-decisions`
 
 **Qué cambió:** se documentan la división Server/Client Components (con la
 estrategia de rendering por pantalla) y el design system basado en tokens
@@ -3144,7 +3422,9 @@ PR.
 
 ---
 
-## 2026-12-15 — docs: resiliencia y manejo de errores (ADR-011 a ADR-014) · Fase 0 · rama `docs/architecture-decisions`
+## 2026-12-15 — docs: resiliencia y manejo de errores (ADR-011 a ADR-014)
+
+Fase 0 · rama `docs/architecture-decisions`
 
 **Qué cambió:** se documentan la máquina de estados del envío, la idempotency
 key, el formato de errores Problem Details (RFC 9457) y el patrón Strategy para
@@ -3163,7 +3443,9 @@ deterministas en los tests.
 
 ---
 
-## 2026-12-15 — docs: tipado (ADR-008, ADR-009, ADR-010) · Fase 0 · rama `docs/architecture-decisions`
+## 2026-12-15 — docs: tipado (ADR-008, ADR-009, ADR-010)
+
+Fase 0 · rama `docs/architecture-decisions`
 
 **Qué cambió:** se documentan la validación en las fronteras con Zod, los Value
 Objects y tipos de marca (dinero en centavos) y los errores esperados como
@@ -3181,7 +3463,9 @@ obligue a manejar cada escenario de error.
 
 ---
 
-## 2026-12-15 — docs: acceso a datos (ADR-005, ADR-006, ADR-007) · Fase 0 · rama `docs/architecture-decisions`
+## 2026-12-15 — docs: acceso a datos (ADR-005, ADR-006, ADR-007)
+
+Fase 0 · rama `docs/architecture-decisions`
 
 **Qué cambió:** se documentan Repository con interfaces, Data Access Layer con
 `server-only`, y el BFF con Route Handlers (incluido cuándo un Server Component
@@ -3199,7 +3483,9 @@ Faltan los ADR de tipado, manejo de errores y UI.
 
 ---
 
-## 2026-12-15 — docs: arquitectura en capas y organización por funcionalidad (ADR-003, ADR-004) · Fase 0 · rama `docs/architecture-decisions`
+## 2026-12-15 — docs: arquitectura en capas y organización por funcionalidad (ADR-003, ADR-004)
+
+Fase 0 · rama `docs/architecture-decisions`
 
 **Qué cambió:** se documentan los dos patrones estructurales: capas con puertos
 y adaptadores (con diagrama) y carpetas por funcionalidad.
@@ -3217,7 +3503,9 @@ tipado, manejo de errores y UI (005–016) en esta misma rama.
 
 ---
 
-## 2026-12-15 — docs: flujo de Git con ramas cortas y PR (ADR-002) · Fase 0 · rama `docs/architecture-decisions`
+## 2026-12-15 — docs: flujo de Git con ramas cortas y PR (ADR-002)
+
+Fase 0 · rama `docs/architecture-decisions`
 
 **Qué cambió:** se agrega ADR-002 a `DECISIONS.md`. El plan y el README
 describen el flujo: una rama corta por fase, commits pequeños, integración a
@@ -3242,7 +3530,9 @@ leer ADR-002 en `DECISIONS.md`.
 
 ---
 
-## 2026-12-15 — chore: normalizar saltos de línea con `.gitattributes` · Fase 1
+## 2026-12-15 — chore: normalizar saltos de línea con `.gitattributes`
+
+Fase 1
 
 **Qué cambió:** se agrega `.gitattributes`. Todos los archivos de texto usan LF,
 los scripts de Windows (`.bat`, `.cmd`, `.ps1`) usan CRLF, los binarios
@@ -3267,7 +3557,9 @@ estricto, ESLint, Prettier, Vitest, CI) sigue pendiente.
 
 ---
 
-## 2026-12-15 — docs: decisión de idioma (ADR-001) · Fase 0
+## 2026-12-15 — docs: decisión de idioma (ADR-001)
+
+Fase 0
 
 **Qué cambió:** se crea `DECISIONS.md` con su primera entrada (ADR-001): la
 interfaz y la documentación van en español de México; el código, en inglés. El
@@ -3287,7 +3579,9 @@ centralizados, en vez de traducirlos después.
 
 ---
 
-## 2026-12-15 — docs: plan de trabajo y bitácora · Fase 0
+## 2026-12-15 — docs: plan de trabajo y bitácora
+
+Fase 0
 
 **Qué cambió:** se agregan `docs/PLAN.md` (plan por fases con checkpoints),
 `docs/PROGRESS.md` (esta bitácora) y un README inicial con la sección "Estado
