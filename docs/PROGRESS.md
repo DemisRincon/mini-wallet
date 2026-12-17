@@ -15,6 +15,21 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — fix(auth): revocar sesiones desconocidas y la anterior al iniciar sesión · Fase 12 · rama `fix/audit-hardening` · #84
+
+**Qué:**
+
+- Al cerrar sesión, si el `sid` no está en memoria (reinicio del servidor u otra instancia), se guarda igual como revocado. Antes no se guardaba nada y una copia del token seguía sirviendo hasta 2 h.
+- Iniciar sesión revoca la sesión que el navegador ya traía.
+
+**Por qué:** hallazgo de la auditoría de seguridad: rompía la garantía G5 de ADR-022 (ADR-037).
+
+**Estado actual:** pruebas nuevas en `dal.test.ts` (sesión desconocida revocada) y `actions.test.ts` (un segundo login revoca el primero); gate verde.
+
+**Cómo verificar:** `bun run test -- src/server/dal src/features/auth/actions`.
+
+---
+
 ## 2026-12-16 — feat(known-issues): avisos de errores conocidos en la app · Fase 12 · rama `feat/known-issues` · #83
 
 **Qué:**

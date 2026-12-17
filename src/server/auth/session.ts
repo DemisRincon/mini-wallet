@@ -9,10 +9,16 @@ import type { SessionClaims } from "./session-token.types";
 
 /** Signs in: registers the session on the server and writes the cookie. */
 export async function createSession(userId: UserId, now: Date = new Date()): Promise<void> {
+  const jar = await cookies();
+  // A new sign-in ends the session this browser had, so an old copy of its token
+  // stops working too (ADR-022, G5).
+  const previous = await verifySessionToken(jar.get(SESSION_COOKIE)?.value, sessionSecret());
+  if (previous) await getServices().auth.endSession(previous, now);
+
   const { token, claims } = await createSessionToken(userId, { now, secret: sessionSecret() });
   await getServices().auth.startSession(claims.sid, userId, now);
   const host = (await headers()).get("host");
-  (await cookies()).set(SESSION_COOKIE, token, sessionCookieOptions(claims.issuedAt, { host }));
+  jar.set(SESSION_COOKIE, token, sessionCookieOptions(claims.issuedAt, { host }));
 }
 
 /**
@@ -22,7 +28,7 @@ export async function createSession(userId: UserId, now: Date = new Date()): Pro
 export async function deleteSession(now: Date = new Date()): Promise<UserId | null> {
   const jar = await cookies();
   const claims = await verifySessionToken(jar.get(SESSION_COOKIE)?.value, sessionSecret());
-  if (claims) await getServices().auth.endSession(claims.sid, now);
+  if (claims) await getServices().auth.endSession(claims, now);
   jar.delete(SESSION_COOKIE);
   return claims?.userId ?? null;
 }

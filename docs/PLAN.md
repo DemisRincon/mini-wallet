@@ -496,7 +496,11 @@ Revisión del proyecto terminado y auditoría de seguridad completa. Milestone 1
   - [x] El login pide contraseña; mensaje neutro; el límite por identificador cuenta las incorrectas
 - [x] **#82 Selector de escenario** en la revisión, para probar los errores con cualquier cuenta
 - [x] **#83 Avisos de errores conocidos** en la app (Vercel sin memoria compartida)
-- [ ] **#84 Correcciones de la auditoría de seguridad**
+- [ ] **#84 Correcciones de la auditoría de seguridad** (ADR-037)
+  - [x] Revocar guarda también sesiones desconocidas; el login revoca la sesión anterior del navegador
+  - [ ] Proxy: matcher, cookie de `?reason=expired` y `Secure` desde la configuración
+  - [ ] `safeReturnTo`, `Cache-Control` explícito, identificador enmascarado y limpieza del limitador
+  - [ ] Repositorio: `.gitignore`, `ignoreScripts` y README de `bun start`
 
 ---
 

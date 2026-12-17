@@ -73,6 +73,16 @@ describe("login action", () => {
     ]);
   });
 
+  it("a new sign-in revokes the session the browser already had (G5)", async () => {
+    await run(actions.login(initialLoginState, form({ identifier: "ana.lopez@wallet.test" })));
+    const first = await verifySessionToken(cookieCalls[0]?.value, sessionSecret());
+    if (!first) throw new Error("no first session");
+    expect(await getServices().auth.isSessionActive(first.sid)).toBe(true);
+
+    await run(actions.login(initialLoginState, form({ identifier: "+52 55 1234 5678" })));
+    expect(await getServices().auth.isSessionActive(first.sid)).toBe(false);
+  });
+
   it("signs in by phone too", async () => {
     const result = await run(
       actions.login(initialLoginState, form({ identifier: "+52 55 1234 5678" })),

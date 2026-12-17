@@ -53,7 +53,8 @@ describe("every endpoint", () => {
   it("answers 401 to a revoked session, and serves one this instance never saw (G5)", async () => {
     const cookie = await sessionFor("usr_demo");
     const claims = await verifySessionToken(cookie.split("=")[1], sessionSecret());
-    await getServices().auth.endSession(claims?.sid ?? "", new Date());
+    if (!claims) throw new Error("no claims");
+    await getServices().auth.endSession(claims, new Date());
     await expectProblem(await call(meRoute.GET, "/api/me", { cookie }), 401, "UNAUTHORIZED");
 
     // Another serverless instance signed this person in: the signature is the proof.

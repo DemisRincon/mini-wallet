@@ -41,8 +41,15 @@ export function createAuthService(deps: {
     },
 
     /** Sign-out: the token stops working on the server, not only in this browser. */
-    endSession(sid: string, at: Date): Promise<void> {
-      return deps.sessions.revoke(sid, at);
+    endSession(
+      session: { sid: string; userId: UserId; issuedAt: number },
+      at: Date,
+    ): Promise<void> {
+      return deps.sessions.revoke(
+        session.sid,
+        { userId: session.userId, issuedAt: new Date(session.issuedAt) },
+        at,
+      );
     },
 
     /** Not revoked. No delay: it runs on every authenticated request. */

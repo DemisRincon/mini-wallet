@@ -40,6 +40,7 @@ Registro de decisiones en formato ADR (_Architecture Decision Record_): contexto
 | [034](#adr-034--login-con-contraseña-y-correos-acordes-al-nombre-en-las-cuentas-demo)                               | Login con contraseña y correos acordes al nombre en las cuentas demo                | Aceptada                          |
 | [035](#adr-035--selector-de-escenario-en-la-revisión-visible-también-en-producción)                                 | Selector de escenario en la revisión, visible también en producción                 | Aceptada                          |
 | [036](#adr-036--errores-conocidos-visibles-en-la-app)                                                               | Errores conocidos visibles en la app                                                | Aceptada                          |
+| [037](#adr-037--correcciones-de-la-auditoría-de-seguridad)                                                          | Correcciones de la auditoría de seguridad                                           | Aceptada                          |
 | [—](#casos-límite-considerados)                                                                                     | Casos límite considerados, y dónde está la prueba de cada uno                       | —                                 |
 | [—](#qué-haría-diferente-con-más-tiempo)                                                                            | Qué haría diferente con más tiempo                                                  | —                                 |
 
@@ -1546,6 +1547,27 @@ Se decidió no agregar Redis ni Postgres: el reto se evalúa en local y sin base
 
 - La URL desplegada dice claramente qué esperar, y remite a la evaluación en local.
 - Errores sin efecto visible para la persona, como la revocación por instancia, quedan cubiertos por el aviso general y detallados en el README.
+
+---
+
+## ADR-037 — Correcciones de la auditoría de seguridad
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** Fase 12 (#84). Completa ADR-022.
+
+### Contexto
+
+Se hizo una auditoría de seguridad de todo el código, solo leyendo el código fuente: no se probaron servicios desplegados. Dejó dos hallazgos por validar y varias notas de endurecimiento. Ninguno permite leer ni mover dinero de otra persona. Aquí se registra qué se corrigió y por qué; lo que no se corrige está en "Errores conocidos" del README (ADR-036).
+
+### Decisión
+
+**Sesiones (G5):**
+
+- **Revocar una sesión desconocida la guarda como revocada.** Antes, cerrar sesión después de un reinicio, o en una instancia que no vio el inicio, no guardaba nada; una copia del token seguía sirviendo hasta 2 h. Ahora `revoke` recibe los datos del token ya verificado y guarda la entrada.
+- **Iniciar sesión revoca la sesión que el navegador ya tenía.** Así, una copia vieja del token deja de servir.
+
+### Consecuencias
+
+- En Vercel, la lista de revocadas sigue siendo por instancia (error conocido, ADR-036).
 
 ---
 

@@ -81,12 +81,21 @@ describe("data access layer", () => {
   it("rejects a revoked session even though its token is still valid (G5)", async () => {
     await signIn("usr_demo");
     const claims = await verifySessionToken(cookieJar.get(SESSION_COOKIE), sessionSecret());
-    await getServices().auth.endSession(claims?.sid ?? "", new Date());
+    if (!claims) throw new Error("no claims");
+    await getServices().auth.endSession(claims, new Date());
     expect(await redirectOf(dal.verifySession())).toBe(dal.SESSION_ENDED_URL);
   });
 
   it("accepts an authentic session this instance never saw (serverless), unless revoked", async () => {
     await signIn("usr_demo", { register: false });
     expect(await dal.verifySession()).toEqual({ userId: "usr_demo" });
+  });
+
+  it("revokes a session this instance never saw: signing out after a restart still ends it (G5)", async () => {
+    await signIn("usr_demo", { register: false });
+    const claims = await verifySessionToken(cookieJar.get(SESSION_COOKIE), sessionSecret());
+    if (!claims) throw new Error("no claims");
+    await getServices().auth.endSession(claims, new Date());
+    expect(await redirectOf(dal.verifySession())).toBe(dal.SESSION_ENDED_URL);
   });
 });
