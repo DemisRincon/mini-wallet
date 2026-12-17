@@ -15,6 +15,18 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — feat(auth): hash de contraseñas con scrypt · Fase 12 · rama `feat/password-login` · #81
+
+**Qué:** `server/auth/password.ts` guarda contraseñas con scrypt de `node:crypto`: sal aleatoria, formato `scrypt$N$r$p$sal$hash` y comparación con `timingSafeEqual`. Incluye un hash señuelo para comparar cuando la cuenta no existe, así un identificador desconocido tarda lo mismo que una contraseña incorrecta.
+
+**Por qué:** en la revisión se pidió que el login lleve contraseña; en una app bancaria entrar solo con el correo no tiene sentido (ADR-034). scrypt viene en Node: bcrypt y argon2 traen binarios nativos que Smart App Control bloquea.
+
+**Estado actual:** el módulo existe con 11 pruebas; el login todavía no lo usa (siguiente commit).
+
+**Cómo verificar:** `bun run test -- src/server/auth/password.test.ts`.
+
+---
+
 ## 2026-12-16 — docs: AI_USAGE.md · Fase 11 · rama `docs/final` · #50
 
 **Qué:** cómo se usó la IA, a partir de datos registrados y no de memoria:

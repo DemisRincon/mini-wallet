@@ -253,6 +253,7 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<mód
 | `queries/receipt.ts`                            | `getTransferReceipt`: el comprobante de una transferencia propia; mal formado, desconocido o ajeno dan el mismo `null`                                         |
 | `auth/session-token.ts`                         | Token HMAC puro (Web Crypto): `userId.sid.issuedAt.expiresAt.firma`, expiración por inactividad y tope absoluto (ADR-022, G4)                                  |
 | `auth/session-cookie.ts`                        | Opciones de la cookie, `peekSession` (firma y expiración, para el proxy) y renovación; no carga la DB                                                          |
+| `auth/password.ts`                              | Hash de contraseñas con scrypt (`node:crypto`), comparación en tiempo constante y hash señuelo (ADR-034)                                                       |
 | `auth/session.ts`                               | Crear (registra el `sid`), cerrar (lo revoca) y leer la sesión con el chequeo completo: firma, expiración y que no esté revocada (ADR-022, G5)                 |
 | `container.ts`                                  | Raíz de composición: conecta repositorios y servicios (ADR-005)                                                                                                |
 | `services/*.ts`                                 | Casos de uso: `auth`, `wallet`, `contacts`, `transfers`                                                                                                        |

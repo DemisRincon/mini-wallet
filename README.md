@@ -21,12 +21,12 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 ## Estado actual
 
-|                             |                                                                                                                   |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| **Fase**                    | Completo: las fases 1 a 11 del [plan](docs/PLAN.md)                                                               |
-| **Qué se puede probar hoy** | El flujo completo, del login al comprobante, con los cinco escenarios, modo claro y oscuro, en escritorio y móvil |
-| **Decisiones**              | 33 ADRs en [`DECISIONS.md`](DECISIONS.md), más casos límite y "qué haría diferente"                               |
-| **En curso**                | Nada: entregado. La Fase 11 (documentación) entra con el PR de `docs/final`                                       |
+|                             |                                                                                                                                                                     |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fase**                    | Completo: las fases 1 a 11 del [plan](docs/PLAN.md)                                                                                                                 |
+| **Qué se puede probar hoy** | El flujo completo, del login al comprobante, con los cinco escenarios, modo claro y oscuro, en escritorio y móvil                                                   |
+| **Decisiones**              | 34 ADRs en [`DECISIONS.md`](DECISIONS.md), más casos límite y "qué haría diferente"                                                                                 |
+| **En curso**                | Fase 12, correcciones de la revisión: login con contraseña (#81), selector de escenarios (#82), avisos de errores conocidos (#83) y la auditoría de seguridad (#84) |
 
 ### ¿Por qué en español?
 
