@@ -7,7 +7,6 @@ Web app que simula el flujo básico de una wallet financiera:
 Next.js 16 (App Router) y TypeScript, con datos mock servidos desde la API de la
 propia app. Ejercicio técnico para Spin by OXXO.
 
-- Demo: https://mini-wallet-zeta.vercel.app (leer "Errores conocidos" antes)
 - Decisiones de diseño: `DECISIONS.md` (39 ADRs)
 - Uso de IA: `AI_USAGE.md`
 
