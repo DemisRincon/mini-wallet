@@ -23,8 +23,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      # Same value Vercel Preview uses: lets tests force mock scenarios (ADR-014).
-      MOCK_SCENARIOS_OVERRIDE: "true"
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       # Actions are pinned to commit SHAs; Dependabot keeps them up to date.

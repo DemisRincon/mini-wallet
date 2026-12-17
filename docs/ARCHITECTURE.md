@@ -141,6 +141,7 @@ Un componente por archivo; el nombre del archivo es el del componente en kebab-c
 | `api.ts`                                   | —   | `sendTransfer` (clave en el header `Idempotency-Key`) y `getTransferStatus`                                                                                                     |
 | `submission.ts`                            | —   | `submissionReducer`: máquina de estados del envío; `classifySubmissionFailure`: qué puede hacer la persona después de cada fallo (ADR-027)                                      |
 | `use-transfer-submission.ts`               | C   | `useTransferSubmission`: envía, reintenta con la misma clave y verifica después de un timeout                                                                                   |
+| `scenario-options.ts`                      | S   | Opciones del selector de escenario: Aleatorio y los cinco resultados (ADR-035)                                                                                                  |
 | `receipt.ts`                               | —   | `receiptShareText`: texto para compartir, con el identificador enmascarado y sin el saldo (G6)                                                                                  |
 | `draft/transfer-draft-store.ts`            | —   | `createTransferDraftStore`: Zustand con `persist(sessionStorage)` y `skipHydration` (ADR-025)                                                                                   |
 | `draft/transfer-draft-provider.tsx`        | C   | `TransferDraftProvider ownerId`: uno por paso; rehidrata, reclama el borrador y luego marca `hydrated`; al ocultarse vuelve a "no hidratado" (ADR-028)                          |
@@ -153,6 +154,7 @@ Un componente por archivo; el nombre del archivo es el del componente en kebab-c
 | `components/transfer-review-section.tsx`   | S   | Lee saldo y contactos frescos; monta provider y resumen                                                                                                                         |
 | `components/transfer-review.tsx`           | C   | Paso 2: espera el borrador; muestra el resumen y "Enviar", o regresa al paso 1 con `replace`. Al terminar con éxito olvida el borrador y reemplaza la página con el comprobante |
 | `components/transfer-confirmation.tsx`     | C   | "Enviar $X" con `useTransferSubmission`: spinner, aviso de espera larga, aviso sin conexión y foco en el resultado                                                              |
+| `components/scenario-select.tsx`           | C   | "Resultado de la prueba": `<select>` nativo para elegir el escenario del envío (ADR-035)                                                                                        |
 | `components/transfer-result.tsx`           | S   | Un `switch` exhaustivo sobre la clase del fallo: qué pasó y la única acción siguiente (ADR-027)                                                                                 |
 | `components/transfer-summary.tsx`          | S   | Monto, destinatario, comisión y saldo después del envío, en una `dl`                                                                                                            |
 | `components/transfer-review-skeleton.tsx`  | S   | Esqueleto del resumen                                                                                                                                                           |
@@ -218,7 +220,7 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<mód
 **Tipos derivados que se quedan junto a su valor:**
 
 - `TransferFailure`: en `domain/transfer/errors.ts`;
-- `Scenario`: en `server/mock/scenarios.ts`;
+- `Scenario`: en `features/transfers/contracts.ts`, porque el selector de la revisión ofrece la misma lista que acepta el servidor (ADR-035);
 - `ProblemCode` y `Problem`: en `shared/api/problem.ts`;
 - `ServerEnv`: en `server/env.ts`;
 - `Services`: en `server/container.ts`;

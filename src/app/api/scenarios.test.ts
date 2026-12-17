@@ -14,14 +14,13 @@ import * as statusRoute from "./transfers/[idempotencyKey]/route";
 import * as transfersRoute from "./transfers/route";
 
 const START = 1_248_050;
-const mutableEnv = env as { MOCK_SCENARIOS_OVERRIDE: boolean; MOCK_LATENCY_MS: number };
+const mutableEnv = env as { MOCK_LATENCY_MS: number };
 const envBefore = { ...mutableEnv };
 
 beforeEach(() => {
   resetDb(new Date("2026-12-15T18:00:00.000Z"));
 });
 afterEach(() => {
-  mutableEnv.MOCK_SCENARIOS_OVERRIDE = envBefore.MOCK_SCENARIOS_OVERRIDE;
   mutableEnv.MOCK_LATENCY_MS = envBefore.MOCK_LATENCY_MS;
 });
 
@@ -106,15 +105,19 @@ describe("forced confirmation scenarios (the five outcomes of the challenge)", (
     expect(await balanceOf()).toBe(START);
   });
 
-  it("ignores the header when the override is off (production)", async () => {
-    mutableEnv.MOCK_SCENARIOS_OVERRIDE = false;
+  it("never echoes the unknown value back", async () => {
+    const response = await send({ key: key(6), scenario: "<script>x</script>" });
+    expect(await response.text()).not.toContain("<script>");
+  });
+
+  it("draws the outcome when no scenario is picked", async () => {
     const statuses = new Set<number>();
     for (let i = 0; i < 30; i += 1) {
-      statuses.add((await send({ key: key(100 + i), scenario: "explode", amount: 1 })).status);
+      statuses.add((await send({ key: key(100 + i), amount: 1 })).status);
     }
-    // Without the override the outcome is drawn: never the 400 of a forced unknown scenario.
-    expect(statuses.has(400)).toBe(false);
+    // ADR-014: success most of the time; never the 400 of an unknown scenario.
     expect(statuses.has(201)).toBe(true);
+    expect(statuses.has(400)).toBe(false);
   });
 });
 

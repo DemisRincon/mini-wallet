@@ -1,15 +1,9 @@
 import "server-only";
+import { SCENARIOS, type Scenario } from "@/features/transfers/contracts";
 import type { ScenarioPicker } from "./scenarios.types";
 
-/** The confirmation outcomes the challenge asks for (ADR-014). */
-export const SCENARIOS = [
-  "success",
-  "network_error",
-  "insufficient_funds",
-  "timeout",
-  "unknown",
-] as const;
-export type Scenario = (typeof SCENARIOS)[number];
+// The list is part of the API contract, so the client can offer the same choices.
+export { SCENARIOS, type Scenario };
 
 export const alwaysSucceed: ScenarioPicker = () => "success";
 

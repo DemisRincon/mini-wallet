@@ -38,6 +38,7 @@ Registro de decisiones en formato ADR (_Architecture Decision Record_): contexto
 | [032](#adr-032--dos-microinteracciones-solo-con-css-y-un-fundido-con-movimiento-reducido)                           | Dos microinteracciones, solo con CSS, y un fundido con movimiento reducido          | Aceptada                          |
 | [033](#adr-033--revisión-del-bundle-y-de-las-dependencias)                                                          | Revisión del bundle y de las dependencias                                           | Aceptada                          |
 | [034](#adr-034--login-con-contraseña-y-correos-acordes-al-nombre-en-las-cuentas-demo)                               | Login con contraseña y correos acordes al nombre en las cuentas demo                | Aceptada                          |
+| [035](#adr-035--selector-de-escenario-en-la-revisión-visible-también-en-producción)                                 | Selector de escenario en la revisión, visible también en producción                 | Aceptada                          |
 | [—](#casos-límite-considerados)                                                                                     | Casos límite considerados, y dónde está la prueba de cada uno                       | —                                 |
 | [—](#qué-haría-diferente-con-más-tiempo)                                                                            | Qué haría diferente con más tiempo                                                  | —                                 |
 
@@ -484,6 +485,8 @@ El cliente necesita distinguir entre fondos insuficientes, error de validación,
 
 ## ADR-014 — Strategy para los escenarios simulados
 
+> **Actualización (ADR-035):** el header `x-mock-scenario` ya no depende de `MOCK_SCENARIOS_OVERRIDE`, que se eliminó. El servidor lo acepta siempre, solo con valores de la lista cerrada, y la pantalla de revisión ofrece un selector.
+
 **Fecha:** 2026-12-15
 
 ### Contexto
@@ -537,7 +540,7 @@ El reto pide que la confirmación responda **de forma aleatoria** con cinco esce
 | Misma clave, otra transferencia | 409 `IDEMPOTENCY_KEY_REUSED`                                                        | No                                      |
 
 - **Monto:** el cuerpo lo envía en centavos (entero). El texto que escribe la persona se interpreta en el cliente con `parseAmount`, y el servidor vuelve a validar las reglas.
-- **Escenario forzado:** con `MOCK_SCENARIOS_OVERRIDE` desactivado, el header `x-mock-scenario` se ignora. Si está activado y el valor no existe, se responde 400 para que una prueba mal escrita no pase por éxito.
+- **Escenario forzado:** si el header `x-mock-scenario` trae un valor que no existe, se responde 400 con un mensaje fijo, que no repite el valor, para que una prueba mal escrita no pase por éxito (ADR-035).
 
 ## ADR-015 — Server Components obtienen datos; Client Components presentan e interactúan
 
@@ -634,7 +637,7 @@ ADR-002 establece que `main` siempre está estable y que todo entra por Pull Req
 
 - **Preview deploy por cada PR**, con su URL en el PR: cada fase se puede revisar funcionando antes del merge.
 - **Producción en cada merge a `main`**. Como `main` está protegida (PR obligatorio + CI en verde), solo llega a producción código que pasó todas las verificaciones.
-- Variables de entorno separadas por ambiente (Preview / Production). `MOCK_SCENARIOS_OVERRIDE` solo se activa en Preview y en CI, nunca en Production.
+- Variables de entorno separadas por ambiente (Preview / Production). `SESSION_SECRET` es distinto en cada uno.
 
 **Calidad continua:** Dependabot (semanal) para dependencias de npm y para las versiones de las Actions, y plantilla de PR con checklist (qué, por qué, cómo probar, docs actualizadas).
 
@@ -928,7 +931,7 @@ La autenticación es simulada: no hay contraseña ni OTP. **Todo lo demás se co
 | Clickjacking, sniffing y fugas por Referer | `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS de 2 años, sin `X-Powered-By`                                                                             | `next.config.ts`              |
 | Datos financieros en cachés compartidas    | La API responde `private, no-store`; el usuario se cachea solo con `use cache: private`                                                                                                     | ADR-013                       |
 | Fuga de detalles internos                  | Errores RFC 9457 genéricos; la UI nunca muestra `error.message` ni stacks                                                                                                                   | ADR-013, ADR-021              |
-| Abuso del simulador                        | `x-mock-scenario` solo funciona con `MOCK_SCENARIOS_OVERRIDE=true`; `/design-system` devuelve 404 en producción                                                                             | ADR-014                       |
+| Abuso del simulador                        | `x-mock-scenario` solo acepta la lista cerrada y solo decide el envío de quien lo manda (ADR-035); `/design-system` devuelve 404 en producción                                              | ADR-014                       |
 | Secretos en el repositorio                 | `env.ts` validado con Zod, `.env.example` sin valores; los secretos solo viven en Vercel                                                                                                    | Fase 1                        |
 | Dependencias vulnerables                   | Dependabot                                                                                                                                                                                  | ADR-017                       |
 
@@ -1333,7 +1336,7 @@ Se usa el **App Router**.
   - **Un solo servidor** mezclaría las transferencias de un proyecto con las de otro y agotaría el límite.
   - **Con uno por proyecto,** cada proyecto empieza con los datos semilla y su propio límite.
 - **En serie dentro de cada proyecto** (`workers: 1`): las pruebas comparten el estado de ese servidor. Los saldos se comparan contra `/api/me` antes y después, no contra números fijos, así que el orden no importa.
-- **Escenarios forzados** con `page.route`, que agrega el header `x-mock-scenario` (ADR-014; el servidor de E2E lo permite con `MOCK_SCENARIOS_OVERRIDE=true`).
+- **Escenarios forzados** con `page.route`, que agrega el header `x-mock-scenario` (ADR-014, ADR-035).
 - **Un fixture automático** (`guard`) hace fallar cualquier prueba con una violación del CSP o un error de JavaScript sin atrapar.
 - **`SESSION_SECRET` desechable por corrida:** producción no arranca sin uno, y nunca es el secreto real.
 - **Una sesión por cuenta, creada una vez por proyecto** (`auth.setup.ts`, guardada con `storageState`):
@@ -1481,6 +1484,37 @@ En la revisión se vieron dos problemas. Las cuentas demo tenían correos que no
 
 - La contraseña es pública porque las cuentas son de prueba. En un producto real cada persona tendría la suya, con registro y recuperación.
 - Bloquear una cuenta tras 5 intentos fallidos deja que un tercero la bloquee 15 minutos. Es el equilibrio habitual entre adivinar contraseñas y negar el servicio.
+
+---
+
+## ADR-035 — Selector de escenario en la revisión, visible también en producción
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** Fase 12 (#82), revisión del proyecto. Modifica ADR-014.
+
+### Contexto
+
+En la revisión se pidió que todos los errores de la confirmación se puedan probar fácil, con cualquier cuenta. Hasta ahora el resultado era aleatorio (60 % éxito) y solo se podía forzar con un header, y únicamente con `MOCK_SCENARIOS_OVERRIDE=true`. Esa variable está apagada en producción, así que en la URL desplegada había que enviar muchas veces para ver cada error.
+
+### Decisión
+
+- **Un selector "Resultado de la prueba" en la revisión**, con Aleatorio por defecto y los cinco escenarios. Es un `<select>` nativo, en un recuadro punteado, con la nota "Solo para revisar el reto".
+- **El servidor acepta siempre el header `x-mock-scenario`**, pero solo con valores de la lista cerrada (`SCENARIOS`, en el contrato que comparten cliente y servidor). Un valor desconocido da 400 con un mensaje fijo: el valor nunca vuelve en la respuesta. Se elimina `MOCK_SCENARIOS_OVERRIDE`.
+- **El escenario elegido decide solo el primer envío.** Si se eligió un error, el reintento pide éxito: así se ve también cómo se recupera la app. Con Aleatorio, cada envío se sortea.
+- **Aleatorio sigue siendo el valor por defecto**, que es lo que pide el reto.
+
+### Por qué es seguro
+
+El header solo decide cómo termina el envío de quien lo manda, con su sesión y su llave de idempotencia. No toca el saldo de nadie más ni se salta las validaciones: el monto, el contacto y el saldo se revisan antes de mirar el escenario. Es el mismo poder que ya tenía cualquiera que reenviara la petición hasta obtener el resultado que quería.
+
+### Alternativas
+
+- **Mantener el selector oculto en producción:** no resuelve el problema de quien revisa la URL desplegada.
+- **Una cuenta por escenario:** obliga a cambiar de sesión para cada error, y no deja probar el reintento con la misma cuenta.
+
+### Consecuencias
+
+- En un producto real este control no existiría. Aquí es una herramienta de revisión y se presenta como tal.
+- Las pruebas E2E siguen forzando escenarios con `page.route`, y además hay una que usa el selector desde la interfaz.
 
 ---
 

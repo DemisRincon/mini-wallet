@@ -20,7 +20,6 @@ beforeEach(() => {
 
 // Mock services answer instantly in tests; set before src/server/env.ts is imported.
 process.env.MOCK_LATENCY_MS ??= "0";
-process.env.MOCK_SCENARIOS_OVERRIDE ??= "true";
 
 // jsdom has no matchMedia; sonner (theme="system") and prefers-* checks need it.
 // Every query reports "no match", i.e. light scheme and motion allowed.

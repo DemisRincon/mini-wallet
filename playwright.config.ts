@@ -59,8 +59,6 @@ export default defineConfig({
     env: {
       PORT: String(port),
       SESSION_SECRET,
-      // Lets the tests force each confirmation scenario (ADR-014).
-      MOCK_SCENARIOS_OVERRIDE: "true",
       // Short, but real: the "slow" and timeout paths still take time.
       MOCK_LATENCY_MS: "150",
     },

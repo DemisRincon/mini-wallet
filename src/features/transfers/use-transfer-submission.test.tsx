@@ -4,17 +4,17 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { err, ok } from "@/domain/shared/result";
 import type { Result } from "@/domain/shared/result.types";
 import type { ApiFailure } from "@/shared/api/client.types";
-import type { TransferDto } from "./contracts";
-import type { TransferRequest } from "./submission.types";
+import type { Scenario, TransferDto } from "./contracts";
+import type { ScenarioChoice, TransferRequest } from "./submission.types";
 import type * as Hook from "./use-transfer-submission";
 
 type Outcome = Result<TransferDto, ApiFailure>;
-const sendTransfer = jest.fn<(request: TransferRequest) => Promise<Outcome>>();
+const sendTransfer = jest.fn<(request: TransferRequest, scenario?: Scenario) => Promise<Outcome>>();
 const getTransferStatus = jest.fn<(key: string) => Promise<Outcome>>();
 // The HTTP layer is tested on its own (client.test.ts); here the hook is tested
 // against the module boundary, which is what the component sees.
 jest.mock("./api", () => ({
-  sendTransfer: (request: never) => sendTransfer(request),
+  sendTransfer: (...args: [TransferRequest, Scenario?]) => sendTransfer(...args),
   getTransferStatus: (key: never) => getTransferStatus(key),
 }));
 
@@ -43,8 +43,8 @@ function deferred() {
   return { promise, resolve };
 }
 
-function setup(slowAfterMs?: number) {
-  return renderHook(() => useTransferSubmission(REQUEST, slowAfterMs));
+function setup(slowAfterMs?: number, scenario?: ScenarioChoice) {
+  return renderHook(() => useTransferSubmission(REQUEST, { slowAfterMs, scenario }));
 }
 
 describe("useTransferSubmission", () => {
@@ -56,7 +56,7 @@ describe("useTransferSubmission", () => {
     await waitFor(() =>
       expect(result.current.state).toEqual({ status: "succeeded", transfer: TRANSFER }),
     );
-    expect(sendTransfer).toHaveBeenCalledWith(REQUEST);
+    expect(sendTransfer).toHaveBeenCalledWith(REQUEST, undefined);
   });
 
   it("sends once even if submit is called twice in the same tick", async () => {
@@ -160,5 +160,33 @@ describe("useTransferSubmission", () => {
     act(() => result.current.verify());
     expect(getTransferStatus).not.toHaveBeenCalled();
     expect(result.current.state).toEqual({ status: "idle" });
+  });
+});
+
+describe("useTransferSubmission — picked scenario (ADR-035)", () => {
+  it("sends no scenario when the draw is random, on every attempt", async () => {
+    sendTransfer.mockResolvedValue(failure("NETWORK_ERROR"));
+    const { result } = setup();
+    act(() => result.current.submit());
+    await waitFor(() => expect(result.current.state.status).toBe("failed"));
+    act(() => result.current.submit());
+    await waitFor(() => expect(sendTransfer).toHaveBeenCalledTimes(2));
+    expect(sendTransfer.mock.calls.map((call) => call[1])).toEqual([undefined, undefined]);
+  });
+
+  it("forces the picked outcome on the first send and success on the retry", async () => {
+    sendTransfer.mockResolvedValueOnce(failure("NETWORK_ERROR"));
+    sendTransfer.mockResolvedValueOnce(ok(TRANSFER));
+    const { result } = setup(undefined, "network_error");
+    act(() => result.current.submit());
+    await waitFor(() => expect(result.current.state.status).toBe("failed"));
+    act(() => result.current.submit());
+    await waitFor(() =>
+      expect(result.current.state).toEqual({ status: "succeeded", transfer: TRANSFER }),
+    );
+    expect(sendTransfer.mock.calls).toEqual([
+      [REQUEST, "network_error"],
+      [REQUEST, "success"],
+    ]);
   });
 });

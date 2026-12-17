@@ -1,5 +1,8 @@
 import type { Cents } from "@/domain/money/money.types";
-import type { TransferDto } from "./contracts";
+import type { Scenario, TransferDto } from "./contracts";
+
+/** What the reviewer picks on step 2: one outcome, or the random draw (ADR-035). */
+export type ScenarioChoice = Scenario | "random";
 
 /** What is sent: the draft's key plus the amount in cents and the contact's id. */
 export type TransferRequest = { key: string; contactId: string; amount: Cents };

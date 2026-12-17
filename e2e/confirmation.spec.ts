@@ -62,3 +62,27 @@ test.describe("confirmation scenarios", () => {
     expect(await apiBalance(page)).toBe(before);
   });
 });
+
+// ADR-035: the reviewer picks the outcome on the page itself, with any account.
+test("the picker on the review step forces a network error, and the retry goes through", async ({
+  page,
+  signIn,
+}) => {
+  await signIn();
+  const before = await apiBalance(page);
+  await page.goto("/transfer");
+  await page.getByLabel("¿Cuánto quieres enviar?").fill("20");
+  await page.getByRole("radio", { name: /Sofía Ramírez/ }).check();
+  await page.getByRole("button", { name: "Continuar" }).click();
+
+  await page
+    .getByRole("combobox", { name: "Resultado de la prueba" })
+    .selectOption({ label: "Error de red (el reintento funciona)" });
+  await page.getByRole("button", { name: `Enviar ${mxn(2_000)}` }).click();
+  await expect(page.getByText("Se perdió la conexión")).toBeVisible();
+  expect(await apiBalance(page)).toBe(before);
+
+  await page.getByRole("button", { name: "Reintentar" }).click();
+  await expect(page).toHaveURL(/\/transfer\/receipt\//);
+  expect(await apiBalance(page)).toBe(before - 2_000);
+});

@@ -11,11 +11,6 @@ const serverEnvSchema = z.object({
   /** Artificial latency added by the mock services, in milliseconds. */
   MOCK_LATENCY_MS: z.coerce.number().int().min(0).max(10_000).default(600),
   /**
-   * Allows forcing a confirmation scenario with the `x-mock-scenario` header
-   * (ADR-014). Enable only in development, CI and Vercel Preview; never in Production.
-   */
-  MOCK_SCENARIOS_OVERRIDE: z.stringbool().default(false),
-  /**
    * "1" on Vercel, set by the platform. Only there is `x-forwarded-for` trustworthy
    * for the per-IP login limit (server/security/client-ip.ts).
    */

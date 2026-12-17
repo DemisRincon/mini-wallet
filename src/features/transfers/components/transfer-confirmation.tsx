@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatMXN } from "@/domain/money/money";
 import type { Cents } from "@/domain/money/money.types";
 import { Button } from "@/shared/ui/button";
 import { ButtonLink } from "@/shared/ui/button-link";
 import { OfflineNotice } from "@/shared/ui/offline-notice";
 import type { TransferDto } from "../contracts";
-import type { TransferRequest } from "../submission.types";
+import type { ScenarioChoice, TransferRequest } from "../submission.types";
 import { useTransferSubmission } from "../use-transfer-submission";
+import { ScenarioSelect } from "./scenario-select";
 import { TransferResult } from "./transfer-result";
 
 type TransferConfirmationProps = {
@@ -25,7 +26,8 @@ type TransferConfirmationProps = {
  * and screen reader users land on the explanation.
  */
 export function TransferConfirmation({ request, balance, onSucceeded }: TransferConfirmationProps) {
-  const { state, submit, verify } = useTransferSubmission(request);
+  const [scenario, setScenario] = useState<ScenarioChoice>("random");
+  const { state, submit, verify } = useTransferSubmission(request, { scenario });
   const resultRef = useRef<HTMLDivElement>(null);
   const failure = state.status === "failed" ? state.failure : null;
 
@@ -49,6 +51,7 @@ export function TransferConfirmation({ request, balance, onSucceeded }: Transfer
         </div>
       ) : (
         <>
+          <ScenarioSelect value={scenario} onChange={setScenario} disabled={busy} />
           <Button size="lg" fullWidth loading={busy} onClick={submit}>
             {state.status === "verifying"
               ? "Verificando…"
