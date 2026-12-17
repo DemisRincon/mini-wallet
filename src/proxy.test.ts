@@ -77,6 +77,31 @@ describe("proxy", () => {
     expect(result.cookie?.value).toBe("");
   });
 
+  it.each([["same-origin"], ["none"]])(
+    "clears a live cookie on /login?reason=expired when Sec-Fetch-Site is %s",
+    async (site) => {
+      const response = await proxy(
+        new NextRequest(new URL("/login?reason=expired", ORIGIN), {
+          headers: { cookie: await sessionFor("usr_demo"), "sec-fetch-site": site },
+        }),
+      );
+      expect(response.status).toBe(200);
+      expect(response.cookies.get("mw_session")?.value).toBe("");
+    },
+  );
+
+  it("a link from another site to /login?reason=expired does not sign anyone out (ADR-037)", async () => {
+    const response = await proxy(
+      new NextRequest(new URL("/login?reason=expired", ORIGIN), {
+        headers: { cookie: await sessionFor("usr_demo"), "sec-fetch-site": "cross-site" },
+      }),
+    );
+    // Let through, not bounced to /home (a revoked session would loop with the DAL).
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.cookies.get("mw_session")).toBeUndefined();
+  });
+
   it("treats a forged cookie as signed out", async () => {
     const response = await proxy(
       new NextRequest(new URL("/home", ORIGIN), {
@@ -94,6 +119,9 @@ describe("proxy", () => {
     ["/homepage", true],
     ["/design-system", true],
     ["/no-existe", true],
+    ["/apidocs", true],
+    ["/home/notes.txt", true],
+    ["/api", false],
     ["/api/me", false],
     ["/_next/static/chunk.js", false],
     ["/favicon.ico", false],

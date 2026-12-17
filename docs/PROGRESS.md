@@ -15,6 +15,22 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — fix(proxy): matcher con prefijos exactos y sin cierre de sesión desde otro sitio · Fase 12 · rama `fix/audit-hardening` · #84
+
+**Qué:**
+
+- El matcher del proxy excluye `/api` y lo que va debajo, `_next/static/`, `_next/image` y `favicon.ico`. Ya no se salta páginas que empiecen con "api" o terminen en `.txt` o `.png`, que se quedaban sin CSP.
+- `/login?reason=expired` ya no borra la cookie si un enlace de otro sitio llega con una sesión viva (`Sec-Fetch-Site: cross-site`). Las redirecciones propias siguen limpiándola.
+- `Secure` según el Host se mantiene; la razón está en ADR-037.
+
+**Por qué:** notas de endurecimiento de la auditoría de seguridad (ADR-037).
+
+**Estado actual:** 31 pruebas del proxy, con casos nuevos del matcher y de `Sec-Fetch-Site`; gate y E2E de Chrome verdes.
+
+**Cómo verificar:** `bun run test -- src/proxy`.
+
+---
+
 ## 2026-12-16 — fix(auth): revocar sesiones desconocidas y la anterior al iniciar sesión · Fase 12 · rama `fix/audit-hardening` · #84
 
 **Qué:**

@@ -498,7 +498,7 @@ Revisión del proyecto terminado y auditoría de seguridad completa. Milestone 1
 - [x] **#83 Avisos de errores conocidos** en la app (Vercel sin memoria compartida)
 - [ ] **#84 Correcciones de la auditoría de seguridad** (ADR-037)
   - [x] Revocar guarda también sesiones desconocidas; el login revoca la sesión anterior del navegador
-  - [ ] Proxy: matcher, cookie de `?reason=expired` y `Secure` desde la configuración
+  - [x] Proxy: matcher con prefijos exactos y `?reason=expired` sin cerrar sesión desde otro sitio; `Secure` según el Host se mantiene, justificado
   - [ ] `safeReturnTo`, `Cache-Control` explícito, identificador enmascarado y limpieza del limitador
   - [ ] Repositorio: `.gitignore`, `ignoreScripts` y README de `bun start`
 

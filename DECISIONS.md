@@ -1565,6 +1565,12 @@ Se hizo una auditoría de seguridad de todo el código, solo leyendo el código 
 - **Revocar una sesión desconocida la guarda como revocada.** Antes, cerrar sesión después de un reinicio, o en una instancia que no vio el inicio, no guardaba nada; una copia del token seguía sirviendo hasta 2 h. Ahora `revoke` recibe los datos del token ya verificado y guarda la entrada.
 - **Iniciar sesión revoca la sesión que el navegador ya tenía.** Así, una copia vieja del token deja de servir.
 
+**Proxy:**
+
+- **El matcher excluye prefijos exactos:** `/api` y lo que va debajo, `_next/static/`, `_next/image` y `favicon.ico`. Antes, una página llamada `/apidocs` o una ruta que terminara en `.txt` o `.png` se quedaba sin CSP.
+- **Un enlace de otro sitio a `/login?reason=expired` ya no cierra la sesión.** Con una sesión viva y `Sec-Fetch-Site: cross-site`, la cookie no se borra. La página se muestra igual y no se redirige a `/home`, porque una sesión revocada entraría en un ciclo con el DAL. Las redirecciones propias son `same-origin` y siguen limpiando la cookie.
+- **Se mantiene `Secure` según el Host.** La cookie no lleva `Secure` en `localhost` para que Safari la guarde con `bun start` sobre http. Un Host falsificado solo cambia la cookie de quien lo falsifica: el navegador de otra persona manda el host real. Moverlo a una variable rompería la evaluación local en Safari.
+
 ### Consecuencias
 
 - En Vercel, la lista de revocadas sigue siendo por instancia (error conocido, ADR-036).
