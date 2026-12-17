@@ -15,6 +15,30 @@ por qué. **Cómo verificar:** comandos o pasos manuales.
 
 ---
 
+## 2026-12-17 — docs: DECISIONS legible como texto · Fase 13 · rama `docs/readable-decisions` · #91
+
+**Qué:**
+
+- El índice ya no es una tabla de 250 caracteres de ancho. Ahora es una lista
+  alineada: `ADR-001  Título`.
+- Las 13 tablas anchas pasaron a listas, también las que estaban dentro de citas
+  o de listas. Cada fila es un elemento con la primera columna en negritas y las
+  demás como sublista. Por ejemplo: supuestos S1–S20, brechas G1–G11, amenazas,
+  escenarios, la política CSP.
+- Los enlaces con ancla larga a otros ADR quedaron como "ADR-NNN".
+- El texto no cambió, salvo tres líneas con negritas anidadas que se rompieron
+  al convertir.
+
+**Por qué:** ADR-039.
+
+**Estado actual:** en `DECISIONS.md` solo quedan pasando de 80 columnas algunos
+títulos `##`, que no se pueden cortar, y dos líneas de código. Siguen
+ARCHITECTURE, PLAN (#92) y PROGRESS (#93).
+
+**Cómo verificar:** abre `DECISIONS.md` en el editor.
+
+---
+
 ## 2026-12-17 — docs: README y AI_USAGE reescritos para leerse como texto · Fase 13 · rama `docs/readable-readme` · #90
 
 **Qué:**

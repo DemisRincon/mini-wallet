@@ -128,10 +128,10 @@ en el navegador.
   login al comprobante, con los cinco escenarios, en modo claro y oscuro, en
   escritorio y móvil.
 - **En curso:** Fase 13, documentación legible como texto plano.
-  - Hecho: guía de instalación y ADR de bun (#89).
-  - Ahora: este README y el formato de todos los `.md` (#90).
-  - Después: `DECISIONS.md`, `ARCHITECTURE.md`, `PLAN.md` y `PROGRESS.md` (#91 a
-    #93).
+  - Hecho: guía de instalación y ADR de bun (#89), README y formato de todos los
+    `.md` (#90).
+  - Ahora: `DECISIONS.md` sin tablas anchas (#91).
+  - Después: `ARCHITECTURE.md`, `PLAN.md` y `PROGRESS.md` (#92 y #93).
 
 ## 6. Idioma y supuestos
 

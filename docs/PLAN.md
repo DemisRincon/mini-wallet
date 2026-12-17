@@ -735,7 +735,7 @@ sin renderizar.
       (`docs/INSTALL.md`)
 - [x] **#90** Markdown legible como texto: `proseWrap` en prettier y README
       reescrito
-- [ ] **#91** `DECISIONS.md` legible
+- [x] **#91** `DECISIONS.md` legible
 - [ ] **#92** `ARCHITECTURE.md` y `PLAN.md` legibles
 - [ ] **#93** `PROGRESS.md` legible
 
