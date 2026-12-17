@@ -21,12 +21,12 @@ Web app que simula el flujo básico de una wallet financiera: **Login → Home �
 
 ## Estado actual
 
-|                             |                                                                                                                                                                     |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Fase**                    | Completo: las fases 1 a 11 del [plan](docs/PLAN.md)                                                                                                                 |
-| **Qué se puede probar hoy** | El flujo completo, del login al comprobante, con los cinco escenarios, modo claro y oscuro, en escritorio y móvil                                                   |
-| **Decisiones**              | 37 ADRs en [`DECISIONS.md`](DECISIONS.md), más casos límite y "qué haría diferente"                                                                                 |
-| **En curso**                | Fase 12, correcciones de la revisión: login con contraseña (#81), selector de escenarios (#82), avisos de errores conocidos (#83) y la auditoría de seguridad (#84) |
+|                             |                                                                                                                                                     |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Fase**                    | Completo: las fases 1 a 12 del [plan](docs/PLAN.md)                                                                                                 |
+| **Qué se puede probar hoy** | El flujo completo, del login al comprobante, con los cinco escenarios, modo claro y oscuro, en escritorio y móvil                                   |
+| **Decisiones**              | 38 ADRs en [`DECISIONS.md`](DECISIONS.md), más casos límite y "qué haría diferente"                                                                 |
+| **En curso**                | Fase 13, documentación legible como texto: guía de instalación y ADR de bun (#89), luego README, DECISIONS, ARCHITECTURE, PLAN y PROGRESS (#90–#93) |
 
 ### ¿Por qué en español?
 
@@ -46,7 +46,11 @@ El enunciado no define país, moneda, formato de teléfono, límites ni tipo de 
 ## Requisitos
 
 - Node.js 24.15+
-- [bun](https://bun.sh) 1.3+
+- bun 1.3.14
+
+Cómo instalarlos paso a paso, en Windows, macOS y Linux:
+[`docs/INSTALL.md`](docs/INSTALL.md).
+Por qué bun: [ADR-038](DECISIONS.md#adr-038--bun-como-gestor-de-paquetes-y-ejecutor-de-scripts).
 
 ## Cómo levantar el proyecto
 

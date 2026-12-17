@@ -41,6 +41,7 @@ Registro de decisiones en formato ADR (_Architecture Decision Record_): contexto
 | [035](#adr-035--selector-de-escenario-en-la-revisión-visible-también-en-producción)                                 | Selector de escenario en la revisión, visible también en producción                 | Aceptada                          |
 | [036](#adr-036--errores-conocidos-visibles-en-la-app)                                                               | Errores conocidos visibles en la app                                                | Aceptada                          |
 | [037](#adr-037--correcciones-de-la-auditoría-de-seguridad)                                                          | Correcciones de la auditoría de seguridad                                           | Aceptada                          |
+| [038](#adr-038--bun-como-gestor-de-paquetes-y-ejecutor-de-scripts)                                                  | bun como gestor de paquetes y ejecutor de scripts                                   | Aceptada                          |
 | [—](#casos-límite-considerados)                                                                                     | Casos límite considerados, y dónde está la prueba de cada uno                       | —                                 |
 | [—](#qué-haría-diferente-con-más-tiempo)                                                                            | Qué haría diferente con más tiempo                                                  | —                                 |
 
@@ -1591,6 +1592,65 @@ Se hizo una auditoría de seguridad de todo el código, solo leyendo el código 
 ### Consecuencias
 
 - En Vercel, la lista de revocadas sigue siendo por instancia (error conocido, ADR-036).
+
+---
+
+## ADR-038 — bun como gestor de paquetes y ejecutor de scripts
+
+**Estado:** aceptada (2026-12-16) · **Contexto:** Fase 13 (#89).
+Registra una decisión que se tomó al crear el proyecto
+y no estaba justificada.
+
+### Contexto
+
+El proyecto necesita un gestor de paquetes que:
+
+- instale siempre las mismas versiones, en local, en la CI y en Vercel;
+- sea rápido, porque la CI instala en cada push;
+- funcione en la máquina de desarrollo, un Windows 11
+  con Smart App Control activado (ver ADR-019).
+
+### Decisión
+
+Se usa **bun 1.3.14** para tres cosas:
+
+1. **Instalar paquetes** con `bun install`.
+   El lockfile, `bun.lock`, es texto y se puede revisar en un PR.
+   La CI usa `--frozen-lockfile`: falla si no coincide con
+   `package.json`.
+2. **Correr scripts** con `bun run` y herramientas con `bunx`.
+3. **Auditar dependencias** con `bun audit` (G9 de ADR-022),
+   sin instalar otra herramienta.
+
+La versión está fijada en `package.json` (campo `packageManager`).
+La CI la lee de ahí (`bun-version-file`).
+
+**bun no es el runtime de la app.** `next` arranca con
+`#!/usr/bin/env node`, así que Next.js, Jest y Playwright corren
+sobre **Node 24**. Por eso se necesitan los dos.
+Para las pruebas tampoco se usa `bun test` (ver ADR-019).
+
+### Por qué bun y no otro
+
+- **npm:** viene con Node y no pide instalar nada más.
+  Pero es más lento, y `package-lock.json` es un JSON enorme,
+  difícil de revisar en un PR.
+- **pnpm:** rápido y estricto con las dependencias; habría sido
+  una buena opción. Pide activar Corepack o instalarlo aparte,
+  igual que bun, y no trae auditoría con un nivel por entorno
+  tan simple como `bun audit --prod`.
+- **yarn:** sin ventaja clara sobre los anteriores para este proyecto.
+
+En la máquina de desarrollo, bun corre con Smart App Control
+activado. Vercel detecta `bun.lock` e instala con bun.
+
+### Consecuencias
+
+- Quien evalúa tiene que instalar bun además de Node.
+  `docs/INSTALL.md` explica cómo, paso a paso, en Windows,
+  macOS y Linux.
+- `npm install` también funcionaría, pero ignora `bun.lock`
+  y podría instalar otras versiones. No se recomienda.
 
 ---
 
