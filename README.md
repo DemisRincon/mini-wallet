@@ -336,6 +336,8 @@ ni las fases 11 a 13.
 ## 17. Más documentación
 
 - `docs/INSTALL.md`: instalación paso a paso.
+- `docs/COMPARATIVAS.md`: cada herramienta y decisión, comparada con sus
+  alternativas.
 - `DECISIONS.md`: decisiones en formato ADR, casos límite y qué haría diferente.
 - `AI_USAGE.md`: cómo se usó la IA, qué se aceptó, qué se corrigió y qué
   decisiones fueron mías.
