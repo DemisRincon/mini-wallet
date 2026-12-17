@@ -22,7 +22,7 @@ propia app. Ejercicio técnico para Spin by OXXO.
 8.  Librerías
 9.  Pruebas
 10. Seguridad
-11. Ambientes y despliegue
+11. Integración continua
 12. Variables de entorno
 13. Scripts
 14. Errores conocidos
@@ -44,8 +44,8 @@ No hace falta base de datos, Docker ni servicios externos.
 Abre http://localhost:3000. Con `bun dev` no hace falta ninguna variable de
 entorno.
 
-Para el build de producción hace falta `SESSION_SECRET`, porque en producción la
-app no arranca con la clave pública de desarrollo (ADR-022):
+Para el build de producción hace falta `SESSION_SECRET`, porque en modo
+producción la app no arranca con la clave pública de desarrollo (ADR-022):
 
     bun run build
     SESSION_SECRET=$(node -e "console.log(crypto.randomBytes(32).toString('base64url'))") bun start
@@ -86,7 +86,7 @@ La confirmación de un envío termina de una de cinco formas:
 error (ADR-014). Un error nunca mueve el saldo.
 
 **Para elegir uno,** la pantalla de revisión tiene el selector "Resultado de la
-prueba". Funciona con cualquier cuenta y también en la demo (ADR-035):
+prueba". Funciona con cualquier cuenta (ADR-035):
 
 1. Inicia sesión y pulsa "Enviar dinero".
 2. Escribe un monto, elige un contacto y pulsa "Continuar".
@@ -265,18 +265,10 @@ Tratada como app bancaria (ADR-022):
 - **`bun audit`** en la CI, y una auditoría de seguridad de todo el código con
   sus correcciones (ADR-037).
 
-## 11. Ambientes y despliegue
+## 11. Integración continua
 
-Integración y despliegue continuos (ADR-017):
-
-- **Production:** se despliega en cada merge a `main`.
-  https://mini-wallet-zeta.vercel.app, pública.
-- **Preview:** en cada push a una rama con PR. El bot de Vercel comenta la URL
-  en el PR. Solo la abre quien tiene cuenta en el proyecto de Vercel: Vercel
-  protege los previews por defecto, y se deja así porque producción ya es
-  pública.
-- **CI:** en cada PR y en cada push a `main`, en la pestaña Actions de GitHub.
-  Es pública.
+La CI de GitHub Actions corre en cada PR y en cada push a `main` (ADR-017). Se
+ve en la pestaña Actions del repositorio.
 
 `main` está protegida: solo se integra por Pull Request, con la CI en verde y
 con merge commit.
@@ -292,7 +284,7 @@ variable está mal.
 - `MOCK_LATENCY_MS` (por defecto `600`): latencia artificial de los servicios
   mock, en milisegundos (0 a 10000).
 - `SESSION_SECRET` (sin valor por defecto): clave de 32 caracteres o más que
-  firma la cookie de sesión. Obligatoria en producción. Con `bun dev` y en las
+  firma la cookie de sesión. Obligatoria con `bun start`. Con `bun dev` y en las
   pruebas se usa una clave fija y pública.
 
 ## 13. Scripts
@@ -317,16 +309,17 @@ Safari (WebKit) solo corre en la CI (ADR-030).
 
 ## 14. Errores conocidos
 
-Estos problemas no se corrigen en esta entrega. Donde se pueden ver, la app los
-avisa en pantalla con "Error conocido" (ADR-036). Para evaluar sin ellos, corre
-el proyecto en local.
+Estos problemas no se corrigen en esta entrega. Los tres primeros no pasan en
+local: solo aparecerían si la app se desplegara en una plataforma serverless con
+varias instancias, como Vercel. Si eso pasa, la app los avisa en pantalla con
+"Error conocido" (ADR-036).
 
 **1. Después de enviar, el saldo o el comprobante no coinciden.**
 
 - Qué pasa: el saldo del inicio no baja, o el comprobante sale como "no
   encontrado".
-- Dónde: solo en Vercel. Las páginas y la API corren en instancias distintas,
-  cada una con su propia memoria.
+- Cuándo: con varias instancias, porque las páginas y la API correrían en
+  instancias distintas, cada una con su propia memoria.
 - Aviso en la app: en el login, en todas las páginas y en "No encontramos este
   comprobante".
 - Por qué no se corrige: pide una base de datos compartida, y el reto se evalúa
@@ -336,39 +329,37 @@ el proyecto en local.
 
 - Qué pasa: el navegador borra la cookie, pero una copia del token sigue
   sirviendo hasta que vence (15 minutos sin uso, 2 horas en total).
-- Dónde: solo en Vercel.
+- Cuándo: con varias instancias.
 - Aviso en la app: el aviso general.
 - Por qué no se corrige: la lista de sesiones revocadas vive en la memoria de
   cada instancia. Compartirla pide la misma base de datos.
 
 **3. Los límites de intentos se cuentan por instancia.**
 
-- Dónde: solo en Vercel.
+- Cuándo: con varias instancias.
 - Aviso en la app: el aviso general.
 - Por qué no se corrige: también viven en memoria.
 
-**4. Fuera de Vercel, el límite de intentos por IP es uno para todos.**
+**4. En local, el límite de intentos por IP es uno para todos.**
 
 - Qué pasa: muchos intentos fallidos de una persona frenan el login de las demás
   durante un minuto.
-- Dónde: con `bun dev` o `bun start`.
+- Cuándo: con `bun dev` o `bun start`.
 - Aviso en la app: no aplica; en local evalúa una sola persona.
 - Por qué no se corrige: sin un proxy de confianza, el cliente escribe
   `x-forwarded-for`. Confiar en él permitiría saltarse el límite (G11).
 
 ## 15. Limitaciones
 
-- **La demo es un adelanto, no la forma de evaluar el proyecto.** Ver "Errores
-  conocidos".
 - **Los datos se reinician** al reiniciar el servidor.
 - **Las cuentas demo comparten una contraseña pública.** No hay OTP, registro ni
   recuperación de contraseña: son cuentas de prueba (ADR-034).
 - **Solo español de México y MXN**, sin i18n (ADR-020).
 - **WebKit no corre en local en Windows** con Smart App Control; corre en la CI
   (ADR-030).
-- **`/design-system` en producción** muestra la página 404 con estado 200: Next
-  ya no puede cambiar el estado una vez que empezó el streaming. La página no se
-  indexa.
+- **`/design-system` en el build de producción** muestra la página 404 con
+  estado 200: Next ya no puede cambiar el estado una vez que empezó el
+  streaming. La página no se indexa.
 
 Lo que haría con más tiempo está en `DECISIONS.md`, sección "Qué haría diferente
 con más tiempo".
