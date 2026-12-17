@@ -144,6 +144,15 @@ describe("GET /api/transactions", () => {
     expect(new Set(ids).size).toBe(24);
   });
 
+  it("names the other person and nothing more: no email or phone (G6)", async () => {
+    const response = await call(transactionsRoute.GET, "/api/transactions", {
+      cookie: await sessionFor("usr_demo"),
+    });
+    const { items } = (await response.json()) as { items: { counterparty: object }[] };
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) expect(Object.keys(item.counterparty)).toEqual(["name"]);
+  });
+
   it("uses a page of 20 by default", async () => {
     const response = await call(transactionsRoute.GET, "/api/transactions", {
       cookie: await sessionFor("usr_demo"),

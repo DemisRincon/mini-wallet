@@ -15,6 +15,24 @@ Plantilla:
 
 ---
 
+## 2026-12-16 — fix(security): returnTo normalizado, movimientos sin identificador, limitador y repositorio · Fase 12 · rama `fix/audit-hardening` · #84
+
+**Qué:**
+
+- `safeReturnTo` revisa la ruta ya normalizada: `/.//evil.example` terminaba en `//evil.example`, una redirección abierta después del login.
+- Los movimientos solo llevan el nombre de la otra persona. El correo o celular ya no se guarda en el movimiento ni sale por `GET /api/transactions`.
+- El limitador de intentos borra las llaves inactivas una vez por ventana.
+- `Cache-Control: private, no-store` explícito en `/home` y `/transfer/*`, con un E2E que lo revisa.
+- `.gitignore` ignora llaves y certificados; se quita `ignoreScripts`, que nadie lee, de `package.json`; el README explica que `bun start` necesita `SESSION_SECRET`.
+
+**Por qué:** hallazgos y notas de la auditoría de seguridad (ADR-037).
+
+**Estado actual:** pruebas nuevas para cada cambio; gate y E2E de Chrome verdes.
+
+**Cómo verificar:** `bun run test -- src/features/auth/return-to src/server/security src/app/api`.
+
+---
+
 ## 2026-12-16 — fix(proxy): matcher con prefijos exactos y sin cierre de sesión desde otro sitio · Fase 12 · rama `fix/audit-hardening` · #84
 
 **Qué:**

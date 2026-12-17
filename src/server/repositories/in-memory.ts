@@ -116,12 +116,12 @@ export function inMemoryRepositories(db: MockDb) {
       const outgoing: Transaction = {
         ...base,
         direction: "outgoing",
-        counterparty: { name: recipient.name, identifier: recipient.identifier },
+        counterparty: { name: recipient.name },
       };
       const incoming: Transaction = {
         ...base,
         direction: "incoming",
-        counterparty: { name: sender.user.name, identifier: sender.user.identifier },
+        counterparty: { name: sender.user.name },
       };
 
       sender.balance = debited.value;

@@ -499,8 +499,8 @@ Revisión del proyecto terminado y auditoría de seguridad completa. Milestone 1
 - [ ] **#84 Correcciones de la auditoría de seguridad** (ADR-037)
   - [x] Revocar guarda también sesiones desconocidas; el login revoca la sesión anterior del navegador
   - [x] Proxy: matcher con prefijos exactos y `?reason=expired` sin cerrar sesión desde otro sitio; `Secure` según el Host se mantiene, justificado
-  - [ ] `safeReturnTo`, `Cache-Control` explícito, identificador enmascarado y limpieza del limitador
-  - [ ] Repositorio: `.gitignore`, `ignoreScripts` y README de `bun start`
+  - [x] `safeReturnTo` sobre la ruta normalizada, `Cache-Control` explícito, movimientos sin identificador de la contraparte y limpieza del limitador
+  - [x] Repositorio: `.gitignore`, `ignoreScripts` y README de `bun start`
 
 ---
 

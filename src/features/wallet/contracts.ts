@@ -20,7 +20,7 @@ export const transactionDto = z.object({
   amount: z.number().int().positive(),
   status: z.enum(["completed", "pending", "failed"]),
   createdAt: z.iso.datetime(),
-  counterparty: z.object({ name: z.string(), identifier: identifierDto }),
+  counterparty: z.object({ name: z.string() }),
 });
 export type TransactionDto = z.infer<typeof transactionDto>;
 

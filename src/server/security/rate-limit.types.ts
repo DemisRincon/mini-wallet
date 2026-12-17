@@ -10,4 +10,6 @@ export type RateLimiter = {
   hit(key: string, now: number): RateLimitResult;
   /** Forgets a key, e.g. failed logins after a successful one. */
   reset(key: string): void;
+  /** How many keys are held in memory: lets tests see idle keys go away. */
+  size(): number;
 };

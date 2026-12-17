@@ -1571,6 +1571,23 @@ Se hizo una auditoría de seguridad de todo el código, solo leyendo el código 
 - **Un enlace de otro sitio a `/login?reason=expired` ya no cierra la sesión.** Con una sesión viva y `Sec-Fetch-Site: cross-site`, la cookie no se borra. La página se muestra igual y no se redirige a `/home`, porque una sesión revocada entraría en un ciclo con el DAL. Las redirecciones propias son `same-origin` y siguen limpiando la cookie.
 - **Se mantiene `Secure` según el Host.** La cookie no lleva `Secure` en `localhost` para que Safari la guarde con `bun start` sobre http. Un Host falsificado solo cambia la cookie de quien lo falsifica: el navegador de otra persona manda el host real. Moverlo a una variable rompería la evaluación local en Safari.
 
+**Datos y entradas:**
+
+- **`safeReturnTo` revisa la ruta ya normalizada.** `/.//evil.example` pasaba los filtros y `new URL` lo convertía en `//evil.example`: el navegador lo lee como otro sitio, y era una redirección abierta después del login.
+- **Los movimientos ya no traen el correo ni el celular de la otra persona.** La lista solo muestra el nombre; ahora el dominio, el contrato y la API tampoco guardan ni envían el identificador (minimización de datos, G6).
+- **El limitador de intentos borra las llaves inactivas** una vez por ventana. Antes, cada identificador o IP que no volvía a aparecer se quedaba en memoria.
+- **`Cache-Control: private, no-store` explícito** en `/home` y `/transfer/*`. Next ya lo enviaba en páginas dinámicas; declararlo evita perderlo si una página se vuelve cacheable. Un E2E revisa el header.
+
+**Repositorio:**
+
+- `.gitignore` ignora `*.key`, `*.p12` y `*.pfx`.
+- Se quita `ignoreScripts` de `package.json`: ni bun ni npm lo leen, y junto a `trustedDependencies` confundía.
+- El README dice que `bun start` necesita `SESSION_SECRET`.
+
+**No se cambia, con su razón:**
+
+- **Agregar un contacto sin nombre devuelve el nombre real de la cuenta.** Sirve para confirmar a quién se envía, como hacen las transferencias bancarias. Requiere sesión y tiene límite de 20 por minuto por persona.
+
 ### Consecuencias
 
 - En Vercel, la lista de revocadas sigue siendo por instancia (error conocido, ADR-036).

@@ -15,6 +15,9 @@ export function safeReturnTo(raw: unknown): string | null {
 
   const url = new URL(raw, BASE);
   if (url.origin !== BASE) return null;
+  // Dot segments are resolved: "/.//evil.example" comes out as "//evil.example", which
+  // a browser reads as another host. Checked again on the normalized path (ADR-037).
+  if (url.pathname.startsWith("//")) return null;
   if (
     NOT_AFTER_LOGIN.some(
       (prefix) => url.pathname === prefix || url.pathname.startsWith(`${prefix}/`),

@@ -18,7 +18,7 @@ const tx = (overrides: Partial<Transaction> & Pick<Transaction, "id">): Transact
     amount: 25_000,
     status: "completed",
     createdAt: "2026-12-16T15:30:00.000Z",
-    counterparty: { name: "Luis Pérez", identifier: { kind: "phone", value: "5534567890" } },
+    counterparty: { name: "Luis Pérez" },
     ...overrides,
   }) as Transaction;
 
@@ -50,13 +50,7 @@ describe("TransactionList", () => {
       id: "t3" as Transaction["id"],
       status: "failed",
       createdAt: "2026-12-15T18:00:00.000Z",
-      counterparty: {
-        name: "Sofía Ramírez",
-        identifier: {
-          kind: "email",
-          value: "sofia.ramirez@wallet.test",
-        } as Transaction["counterparty"]["identifier"],
-      },
+      counterparty: { name: "Sofía Ramírez" },
     }),
   ];
 

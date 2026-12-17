@@ -8,6 +8,17 @@ test("shows the balance the API reports and the latest movements", async ({ page
   await expect(page.getByRole("link", { name: "Enviar dinero" })).toBeVisible();
 });
 
+test("wallet pages are never stored by a cache (ADR-037)", async ({ page, signIn }) => {
+  await signIn();
+  for (const path of ["/home", "/transfer"]) {
+    const response = await page.goto(path);
+    const cacheControl = response?.headers()["cache-control"] ?? "";
+    expect(cacheControl).toContain("no-store");
+    expect(cacheControl).toContain("private");
+    expect(cacheControl).not.toContain("public");
+  }
+});
+
 test("an account without movements sees the empty state and a way to start", async ({
   page,
   signIn,
