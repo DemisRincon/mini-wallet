@@ -124,14 +124,13 @@ en el navegador.
 
 ## 5. Estado actual
 
-- **Hecho:** fases 1 a 12 del plan (`docs/PLAN.md`). El flujo completo, del
+- **Hecho:** las 13 fases del plan (`docs/PLAN.md`). El flujo completo, del
   login al comprobante, con los cinco escenarios, en modo claro y oscuro, en
   escritorio y móvil.
-- **En curso:** Fase 13, documentación legible como texto plano.
-  - Hecho: guía de instalación y ADR de bun (#89), README y formato de todos los
-    `.md` (#90), `DECISIONS.md` (#91).
-  - Ahora: `ARCHITECTURE.md` y `PLAN.md` sin tablas anchas (#92).
-  - Después: `PROGRESS.md` (#93).
+- **Última fase (13):** documentación legible como texto plano, y la guía de
+  instalación con la justificación de bun (ADR-038, ADR-039).
+- **En curso:** nada. Lo que falta está en "Errores conocidos" y en
+  `DECISIONS.md`, sección "Qué haría diferente con más tiempo".
 
 ## 6. Idioma y supuestos
 

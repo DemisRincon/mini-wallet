@@ -885,7 +885,7 @@ sin renderizar.
       reescrito
 - [x] **#91** `DECISIONS.md` legible
 - [x] **#92** `ARCHITECTURE.md` y `PLAN.md` legibles
-- [ ] **#93** `PROGRESS.md` legible
+- [x] **#93** `PROGRESS.md` legible
 
 ## 4. Calendario (3 días)
 
