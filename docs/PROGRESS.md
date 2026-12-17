@@ -22,6 +22,32 @@ Fase N · rama `<rama>` · #<issue>
 
 ---
 
+## 2026-12-17 — docs: la documentación ya no presenta un despliegue de producción
+
+Fase 13 · rama `docs/no-production`
+
+**Qué:**
+
+- README: sale la sección "Ambientes y despliegue". En su lugar queda
+  "Integración continua". También salen la mención a la demo en los escenarios y
+  la limitación "La demo es un adelanto".
+- README, errores conocidos: los tres primeros se describen como lo que pasaría
+  si la app se desplegara en serverless con varias instancias, como Vercel.
+- ADR-017 queda como "CI con GitHub Actions", sin despliegue continuo.
+- ADR-024, ADR-035, ADR-036 y otras menciones dejan de suponer una URL
+  desplegada.
+- PLAN, ARCHITECTURE y AI_USAGE, igual.
+- Las menciones a `VERCEL=1` se quedan, porque describen lo que hace el código.
+- En esta bitácora solo se quitan las URLs: las entradas anteriores registran lo
+  que pasó en su momento.
+
+**Por qué:** el despliegue no es parte de lo que se entrega. El reto se evalúa
+en local.
+
+**Estado actual:** sin cambios en la app.
+
+---
+
 ## 2026-12-17 — docs: el README ya no enlaza la demo al inicio
 
 Fase 13 · rama `docs/readme-no-demo-link`
@@ -29,8 +55,7 @@ Fase 13 · rama `docs/readme-no-demo-link`
 **Qué:** se quita la línea "Demo" de la cabecera del README.
 
 **Por qué:** la demo en Vercel no es parte de lo que se entrega: el reto se
-evalúa en local. La URL sigue en "Ambientes y despliegue", donde se describe el
-despliegue.
+evalúa en local.
 
 **Estado actual:** sin cambios en la app.
 
@@ -3371,10 +3396,9 @@ https://github.com/DemisRincon/mini-wallet/milestones
 Fase 1 · rama `chore/tooling`
 
 **Qué cambió:** el repositorio quedó conectado a Vercel mediante la integración
-con GitHub. El README enlaza la demo en producción
-(https://mini-wallet-zeta.vercel.app) y el plan marca como hecho el CD a
-producción, separado en tres casillas: producción, previews por PR y variables
-por ambiente.
+con GitHub. El README enlaza la demo en producción y el plan marca como hecho el
+CD a producción, separado en tres casillas: producción, previews por PR y
+variables por ambiente.
 
 **Por qué:** según ADR-017, el despliegue va al inicio y no al final: así cada
 fase se puede revisar funcionando en una URL real, y los problemas de despliegue
@@ -3385,9 +3409,8 @@ GitHub "Vercel: success" y la URL responde 200. Todavía muestra la plantilla de
 Next.js porque no hay código de la wallet. Falta comprobar los previews por PR,
 que se verán en el PR de esta fase. Aún no hay CI que bloquee merges.
 
-**Cómo verificar:** abrir https://mini-wallet-zeta.vercel.app ·
-`gh api repos/DemisRincon/mini-wallet/commits/main/status` → contexto `Vercel`
-en `success`.
+**Cómo verificar:** `gh api repos/DemisRincon/mini-wallet/commits/main/status` →
+contexto `Vercel` en `success`.
 
 ---
 

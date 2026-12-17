@@ -434,16 +434,10 @@ bun run lint && bun run typecheck && bun run test && bun run build
 - [x] Plantilla de PR (`.github/pull_request_template.md`)
 - [x] Protección de `main` en GitHub: PR obligatorio + checks de CI en verde;
       solo merge commits
-- [x] **CD — producción** (Vercel, [ADR-017](../DECISIONS.md)): repo conectado;
-      cada merge a `main` despliega en https://mini-wallet-zeta.vercel.app
 - [x] Tablero de trabajo: labels, milestones e issues de todas las fases
       ([ADR-018](../DECISIONS.md))
 - [x] GitHub Project (tablero) con columnas y automatizaciones:
       https://github.com/users/DemisRincon/projects/3
-- [x] **CD — previews**: cada PR recibe su URL de preview (verificado en #51).
-      Protegidos con Vercel Authentication (Deployment Protection por defecto)
-- [ ] **CD — variables de entorno** por ambiente: `MOCK_SCENARIOS_OVERRIDE=true`
-      en Preview cuando la API la use (movido a la Fase 4, #24)
 - [x] Dependabot para actualizaciones de dependencias y de GitHub Actions
 
 **Verificación:** test dummy pasa; `bun run check` verde; `bun dev` arranca.
@@ -454,7 +448,6 @@ bun run lint && bun run typecheck && bun run test && bun run build
 3. `test: set up jest with testing-library`
 4. `ci: add github actions pipeline`
 5. `ci: add pull request template and dependabot`
-6. `docs: document preview and production deployments`
 
 ---
 
@@ -813,11 +806,10 @@ paralelo.
       respuestas en el cliente); cada ruta suma 18 KB o menos. Ningún código del
       servidor llega al cliente
 - [ ] ~~Logs estructurados con `requestId`~~ → pasó a la Fase 8.5 (G8)
-- [x] Verificar el deploy de producción (ya automático desde la Fase 1) y
-      documentar en README la limitación de la mock DB en memoria entre
-      instancias serverless ✅ (ADR-024). Producción tras el PR #78: 404 en
-      español con estado 404, `lang="es-MX"` y CSP con nonce. Se encontró un
-      `<title>` duplicado en la 404, corregido con `metadata`
+- [x] Verificar el build de producción y documentar en README la limitación de
+      la mock DB en memoria entre instancias serverless ✅ (ADR-024). Tras el PR
+      #78: 404 en español con estado 404, `lang="es-MX"` y CSP con nonce. Se
+      encontró un `<title>` duplicado en la 404, corregido con `metadata`
 - [x] Pasada final de `/code-review` (nivel high) sobre todo el diff de la fase:
       sin hallazgos importantes
 
@@ -830,7 +822,7 @@ paralelo.
 - [x] **README.md**: descripción, requisitos (Node 24, bun), instalación y
       scripts, **cuentas demo**, cómo forzar escenarios, diagrama de
       arquitectura, librerías usadas y por qué, limitaciones conocidas, **tiempo
-      real invertido**, link de deploy
+      real invertido**
 - [x] **DECISIONS.md** (formato ADR: contexto → decisión → alternativas →
       consecuencias): estructura, separación UI/lógica, rendering por pantalla,
       estado, dinero en centavos, idempotencia/timeout, errores problem+json,
@@ -861,8 +853,8 @@ Revisión del proyecto terminado y auditoría de seguridad completa. Milestone 1
         cuenta las incorrectas
 - [x] **#82 Selector de escenario** en la revisión, para probar los errores con
       cualquier cuenta
-- [x] **#83 Avisos de errores conocidos** en la app (Vercel sin memoria
-      compartida)
+- [x] **#83 Avisos de errores conocidos** en la app (varias instancias
+      serverless sin memoria compartida)
 - [x] **#84 Correcciones de la auditoría de seguridad** (ADR-037)
   - [x] Revocar guarda también sesiones desconocidas; el login revoca la sesión
         anterior del navegador
@@ -897,7 +889,7 @@ sin renderizar.
   - Hito: Flujo completo Login → Home → Transferencia → Comprobante
 - **3**
   - Fases: 8.5, 9, 10, 11
-  - Hito: Seguridad bancaria (ADR-022), E2E verde, pulido, docs, deploy, entrega
+  - Hito: Seguridad bancaria (ADR-022), E2E verde, pulido, docs, entrega
 
 Margen: si el tiempo aprieta, recortar en este orden: `/design-system` page →
 paginación "ver más" → compartir comprobante → modo oscuro. **Nunca recortar**:

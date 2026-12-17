@@ -23,7 +23,7 @@ commit toma o cambia una decisión.
     ADR-015  Server Components obtienen datos; Client Components presentan e
              interactúan (actualizada por ADR-029)
     ADR-016  Design system basado en tokens y variantes
-    ADR-017  CI/CD: GitHub Actions + Vercel con previews por PR
+    ADR-017  CI con GitHub Actions
     ADR-018  Gestión del trabajo con GitHub Projects, issues y milestones
     ADR-019  Tests unitarios con Jest y `next/jest` (en lugar de Vitest)
     ADR-020  Supuestos de alcance: una wallet para el mercado mexicano
@@ -51,7 +51,7 @@ commit toma o cambia una decisión.
     ADR-033  Revisión del bundle y de las dependencias
     ADR-034  Login con contraseña y correos acordes al nombre en las cuentas
              demo
-    ADR-035  Selector de escenario en la revisión, visible también en producción
+    ADR-035  Selector de escenario en la revisión, visible en todos los builds
     ADR-036  Errores conocidos visibles en la app
     ADR-037  Correcciones de la auditoría de seguridad
     ADR-038  bun como gestor de paquetes y ejecutor de scripts
@@ -159,8 +159,9 @@ por PR.
   permite que CI bloquee una integración rota y no refleja cómo trabaja un
   equipo en producción.
 - **GitFlow (`develop`, `release/*`, `hotfix/*`)**: diseñado para software con
-  versiones programadas. Una web app con despliegue continuo no necesita ramas
-  de release; aquí solo agregaría ceremonia y merges sin aportar seguridad.
+  versiones programadas. Una web app que se integra continuamente no necesita
+  ramas de release; aquí solo agregaría ceremonia y merges sin aportar
+  seguridad.
 - **Squash merge**: deja `main` lineal, pero aplasta cada fase en un solo commit
   y se pierden los pasos pequeños documentados, que son justo lo que se quiere
   mostrar.
@@ -784,8 +785,8 @@ test.
     de 4× la latencia
   - Por qué: El cliente no sabe si se cobró y debe **consultar
     `GET /api/transfers/[key]` antes de reintentar**. Se simula con un 504 en
-    lugar de dejar la conexión colgada, porque una función serverless de Vercel
-    tiene tiempo máximo y la demo no debe depender de él
+    lugar de dejar la conexión colgada, porque una función serverless tiene
+    tiempo máximo y la app no debe depender de él
 - **`network_error`**
   - ¿Se mueve el dinero?: No
   - Por qué: Falló antes de llegar al servidor; reintentar con la misma clave es
@@ -974,7 +975,7 @@ responsivo, y el puesto es de un equipo mobile.
 
 ---
 
-## ADR-017 — CI/CD: GitHub Actions + Vercel con previews por PR
+## ADR-017 — CI con GitHub Actions
 
 **Fecha:** 2026-12-15
 
@@ -982,9 +983,8 @@ responsivo, y el puesto es de un equipo mobile.
 
 ADR-002 establece que `main` siempre está estable y que todo entra por Pull
 Request. Sin automatización, esa regla depende de la disciplina de quien
-integra. En un producto financiero con millones de usuarios, nada llega a
-producción sin pasar por verificaciones automáticas, y cada cambio se puede
-revisar funcionando antes de integrarse.
+integra. En un producto financiero con millones de usuarios, nada se integra sin
+pasar por verificaciones automáticas.
 
 ### Decisión
 
@@ -1000,16 +1000,6 @@ revisar funcionando antes de integrarse.
 - `concurrency` cancela ejecuciones anteriores del mismo PR; permisos mínimos
   (`contents: read`).
 
-**Despliegue continuo (CD) con la integración Git de Vercel:**
-
-- **Preview deploy por cada PR**, con su URL en el PR: cada fase se puede
-  revisar funcionando antes del merge.
-- **Producción en cada merge a `main`**. Como `main` está protegida (PR
-  obligatorio + CI en verde), solo llega a producción código que pasó todas las
-  verificaciones.
-- Variables de entorno separadas por ambiente (Preview / Production).
-  `SESSION_SECRET` es distinto en cada uno.
-
 **Calidad continua:** Dependabot (semanal) para dependencias de npm y para las
 versiones de las Actions, y plantilla de PR con checklist (qué, por qué, cómo
 probar, docs actualizadas).
@@ -1024,30 +1014,15 @@ al runtime, Node 24 (#53).
 
 ### Alternativas consideradas
 
-- **Desplegar desde GitHub Actions con la CLI de Vercel**: da control total del
-  pipeline (por ejemplo, desplegar solo si pasan los E2E), pero exige manejar
-  tokens como secretos y más YAML. Con `main` protegida, la integración Git ya
-  garantiza que solo se despliega código verificado.
-- **Docker en un VPS propio**: más control y sin dependencia de un proveedor,
-  pero implica operar servidor, TLS y despliegues; no aporta valor al reto.
-- **Netlify / Cloudflare**: viables, pero Vercel es el entorno de referencia de
-  Next.js y soporta sin adaptadores las funciones de Next 16 que usa el proyecto
-  (Cache Components, Partial Prefetching, `proxy.ts`).
-- **Sin CD (solo instrucciones locales)**: el evaluador tendría que clonar y
-  ejecutar para ver la app; un link en vivo reduce esa fricción.
+- **Verificar solo en local, sin CI:** depende de que cada quien corra el gate
+  antes de integrar; la CI lo vuelve obligatorio.
+- **El despliegue queda fuera del alcance:** el reto se evalúa en local
+  (ADR-024).
 
 ### Consecuencias
 
 - La regla de ADR-002 ("`main` siempre estable") se vuelve automática.
-- Cada PR del repositorio trae una URL donde se ve funcionando lo que agrega esa
-  fase.
-- El README tendrá el link de producción.
-- **Limitación conocida:** en serverless, la base mock en memoria (ADR-005) no
-  se comparte entre instancias y se reinicia en cada arranque en frío. Para la
-  demo es aceptable y queda documentado; en producción real se usaría un
-  almacenamiento persistente.
-- Conectar el repositorio a Vercel es un paso manual del dueño de la cuenta (una
-  sola vez).
+- Cada PR muestra en GitHub si pasó lint, tipos, pruebas, build y E2E.
 
 ---
 
@@ -1264,7 +1239,7 @@ tabla indica qué cambiaría.
   - Qué cambia si no se cumple: Una regla y un campo `fee`, con el saldo
     validado contra `monto + comisión`
 - **S11.** **Datos de demostración en memoria**: se reinician al reiniciar el
-  servidor y en cada arranque en frío de Vercel, y cada instancia tiene su
+  servidor y, en serverless, en cada arranque en frío, y cada instancia tiene su
   propia copia
   - Justificación: El reto permite datos mock. Una base de datos real (Postgres,
     KV) agrega infraestructura y secretos que no aportan a lo que se evalúa. Los
@@ -1302,8 +1277,8 @@ tabla indica qué cambiaría.
 - **S16.** **Las fechas se muestran en hora de la Ciudad de México, en formato
   de 24 horas**
   - Justificación: El producto es mexicano (S1) y la gran mayoría de los
-    usuarios vive en ese huso. Con una zona fija, el servidor (Vercel corre en
-    UTC) y el navegador calculan el mismo "Hoy" o "Ayer", sin hydration
+    usuarios vive en ese huso. Con una zona fija, el servidor (que suele correr
+    en UTC) y el navegador calculan el mismo "Hoy" o "Ayer", sin hydration
     mismatch. México no tiene horario de verano desde 2022. Las 24 horas evitan
     la ambigüedad de "a. m." y "p. m." en una lista compacta
   - Dónde vive: `shared/lib/dates.ts` (`APP_TIME_ZONE`)
@@ -1639,7 +1614,7 @@ construye como en producción.** Cada control está justificado y se puede proba
   - Dónde: ADR-014
 - **Secretos en el repositorio**
   - Control: `env.ts` validado con Zod, `.env.example` sin valores; los secretos
-    solo viven en Vercel
+    nunca se versionan
   - Dónde: Fase 1
 - **Dependencias vulnerables**
   - Control: Dependabot
@@ -1781,9 +1756,9 @@ Se usa el **App Router**.
 >   logout lo revoca. El DAL y la API rechazan un `sid` revocado aunque la firma
 >   sea válida.
 >   - **Por qué lista de revocados y no de permitidos:** la primera versión
->     rechazaba los `sid` desconocidos. En el preview de Vercel, los Route
->     Handlers corren en otra instancia, que no vio el login, y respondían 401 a
->     sesiones legítimas.
+>     rechazaba los `sid` desconocidos. En serverless, los Route Handlers corren
+>     en otra instancia, que no vio el login, y responderían 401 a sesiones
+>     legítimas.
 >   - La autenticidad la prueba la firma HMAC; el registro solo responde "¿fue
 >     revocada?".
 >   - **Limitación:** con la DB mock en memoria, una revocación solo la conoce
@@ -1959,10 +1934,11 @@ Se usa el **App Router**.
 
 ## ADR-024 — Datos mock en memoria: el proyecto se evalúa en local, sin base de datos
 
-**Estado:** aceptada (2026-12-16) · **Contexto:** issue #71. En Vercel, las
-páginas y los Route Handlers corren en instancias distintas, y cada una tiene su
-propia copia de la DB mock en memoria. Una transferencia hecha por la API no se
-vería en un Home renderizado en otra instancia.
+**Estado:** aceptada (2026-12-16) · **Contexto:** issue #71. En una plataforma
+serverless como Vercel, las páginas y los Route Handlers correrían en instancias
+distintas, cada una con su propia copia de la DB mock en memoria. Una
+transferencia hecha por la API no se vería en un Home renderizado en otra
+instancia.
 
 ### Decisión
 
@@ -1984,23 +1960,23 @@ del proyecto es que funcione en la máquina de quien lo evalúa.
 - **Los E2E (Fase 9) corren contra `next start`,** el mismo modelo de un solo
   proceso.
 - **Escribir los datos en un archivo JSON** no aporta en local, porque la
-  memoria ya los comparte. En Vercel tampoco resolvería el problema: el disco de
-  cada instancia es propio y temporal. Además, agregaría escrituras concurrentes
-  al archivo sin ninguna ventaja.
+  memoria ya los comparte. En serverless tampoco resolvería el problema: el
+  disco de cada instancia es propio y temporal. Además, agregaría escrituras
+  concurrentes al archivo sin ninguna ventaja.
 
 ### Alternativas consideradas
 
-- **Redis compartido (por ejemplo, Upstash):** haría coherente el demo
-  desplegado. Pero obliga a quien evalúa a configurar un servicio externo y sus
+- **Redis compartido (por ejemplo, Upstash):** haría coherentes varias
+  instancias. Pero obliga a quien evalúa a configurar un servicio externo y sus
   credenciales para correr el proyecto, en contra del enunciado. Queda como el
   paso natural "con más tiempo": basta un adaptador nuevo para los puertos de
   ADR-005, sin tocar servicios ni UI.
 
 ### Consecuencias
 
-- **La URL de Vercel es un adelanto.** Login, Home y navegación funcionan; un
-  flujo que modifica datos (enviar dinero y ver el saldo nuevo) puede verse
-  incoherente entre instancias. El README lo advierte.
+- **Desplegada en serverless, la app no sería coherente.** Login, Home y
+  navegación funcionarían; un flujo que modifica datos (enviar dinero y ver el
+  saldo nuevo) podría verse incoherente entre instancias. El README lo advierte.
 - **Los datos se reinician al reiniciar el servidor,** desde la semilla
   determinista (S11).
 - **Las sesiones ya están resueltas para varias instancias:** la firma HMAC
@@ -2648,7 +2624,7 @@ de prueba.
 
 ---
 
-## ADR-035 — Selector de escenario en la revisión, visible también en producción
+## ADR-035 — Selector de escenario en la revisión, visible en todos los builds
 
 **Estado:** aceptada (2026-12-16) · **Contexto:** Fase 12 (#82), revisión del
 proyecto. Modifica ADR-014.
@@ -2658,8 +2634,8 @@ proyecto. Modifica ADR-014.
 En la revisión se pidió que todos los errores de la confirmación se puedan
 probar fácil, con cualquier cuenta. Hasta ahora el resultado era aleatorio (60 %
 éxito) y solo se podía forzar con un header, y únicamente con
-`MOCK_SCENARIOS_OVERRIDE=true`. Esa variable está apagada en producción, así que
-en la URL desplegada había que enviar muchas veces para ver cada error.
+`MOCK_SCENARIOS_OVERRIDE=true`. Sin esa variable había que enviar muchas veces
+para ver cada error.
 
 ### Decisión
 
@@ -2685,8 +2661,8 @@ hasta obtener el resultado que quería.
 
 ### Alternativas
 
-- **Mantener el selector oculto en producción:** no resuelve el problema de
-  quien revisa la URL desplegada.
+- **Mantener el selector oculto en el build de producción:** quien evalúa con
+  `bun start` no podría elegir el escenario.
 - **Una cuenta por escenario:** obliga a cambiar de sesión para cada error, y no
   deja probar el reintento con la misma cuenta.
 
@@ -2706,11 +2682,11 @@ proyecto. Complementa ADR-024.
 
 ### Contexto
 
-En la revisión, quien probó la URL de Vercel vio que después de enviar dinero el
-saldo del inicio no bajaba y el comprobante salía como "no encontrado". La causa
-ya estaba documentada (ADR-024, issue #71): en Vercel, las páginas y la API
-corren en instancias distintas, cada una con su memoria. Pero solo estaba en el
-README, y quien prueba la app no lo lee antes.
+Con varias instancias serverless, después de enviar dinero el saldo del inicio
+no bajaría y el comprobante saldría como "no encontrado". La causa ya estaba
+documentada (ADR-024, issue #71): las páginas y la API correrían en instancias
+distintas, cada una con su memoria. Pero solo estaba en el README, y quien
+prueba la app no lo lee antes.
 
 Se decidió no agregar Redis ni Postgres: el reto se evalúa en local y sin base
 de datos.
@@ -2722,8 +2698,8 @@ de datos.
 - **Un aviso en el login y en todas las páginas de la wallet**, solo cuando la
   app corre en Vercel (`VERCEL=1`, que pone la plataforma). En local no aparece,
   porque ahí el error no existe.
-- **Una nota en "No encontramos este comprobante"** en Vercel: si se acaba de
-  enviar, el envío sí se hizo.
+- **Una nota en "No encontramos este comprobante"** si corre en Vercel: si se
+  acaba de enviar, el envío sí se hizo.
 - **`role="status"`, no `alert`:** el aviso está desde que carga la página;
   anunciarlo como urgente en cada pantalla cansaría a quien usa lector de
   pantalla. `Alert` acepta un `role` que reemplaza al que implica el tono.
@@ -2734,12 +2710,13 @@ de datos.
 
 - **Una base de datos compartida:** corrige el error en vez de avisarlo, pero
   agrega un servicio externo a un reto que se evalúa en local (ADR-024).
-- **Fijar todo en una sola instancia:** Vercel no lo garantiza.
+- **Fijar todo en una sola instancia:** una plataforma serverless no lo
+  garantiza.
 
 ### Consecuencias
 
-- La URL desplegada dice claramente qué esperar, y remite a la evaluación en
-  local.
+- Si la app se despliega en Vercel, dice claramente qué esperar y remite a la
+  evaluación en local.
 - Errores sin efecto visible para la persona, como la revocación por instancia,
   quedan cubiertos por el aviso general y detallados en el README.
 
@@ -2753,10 +2730,9 @@ ADR-022.
 ### Contexto
 
 Se hizo una auditoría de seguridad de todo el código, solo leyendo el código
-fuente: no se probaron servicios desplegados. Dejó dos hallazgos por validar y
-varias notas de endurecimiento. Ninguno permite leer ni mover dinero de otra
-persona. Aquí se registra qué se corrigió y por qué; lo que no se corrige está
-en "Errores conocidos" del README (ADR-036).
+fuente. Dejó dos hallazgos por validar y varias notas de endurecimiento. Ninguno
+permite leer ni mover dinero de otra persona. Aquí se registra qué se corrigió y
+por qué; lo que no se corrige está en "Errores conocidos" del README (ADR-036).
 
 ### Decisión
 
@@ -2814,8 +2790,8 @@ en "Errores conocidos" del README (ADR-036).
 
 ### Consecuencias
 
-- En Vercel, la lista de revocadas sigue siendo por instancia (error conocido,
-  ADR-036).
+- Con varias instancias, la lista de revocadas sigue siendo por instancia (error
+  conocido, ADR-036).
 
 ---
 
@@ -2828,7 +2804,7 @@ decisión que se tomó al crear el proyecto y no estaba justificada.
 
 El proyecto necesita un gestor de paquetes que:
 
-- instale siempre las mismas versiones, en local, en la CI y en Vercel;
+- instale siempre las mismas versiones, en local y en la CI;
 - sea rápido, porque la CI instala en cada push;
 - funcione en la máquina de desarrollo, un Windows 11 con Smart App Control
   activado (ver ADR-019).
@@ -2860,8 +2836,7 @@ necesitan los dos. Para las pruebas tampoco se usa `bun test` (ver ADR-019).
   auditoría con un nivel por entorno tan simple como `bun audit --prod`.
 - **yarn:** sin ventaja clara sobre los anteriores para este proyecto.
 
-En la máquina de desarrollo, bun corre con Smart App Control activado. Vercel
-detecta `bun.lock` e instala con bun.
+En la máquina de desarrollo, bun corre con Smart App Control activado.
 
 ### Consecuencias
 
@@ -2999,8 +2974,8 @@ Cada caso tiene al menos una prueba. Entre paréntesis, dónde está.
 
 - **Backend real con base de datos transaccional** (PostgreSQL): el saldo y el
   movimiento en una sola transacción, con bloqueo por cuenta. Hoy la DB en
-  memoria lo resuelve en un solo proceso; por eso la demo en Vercel es solo un
-  adelanto (ADR-024).
+  memoria lo resuelve en un solo proceso; por eso la app no se puede desplegar
+  en varias instancias (ADR-024).
 - **Estado compartido entre instancias** (Redis): rate limit global, sesiones y
   llaves de idempotencia con TTL.
 - **Autenticación real:** contraseña o passkey, OTP por SMS y confirmación

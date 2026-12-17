@@ -51,8 +51,7 @@ el rumbo. En la entrevista puedo explicar y cambiar cualquier parte. El mapa de
   rate limit, revisión de seguridad y otros controles.
 - **Sin base de datos:** el enunciado dice que el proyecto se corre en local,
   así que pedí que funcione sin DB (ADR-024).
-- **Configuración que hice yo:** el despliegue en Vercel y su `SESSION_SECRET`.
-  La IA nunca manejó el valor del secreto.
+- **Secretos:** la IA nunca manejó el valor de un `SESSION_SECRET` real.
 
 ## Qué acepté
 
@@ -77,19 +76,19 @@ descartadas.
   fue una reestructuración completa (ADR-021) y `docs/ARCHITECTURE.md`.
 - **Supuestos sin justificar:** pedí documentar cada uno (ADR-020, supuestos S1
   a S20).
-- **La DB:** la IA buscaba cómo hacer coherente la demo en Vercel. Le señalé que
-  el enunciado dice que el proyecto se corre en local y propuse escribir los
-  datos en un archivo. El análisis mostró que en local la memoria ya los
-  comparte, y que un archivo tampoco resolvería Vercel. Quedó en memoria, con la
-  limitación de Vercel documentada (ADR-024).
+- **La DB:** la IA buscaba cómo hacer coherentes los datos entre varias
+  instancias serverless. Le señalé que el enunciado dice que el proyecto se
+  corre en local. El análisis mostró que en local la memoria ya comparte los
+  datos, así que quedaron en memoria, con la limitación de varias instancias
+  documentada (ADR-024).
 - **Verificar antes de seguir:** varias veces pedí verificar todo antes de
   avanzar de fase.
 - **Revisión de la Fase 12:** al probar la app vi que los correos no
-  correspondían al nombre, que se entraba sin contraseña, y que en la demo el
-  saldo no bajaba ni aparecía el comprobante. Pedí que todos los errores se
+  correspondían al nombre, que se entraba sin contraseña, y que el saldo no
+  siempre bajaba ni aparecía el comprobante. Pedí que todos los errores se
   pudieran probar con cualquier cuenta. Elegí:
   - una contraseña común y visible para las cuentas demo (ADR-034);
-  - un selector de escenario en la revisión, también en producción (ADR-035);
+  - un selector de escenario en la revisión (ADR-035);
   - no agregar base de datos y, a cambio, que lo que no se corrige se avise en
     la app como "Error conocido" (ADR-036).
 - **Una auditoría exhaustiva** por tratarse de una app bancaria; sus
@@ -143,7 +142,6 @@ commit siguiente, antes de mergear. Con más tiempo pondría un hook `pre-commit
   los puntos críticos, como la idempotencia y el formato de dinero, se rompió el
   código a propósito para comprobar que las pruebas fallan.
 - **E2E en Chrome, Android y Safari,** con axe en modo claro y oscuro.
-- **Revisión en el navegador** de producción y del build local: CSP, cookies y
-  consola.
+- **Revisión en el navegador** del build local: CSP, cookies y consola.
 - **Revisiones finales** de seguridad y de código, con sus hallazgos corregidos
   y documentados.
