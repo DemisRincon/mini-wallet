@@ -19,7 +19,8 @@ bun run check
 
 - [ ] `bun run check` en verde (lint → typecheck → formato → tests → build)
 - [ ] Tests nuevos o actualizados para la lógica que cambia
-- [ ] `docs/PROGRESS.md`, README ("Estado actual") y `docs/PLAN.md` actualizados en cada commit
+- [ ] `docs/PROGRESS.md`, README ("Estado actual") y `docs/PLAN.md` actualizados
+      en cada commit
 - [ ] `DECISIONS.md` actualizado si cambió una decisión de diseño
 - [ ] Textos de la interfaz en español (es-MX)
 - [ ] Revisado en móvil (375 px) y escritorio, si hay cambios de UI

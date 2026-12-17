@@ -1,6 +1,10 @@
 # Arquitectura y mapa del código
 
-Mapa de dónde vive cada pieza y por qué. Las reglas y sus justificaciones están en [ADR-021](../DECISIONS.md#adr-021--estructura-del-proyecto-según-nextjs-capas-un-componente-por-archivo-y-tipos-separados). Este archivo se actualiza en el mismo commit que agrega, mueve o borra un archivo de `src/`.
+Mapa de dónde vive cada pieza y por qué. Las reglas y sus justificaciones están
+en
+[ADR-021](../DECISIONS.md#adr-021--estructura-del-proyecto-según-nextjs-capas-un-componente-por-archivo-y-tipos-separados).
+Este archivo se actualiza en el mismo commit que agrega, mueve o borra un
+archivo de `src/`.
 
 ## Capas y dirección de dependencias
 
@@ -15,11 +19,13 @@ app/ (routing y composición)
 shared/ ─▶ domain/
 ```
 
-`domain/` no importa nada del proyecto. Una flecha que apunte hacia arriba es un error de diseño.
+`domain/` no importa nada del proyecto. Una flecha que apunte hacia arriba es un
+error de diseño.
 
 ## `src/app/`: rutas
 
-Solo contiene archivos que Next reconoce. Cada página compone componentes de `features/` y `shared/`.
+Solo contiene archivos que Next reconoce. Cada página compone componentes de
+`features/` y `shared/`.
 
 | Archivo                                           | Ruta                                                    | Tipo de render                     | Qué compone                                                                                                                                          |
 | ------------------------------------------------- | ------------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -43,7 +49,8 @@ Solo contiene archivos que Next reconoce. Cada página compone componentes de `f
 
 ## Componentes
 
-Un componente por archivo; el nombre del archivo es el del componente en kebab-case. **S** = Server Component; **C** = Client Component (`"use client"`).
+Un componente por archivo; el nombre del archivo es el del componente en
+kebab-case. **S** = Server Component; **C** = Client Component (`"use client"`).
 
 ### `shared/hooks/`
 
@@ -195,7 +202,9 @@ Un componente por archivo; el nombre del archivo es el del componente en kebab-c
 
 ## Tipos
 
-Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<módulo>.types.ts`. Los derivados de un valor (`typeof`, `z.infer`, `ReturnType`) se quedan junto al valor, y las props, en su componente.
+Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en
+`<módulo>.types.ts`. Los derivados de un valor (`typeof`, `z.infer`,
+`ReturnType`) se quedan junto al valor, y las props, en su componente.
 
 | Archivo                                                              | Tipos                                                                                                                            |
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -227,7 +236,8 @@ Regla (ADR-021): los tipos escritos a mano que usan otros módulos van en `<mód
 **Tipos derivados que se quedan junto a su valor:**
 
 - `TransferFailure`: en `domain/transfer/errors.ts`;
-- `Scenario`: en `features/transfers/contracts.ts`, porque el selector de la revisión ofrece la misma lista que acepta el servidor (ADR-035);
+- `Scenario`: en `features/transfers/contracts.ts`, porque el selector de la
+  revisión ofrece la misma lista que acepta el servidor (ADR-035);
 - `ProblemCode` y `Problem`: en `shared/api/problem.ts`;
 - `ServerEnv`: en `server/env.ts`;
 - `Services`: en `server/container.ts`;
