@@ -13,14 +13,16 @@ export function forgetTransferDraft(storage: Storage = sessionStorage): void {
 }
 
 type Options = {
+  /** Initial owner so edits made before rehydration settles are not wiped by `start`. */
+  ownerId?: string | null;
   /** UUID v4 generator; injected so tests are deterministic. */
   newKey?: () => string;
   /** Where the draft survives reloads and back/forward; injected in tests. */
   storage?: () => Storage;
 };
 
-const empty = (newKey: () => string): TransferDraftData => ({
-  ownerId: null,
+const empty = (newKey: () => string, ownerId: string | null = null): TransferDraftData => ({
+  ownerId,
   amount: "",
   contactId: null,
   idempotencyKey: newKey(),
@@ -35,13 +37,14 @@ const empty = (newKey: () => string): TransferDraftData => ({
  * after mount, so the server HTML and the first client render match.
  */
 export function createTransferDraftStore({
+  ownerId = null,
   newKey = () => crypto.randomUUID(),
   storage = () => sessionStorage,
 }: Options = {}) {
   return createStore<TransferDraftState>()(
     persist(
       (set, get) => ({
-        ...empty(newKey),
+        ...empty(newKey, ownerId),
         start(ownerId) {
           if (get().ownerId !== ownerId) set({ ...empty(newKey), ownerId });
         },

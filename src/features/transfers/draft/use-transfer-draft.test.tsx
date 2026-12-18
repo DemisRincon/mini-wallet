@@ -55,6 +55,20 @@ describe("TransferDraftProvider and useTransferDraft", () => {
     await waitFor(() => expect(screen.getByText("listo:")).toBeInTheDocument());
   });
 
+  it("keeps edits made before rehydration finishes for the same owner", async () => {
+    const { result } = renderHook(
+      () => ({
+        hydrated: useTransferDraftHydrated(),
+        amount: useTransferDraft((s) => s.amount),
+        setAmount: useTransferDraft((s) => s.setAmount),
+      }),
+      { wrapper: providerFor("usr_demo") },
+    );
+    act(() => result.current.setAmount("20"));
+    await waitFor(() => expect(result.current.hydrated).toBe(true));
+    expect(result.current.amount).toBe("20");
+  });
+
   it("fails loudly when used outside the provider", () => {
     expect(() => renderHook(() => useTransferDraft((s) => s.amount))).toThrow(
       "inside TransferDraftProvider",

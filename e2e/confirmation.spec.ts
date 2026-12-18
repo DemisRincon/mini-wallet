@@ -70,10 +70,7 @@ test("the picker on the review step forces a network error, and the retry goes t
 }) => {
   await signIn();
   const before = await apiBalance(page);
-  await page.goto("/transfer");
-  await page.getByLabel("¿Cuánto quieres enviar?").fill("20");
-  await page.getByRole("radio", { name: /Sofía Ramírez/ }).check();
-  await page.getByRole("button", { name: "Continuar" }).click();
+  await fillTransfer(page, "20", "Sofía Ramírez");
 
   await page
     .getByRole("combobox", { name: "Resultado de la prueba" })
