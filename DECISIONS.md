@@ -1184,8 +1184,9 @@ tabla indica qué cambiaría.
   - Dónde vive: `parseAmount` (ver ADR-009) y la máscara de `AmountInput`
     (`shared/ui/amount-mask.ts`), que **rechaza** una edición en vez de
     corregirla si corregir cambiaría el monto: pegar `1.234,56` no se convierte
-    en `
-  - Qué cambia si no se cumple: S3
+    en `$1.23`
+  - Qué cambia si no se cumple: Un parser y una máscara por locale; nunca uno
+    que acepte los dos formatos a la vez
 - **S4.** **Celular mexicano de 10 dígitos**, con `+52` opcional; el primer
   dígito va de 2 a 9
   - Justificación: En México todos los números tienen 10 dígitos y ninguna clave

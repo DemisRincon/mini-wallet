@@ -63,6 +63,10 @@ el celular. La pantalla de login también las lista.
 - `elena.ruiz@wallet.test`: el inicio no carga: estados de error con reintento.
 - `jorge.salas@wallet.test`: el inicio de sesión falla del lado del servidor.
 
+Para probar "Agregar a alguien nuevo" con Ana, usa otra cuenta existente que aún
+no esté en sus contactos, por ejemplo `mariana.ortiz@wallet.test` (o
+`5523456789`) o `carlos.mendez@wallet.test`.
+
 ## 3. Cómo probar los cinco escenarios
 
 La confirmación de un envío termina de una de cinco formas:
@@ -227,7 +231,7 @@ dos y pequeños, los datos se leen en el servidor y las animaciones son CSS
 
 ## 9. Pruebas
 
-- **834 pruebas unitarias y de componentes** (Jest). Cobertura: 100 % en el
+- **827 pruebas unitarias y de componentes** (Jest). Cobertura: 100 % en el
   dominio, 93 % de líneas en todo el proyecto.
 - **38 pruebas de punta a punta** (Playwright), en tres navegadores en la CI:
   Chrome de escritorio, Android (Pixel 7) y Safari de iPhone 14. Cubren:
@@ -327,11 +331,10 @@ con más tiempo".
 ## 16. Tiempo invertido
 
 Medido por la actividad en Git, desde el primer commit (15 de diciembre, 13:06)
-hasta el cierre de la Fase 10 (16 de diciembre, 16:29): 6 sesiones de trabajo,
-unas 9.7 horas de actividad, 113 commits y 20 Pull Requests.
+hasta el cierre de la Fase 13 (17 de diciembre, 10:48): 7 sesiones de trabajo,
+unas 15.0 horas de actividad, 160 commits y 28 Pull Requests.
 
-No incluye la lectura del enunciado ni la planeación previas al primer commit,
-ni las fases 11 a 13.
+No incluye la lectura del enunciado ni la planeación previas al primer commit.
 
 ## 17. Más documentación
 

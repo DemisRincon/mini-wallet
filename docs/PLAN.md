@@ -61,7 +61,7 @@ táctiles de 44px, `inputMode="decimal"`, safe-areas.
 
 ## 1. Lo que el texto resalta y cómo lo cubrimos (matriz de evaluación)
 
-- ****TypeScript con intención** (modelos de dominio, sin `any`, contratos)**
+- **TypeScript con intención** (modelos de dominio, sin `any`, contratos)
   - Cómo lo demostramos: Capa `domain/` pura; tipos _branded_ (`Cents`,
     `UserId`, `TransferId`); uniones discriminadas para estados y errores;
     `Result<T,E>`; Zod en fronteras con `z.infer`; contratos API compartidos;
@@ -122,14 +122,14 @@ táctiles de 44px, `inputMode="decimal"`, safe-areas.
 Auditoría del 2026-12-16, al cerrar la Fase 6. Se revisa en cada PR: ningún
 requisito puede quedar sin fase asignada.
 
-- ****Login:** formulario con teléfono o email**
+- **Login:** formulario con teléfono o email
   - Dónde: Fase 5 · `features/auth`, `domain/identity`
   - Estado: ✅
 - **Login: validación de formato y campos requeridos**
   - Dónde: Fase 5 · `loginSchema` (cliente y Server Action)
   - Estado: ✅
 - **Login: estados de carga y error simulado**
-  - Dónde: Fase 5 · `useFormStatus`, cuenta `down@`
+  - Dónde: Fase 5 · `useFormStatus`, cuenta `jorge.salas@wallet.test` (ADR-034)
   - Estado: ✅
 - **Login: persistencia de sesión mockeada**
   - Dónde: Fase 5 · cookie firmada `httpOnly`
@@ -137,7 +137,7 @@ requisito puede quedar sin fase asignada.
 - **Login: navegación al Home tras el éxito**
   - Dónde: Fase 5 · `redirect` en la Server Action
   - Estado: ✅
-- ****Home:** saldo y nombre del usuario**
+- **Home:** saldo y nombre del usuario
   - Dónde: Fase 6 · `BalanceCard`, `Greeting`
   - Estado: ✅
 - **Home: lista de movimientos recientes**
@@ -150,10 +150,10 @@ requisito puede quedar sin fase asignada.
   - Dónde: Fase 6 · "Enviar dinero"
   - Estado: ✅
 - **Home: diseño responsivo**
-  - Dónde: Fase 6 (layout móvil primero) · se verifica en la Fase 9 (E2E en
-    iPhone)
-  - Estado: ⚠️ pendiente de E2E
-- ****Transacción:** ingresar monto**
+  - Dónde: Fase 6 (layout móvil primero) · verificado en la Fase 9 (E2E en Pixel
+    7 e iPhone 14)
+  - Estado: ✅
+- **Transacción:** ingresar monto
   - Dónde: Fase 7 · `TransferForm`
   - Estado: ✅
 - **Transacción: contacto favorito o nuevo, guardado (mock)**
@@ -169,19 +169,20 @@ requisito puede quedar sin fase asignada.
 - **Transacción: comprobante o pantalla de éxito**
   - Dónde: Fase 8 · `/transfer/receipt/[transferId]`, renderizado en el servidor
   - Estado: ✅
-- ****Reglas:** monto > 0, saldo suficiente, destinatario obligatorio**
+- **Reglas:** monto > 0, saldo suficiente, destinatario obligatorio
   - Dónde: Fase 2 (dominio) + Fase 4 (servidor, autoridad) + Fase 7 (UI,
     `checkTransferForm`)
   - Estado: ✅
-- ****Confirmación aleatoria:** éxito, red con reintento, fondos, timeout,
-  desconocido**
-  - Dónde: Fase 4 (servidor, ADR-014) · Fase 8 (UI: `TransferResult`, ADR-027)
+- **Confirmación aleatoria:** éxito, red con reintento, fondos, timeout,
+  desconocido
+  - Dónde: Fase 4 (servidor, ADR-014, ADR-035) · Fase 8 (UI: `TransferResult`,
+    ADR-027)
   - Estado: ✅
 - **Next.js + TypeScript**
   - Dónde: Fase 1
   - Estado: ✅
 - **Rendering SSR, CSR o mixto, justificado**
-  - Dónde: ADR-015
+  - Dónde: ADR-015, ADR-029
   - Estado: ✅
 - **Pages o App Router, justificado**
   - Dónde: ADR-023
@@ -198,28 +199,27 @@ requisito puede quedar sin fase asignada.
     (ADR-027, sin MSW)
   - Estado: ✅
 - **E2E con Playwright, justificado**
-  - Dónde: Fase 9 · se justifica en un ADR de la Fase 9
-  - Estado: ⏳
+  - Dónde: Fase 9 · ADR-030
+  - Estado: ✅
 - **README con instrucciones, librerías y limitaciones**
-  - Dónde: Se actualiza en cada fase · la versión final, en la Fase 11
-  - Estado: ⏳
+  - Dónde: Fase 11–13 · `README.md` y `docs/INSTALL.md`
+  - Estado: ✅
 - **DECISIONS: estructura, UI vs. lógica, edge cases, qué haría diferente**
-  - Dónde: ADR-001 a ADR-023 · las secciones de edge cases y "con más tiempo",
-    en la Fase 11
-  - Estado: ⏳
+  - Dónde: ADR-001 a ADR-039 + secciones de casos límite y "con más tiempo"
+  - Estado: ✅
 - **AI_USAGE.md**
-  - Dónde: Fase 11 (la bitácora se lleva en PROGRESS)
-  - Estado: ⏳
+  - Dónde: Fase 11 · `AI_USAGE.md` (con bitácora en `docs/PROGRESS.md`)
+  - Estado: ✅
 - **Tiempo real invertido, en el README**
-  - Dónde: Fase 11
-  - Estado: ⏳
+  - Dónde: `README.md`, sección 16
+  - Estado: ✅
 - **Datos mock que funcionan al levantar el proyecto en local**
   - Dónde: ADR-024: un solo proceso, sin base de datos
   - Estado: ✅
-- ****Contexto de app financiera con millones de usuarios:** seguridad y
-  escalabilidad**
-  - Dónde: ADR-022 (modelo de seguridad) · Fase 8.5
-  - Estado: ⏳
+- **Contexto de app financiera con millones de usuarios:** seguridad y
+  escalabilidad
+  - Dónde: ADR-022, ADR-029, ADR-037 · Fase 8.5 y Fase 12
+  - Estado: ✅
 
 ---
 
