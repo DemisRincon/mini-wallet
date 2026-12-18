@@ -22,7 +22,7 @@ export function TransferDraftProvider({
   ownerId: string;
   children: ReactNode;
 }) {
-  const [store] = useState(() => createTransferDraftStore());
+  const [store] = useState(() => createTransferDraftStore({ ownerId }));
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {

@@ -231,7 +231,7 @@ dos y pequeños, los datos se leen en el servidor y las animaciones son CSS
 
 ## 9. Pruebas
 
-- **827 pruebas unitarias y de componentes** (Jest). Cobertura: 100 % en el
+- **828 pruebas unitarias y de componentes** (Jest). Cobertura: 100 % en el
   dominio, 93 % de líneas en todo el proyecto.
 - **38 pruebas de punta a punta** (Playwright), en tres navegadores en la CI:
   Chrome de escritorio, Android (Pixel 7) y Safari de iPhone 14. Cubren:
