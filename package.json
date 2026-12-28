@@ -21,20 +21,20 @@
   "dependencies": {
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "^1.92.0",
-    "next": "16.5.2",
+    "lucide-react": "^1.96.0",
+    "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7",
-    "zustand": "^5.1.0"
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@jest/globals": "^30.5.2",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
@@ -45,7 +45,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
-    "eslint-config-next": "16.5.2",
+    "eslint-config-next": "16.5.3",
     "eslint-config-prettier": "^10.2.0",
     "jest": "^30.5.2",
     "jest-axe": "^11.0.0",
@@ -54,7 +54,7 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.5",
     "typescript": "^6",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.77.0"
   },
   "packageManager": "bun@1.3.14",
   "trustedDependencies": [
